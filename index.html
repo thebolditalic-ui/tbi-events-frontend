@@ -468,6 +468,10 @@
     }
     #tbi-events .ev-post-source a { color: rgb(102,102,102); text-decoration: underline; transition: 0.2s; }
     #tbi-events .ev-post-source a:hover { color: #1E1B1B; }
+    /* Ad slots. Rendered only on listings from sources where ads are allowed (see adsAllowed in the script). */
+    #tbi-events .ev-ad-slot { max-width: 680px; margin: 28px auto; text-align: center; clear: both; }
+    /* Until an ad actually arrives a slot takes up no room, so one that comes back empty never shows as a blank "Advertisement" box. */
+    #tbi-events .ev-ad-slot:not(:has(iframe)) { height: 1px; margin: 0 auto; overflow: hidden; }
     #tbi-events .ev-post-back {
       text-align: center;
       margin: 32px 0 16px;
@@ -2458,7 +2462,70 @@
       loadDetailPage(slug);
     });
   }
+  /* ---------- ads on listing pages (added 2026-12-10) ----------
+     Ads run ONLY on listings pulled straight from a venue's own site, or from TheGayCalendar.
+     Listings from Funcheap, Partiful, Meetup, DoTheBay and Eventbrite never carry ads. Neither
+     does the list page, a sponsored listing, or any source that is not a venue listing its own
+     events. To allow another source by name, add it (lowercase) to AD_OK_SOURCES. */
+  var AD_BLOCKED = ['funcheap', 'partiful', 'meetup', 'dothebay', 'eventbrite'];
+  var AD_OK_SOURCES = ['sf eagle', 'el rio', 'mother', 'cat club', 'the stud', 'thegaycalendar', 'the gay calendar', 'thegaycal'];
+  var AD_OK_HOSTS = ['thegaycal.com', 'thegaycalendar.com'];
+  var adsLoadedThisPage = false;
+  function adsAllowed(event) {
+    if (!event || event.sponsored) return false;
+    var name = (event.source_name || '').toLowerCase().trim();
+    var host = '';
+    try { host = new URL(event.source_url || '').hostname.toLowerCase().replace(/^www\./, ''); } catch (e) {}
+    for (var i = 0; i < AD_BLOCKED.length; i++) {
+      if (name.indexOf(AD_BLOCKED[i]) !== -1 || host.indexOf(AD_BLOCKED[i]) !== -1) return false;
+    }
+    if (!name || name === 'manual') return false;
+    if (AD_OK_SOURCES.indexOf(name) !== -1) return true;
+    for (var j = 0; j < AD_OK_HOSTS.length; j++) {
+      if (host === AD_OK_HOSTS[j] || host.slice(-(AD_OK_HOSTS[j].length + 1)) === '.' + AD_OK_HOSTS[j]) return true;
+    }
+    /* A venue listing its own events: the source is the venue itself. */
+    return name === (event.venue || '').toLowerCase().trim();
+  }
+  var AD_SLOT_HTML = '<div class="ev-ad-slot"><div class="content_desktop_hint"></div><div class="content_mobile_hint"></div></div>';
+  function loadListingAds() {
+    if (adsLoadedThisPage) return;
+    adsLoadedThisPage = true;
+    /* In-article ads only: no sticky bars, no video player, no pop-ups. */
+    if (!document.getElementById('mediavine-settings')) {
+      var settings = document.createElement('div');
+      settings.id = 'mediavine-settings';
+      ['leaderboard', 'top-sidebar', 'sticky-sidebar', 'adhesion-mobile', 'adhesion-tablet', 'adhesion-desktop',
+       'interstitial-mobile', 'interstitial-desktop', 'universal-player-desktop', 'universal-player-mobile',
+       'auto-insert-sticky', 'recipe', 'chicory', 'zergnet'].forEach(function (k) {
+        settings.setAttribute('data-blocklist-' + k, '1');
+      });
+      document.body.appendChild(settings);
+    }
+    /* Hide Mediavine's cookie notice for California visitors (same rule as the main site). */
+    try {
+      var cipaWatch = new MutationObserver(function () {
+        var el = document.getElementById('mv-cipa-banner');
+        if (!el) return;
+        cipaWatch.disconnect();
+        try {
+          var g = window.$adManagementConfig.web.model.geoLoc;
+          if (g && g.country_code === 'US' && g.state === 'CA') el.style.setProperty('display', 'none', 'important');
+        } catch (e) {}
+      });
+      cipaWatch.observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e) {}
+    var tag = document.createElement('script');
+    tag.async = true;
+    tag.setAttribute('data-noptimize', '1');
+    tag.setAttribute('data-cfasync', 'false');
+    tag.src = 'https://scripts.mediavine.com/tags/the-bold-italic.js';
+    document.head.appendChild(tag);
+  }
   function loadDetailPage(slug) {
+    /* Once the ad script is on the page, any change of view is a full page load, so it never
+       carries over to the list page or to a listing that must stay ad-free. */
+    if (adsLoadedThisPage) { location.reload(); return; }
     var root = document.getElementById('tbi-events');
     root.innerHTML = '<div class="ev-post" style="text-align:center;padding:80px 20px;"><p>Loading event...</p></div>';
     fetchEventBySlug(slug).then(function(event) {
@@ -2476,6 +2543,7 @@
   }
   function renderEventPage(event) {
     var root = document.getElementById('tbi-events');
+    var showAds = adsAllowed(event);
     var catColor = CATEGORY_COLORS[event.category] || CATEGORY_COLORS['Events'] || '#cdd6f4';
     var detailDate = formatDetailDate(event);
     var detailTime = event.time || '';
@@ -2575,6 +2643,7 @@
       html += '<div class="ev-desc-header"><span class="ev-desc-pill">EVENT DESCRIPTION</span></div>';
       html += '<div class="ev-post-body">' + sanitizeHTML(event.description) + '</div>';
     }
+    if (showAds) html += AD_SLOT_HTML;
 
     /* Related Articles — Ghost bookmark-style embed cards */
     if (event.related_articles && event.related_articles.length > 0) {
@@ -2610,7 +2679,9 @@
     var tbiBase = 'The Bold Italic is a not-for-profit media company that’s fiscally sponsored by a 501(c)(3). This event has been shared to build community in San Francisco and the greater Bay Area';
     var tbiNote = event.sponsored
       ? tbiBase + '. It is also a sponsored event in partnership with our brand, and as such, we do collect revenue from it.' + tbiLinks
-      : tbiBase + ', and we are not collecting ad revenue from this page.' + tbiLinks;
+      : showAds
+        ? 'The Bold Italic is a not-for-profit media company that’s fiscally sponsored by a 501(c)(3).' + tbiLinks
+        : tbiBase + ', and we are not collecting ad revenue from this page.' + tbiLinks;
     var isManualSrc = event.source_name && event.source_name.toLowerCase() === 'manual';
     html += '<div class="ev-post-source">';
     if (!isManualSrc && (event.source_name || event.source_url)) {
@@ -2647,11 +2718,14 @@
     html += '</div>';
     html += '</div>';
 
+    if (showAds) html += AD_SLOT_HTML;
+
     /* Back button */
     html += '<div class="ev-post-back"><a href="/">Browse All SF Events</a></div>';
     html += '</div>';
 
     root.innerHTML = html;
+    if (showAds) loadListingAds();
 
     /* Wire copy link button */
     var copyBtn = document.getElementById('ev-copy-btn');
@@ -2718,6 +2792,7 @@
   }
   /* ---------- init ---------- */
   async function initListPage() {
+    if (adsLoadedThisPage) { location.reload(); return; }
     try {
       // Round-13: log a page-level impression once per browser session,
       // after a 1-second dwell while the tab is visible. Bot UAs and
