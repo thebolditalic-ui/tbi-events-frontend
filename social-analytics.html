@@ -360,7 +360,8 @@ body{font-family:var(--font);background:var(--cream);color:var(--dark);min-heigh
     $('sa-back').onclick=SA.backToDashboard;
     try{ history.replaceState(null,'',location.pathname+location.search+'#posts/'+channel+(dateFilter?('/'+dateFilter):'')); }catch(e){}
     try{
-      var r=await sb.functions.invoke('social-analytics',{body:{action:'posts',channel:channel,window_days:(SA.custom?90:SA.win)}});
+      var pb=SA.q({action:'posts',channel:channel}); if(dateFilter&&SA.custom){ pb.from=dateFilter; pb.to=dateFilter; }
+      var r=await sb.functions.invoke('social-analytics',{body:pb});
       if(r.error) throw r.error;
       var posts=(r.data&&r.data.posts)||[];
       if(dateFilter) posts=posts.filter(function(p){ return p.date===dateFilter; }); else if(SA.custom) posts=posts.filter(function(p){ return p.date>=SA.custom.from && p.date<=SA.custom.to; });
@@ -389,7 +390,8 @@ body{font-family:var(--font);background:var(--cream);color:var(--dark);min-heigh
     try{ history.replaceState(null,'',location.pathname+location.search+'#postsday/'+dateFilter); }catch(e){}
     try{
       var results=await Promise.all(chans.map(function(c){
-        return sb.functions.invoke('social-analytics',{body:{action:'posts',channel:c[0],window_days:(SA.custom?90:SA.win)}})
+        var pb=SA.q({action:'posts',channel:c[0]}); if(SA.custom){ pb.from=dateFilter; pb.to=dateFilter; }
+        return sb.functions.invoke('social-analytics',{body:pb})
           .then(function(r){ return {c:c, posts:(!r.error&&r.data&&r.data.posts)||[]}; })
           .catch(function(){ return {c:c, posts:[]}; });
       }));
@@ -409,9 +411,27 @@ body{font-family:var(--font);background:var(--cream);color:var(--dark);min-heigh
     }catch(e){ var be=$('sa-posts-multi'); if(be) be.innerHTML='<div class="sa-card" style="padding:44px;text-align:center;color:var(--red)">Could not load: '+esc((e&&e.message)||e)+'</div>'; }
   };
 
+  // Custom range: ask the server for exactly that range. It answers from the permanent history tables,
+  // so a range can reach back past the 90 days the fast cache holds. Preset pills are unchanged.
+  SA.q=function(extra){
+    var b={window_days:(SA.custom?90:SA.win)};
+    if(SA.custom){ b.from=SA.custom.from; b.to=SA.custom.to; }
+    for(var k in extra) b[k]=extra[k];
+    return b;
+  };
+
   SA.applyCustomIfReady=function(){
     var f=$('sa-from').value, t=$('sa-to').value;
     if(f&&t&&f<=t){ SA.custom={from:f,to:t}; SA.paintControls(); SA.load(false); }
+  };
+
+  // Only speaks up when the chosen range starts before the oldest day on record.
+  SA.rangeNote=function(){
+    if(!SA.custom||!SA.raw) return;
+    var first='';
+    if(SA.raw.range){ first=(SA.raw.history&&SA.raw.history.first)||''; }
+    else { var _s=(SA.raw.series||[]); first=_s.length?_s[0].date:''; }
+    if(first && first>SA.custom.from){ $('sa-updated').textContent+='  ·  history starts '+first; }
   };
 
   SA.paintControls=function(){
@@ -427,7 +447,7 @@ body{font-family:var(--font);background:var(--cream);color:var(--dark);min-heigh
     $('sa-loading').style.display='block'; $('sa-loading').innerHTML='<span class="sa-spin"></span>'+(refresh?'Refreshing live metrics (this can take a moment)…':'Loading metrics…');
     $('sa-error').style.display='none'; $('sa-body').style.display='none';
     try{
-      var r=await sb.functions.invoke('social-analytics',{body:{action:'summary',window_days:(SA.custom?90:SA.win),refresh:!!refresh}});
+      var r=await sb.functions.invoke('social-analytics',{body:SA.q({action:'summary',refresh:!!refresh})});
       if(r.error) throw r.error;
       if(!r.data||!r.data.ok) throw new Error((r.data&&r.data.error)||'No data');
       SA.raw=r.data;
@@ -435,7 +455,7 @@ body{font-family:var(--font);background:var(--cream);color:var(--dark);min-heigh
       var when=new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
       $('sa-updated').textContent='Updated '+when+'.';
       SA.render();
-      if(SA.custom){ var _s=(SA.raw.series||[]); if(_s.length && _s[0].date>SA.custom.from){ $('sa-updated').textContent+='  ·  data available from '+_s[0].date; } }
+      SA.rangeNote();
     }catch(e){
       $('sa-loading').style.display='none';
       $('sa-error').style.display='block';
@@ -457,13 +477,13 @@ body{font-family:var(--font);background:var(--cream);color:var(--dark);min-heigh
     var tries=0, MAX=45; // ~3 minutes, then stop politely
     (function poll(){
       tries++;
-      sb.functions.invoke('social-analytics',{body:{action:'summary',window_days:(SA.custom?90:SA.win),refresh:false}}).then(function(r){
+      sb.functions.invoke('social-analytics',{body:SA.q({action:'summary',refresh:false})}).then(function(r){
         var d=r&&r.data;
         if(d&&d.ok&&d.captured_at&&d.captured_at!==before){
           SA.raw=d;
           var when=new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
           SA.render();
-          finish('Updated '+when+'.');
+          finish('Updated '+when+'.'); SA.rangeNote();
           return;
         }
         if(tries>=MAX){ finish('Still finishing in the background; the numbers will be ready on your next visit.'); return; }
@@ -480,6 +500,7 @@ body{font-family:var(--font);background:var(--cream);color:var(--dark);min-heigh
 
   SA.effTotals=function(){
     if(!SA.custom) return (SA.raw&&SA.raw.totals)||{};
+    if(SA.raw&&SA.raw.range) return SA.raw.totals||{};
     var rows=SA.seriesDays(), full=(SA.raw&&SA.raw.series)||[], wtot=(SA.raw&&SA.raw.totals)||{}, out={};
     var METS=['views','reach','reactions','comments','shares','posts'];
     CH.forEach(function(c){ var k=c[0], o={};
@@ -557,7 +578,8 @@ body{font-family:var(--font);background:var(--cream);color:var(--dark);min-heigh
     });
     if(lineDs.length){
       var fullDates=rows.map(function(d){ return d.date; });
-      var labels=rows.map(function(d){ return d.date.slice(5); });
+      var multiY=rows[0].date.slice(0,4)!==rows[rows.length-1].date.slice(0,4);
+      var labels=rows.map(function(d){ return multiY?d.date.slice(2):d.date.slice(5); });
       SA.chart=new Chart(ctx,{type:'line',data:{labels:labels,datasets:lineDs},options:{
         responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
         onHover:function(e,els){ if(e.native&&e.native.target) e.native.target.style.cursor=(els&&els.length)?'pointer':'default'; },
