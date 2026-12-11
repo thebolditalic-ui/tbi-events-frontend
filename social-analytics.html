@@ -446,8 +446,12 @@ body{font-family:var(--font);background:var(--cream);color:var(--dark);min-heigh
   SA.load=async function(refresh){
     $('sa-loading').style.display='block'; $('sa-loading').innerHTML='<span class="sa-spin"></span>'+(refresh?'Refreshing live metrics (this can take a moment)…':'Loading metrics…');
     $('sa-error').style.display='none'; $('sa-body').style.display='none';
+    // Each load gets a ticket. Changing the dates twice in a row fires two requests, and a slow first
+    // answer landing after the second used to overwrite it, leaving numbers that did not match the dates shown.
+    var ticket=(SA._ticket=(SA._ticket||0)+1);
     try{
       var r=await sb.functions.invoke('social-analytics',{body:SA.q({action:'summary',refresh:!!refresh})});
+      if(ticket!==SA._ticket) return;
       if(r.error) throw r.error;
       if(!r.data||!r.data.ok) throw new Error((r.data&&r.data.error)||'No data');
       SA.raw=r.data;
@@ -457,6 +461,7 @@ body{font-family:var(--font);background:var(--cream);color:var(--dark);min-heigh
       SA.render();
       SA.rangeNote();
     }catch(e){
+      if(ticket!==SA._ticket) return;
       $('sa-loading').style.display='none';
       $('sa-error').style.display='block';
       $('sa-error').textContent='Could not load analytics: '+((e&&e.message)||e);
