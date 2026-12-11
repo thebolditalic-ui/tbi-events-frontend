@@ -1562,21 +1562,49 @@ body {
   }
 
   // ---- Load Events ----
+  // Today's date on this computer (not UTC), so tonight's events don't drop out of the list in the evening.
+  function localToday() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  // Supabase returns at most 1,000 rows per request. Page through until a short page comes back,
+  // otherwise "Show past" silently stops at the 1,000 oldest events.
+  var EVENTS_FETCH_PAGE = 1000;
+  var loadEventsSeq = 0;
   async function loadEvents() {
+    var seq = ++loadEventsSeq;
     $tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:#888;">Loading events...</td></tr>';
-    var query = sb.from('events').select('*').order('event_date', { ascending: true });
+    var showPast = $showPast.checked;
+    var today = localToday();
+    var rows = [];
+    var from = 0;
 
-    if (!$showPast.checked) {
-      var today = new Date().toISOString().slice(0, 10);
-      query = query.gte('event_date', today);
+    while (true) {
+      var query = sb.from('events').select('*')
+        .order('event_date', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, from + EVENTS_FETCH_PAGE - 1);
+
+      if (!showPast) {
+        // Upcoming view: starts today or later, OR started earlier and is still running
+        // (exhibits, multi-week runs). Same rule the public events page uses.
+        query = query.or('event_date.gte.' + today + ',end_date.gte.' + today);
+      }
+
+      var { data, error } = await query;
+      if (seq !== loadEventsSeq) return; // a newer load started (e.g. "Show past" was toggled)
+      if (error) {
+        $tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:#e74c3c;">Error: ' + error.message + '</td></tr>';
+        return;
+      }
+      rows = rows.concat(data || []);
+      if (!data || data.length < EVENTS_FETCH_PAGE) break;
+      from += EVENTS_FETCH_PAGE;
+      $tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:#888;">Loading events... ' + rows.length + ' so far</td></tr>';
     }
 
-    var { data, error } = await query;
-    if (error) {
-      $tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:#e74c3c;">Error: ' + error.message + '</td></tr>';
-      return;
-    }
-    allEvents = data || [];
+    allEvents = rows;
     applyFilters();
   }
 
@@ -1644,7 +1672,8 @@ body {
       $tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:#888;">No events found</td></tr>';
     } else {
       $tbody.innerHTML = page.map(function(ev) {
-        var dateStr = ev.event_date ? new Date(ev.event_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+        // Dates are stored as wall-clock time, so format them in UTC; local-time formatting showed midnight-dated events a day early.
+        var dateStr = ev.event_date ? new Date(ev.event_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '—';
         var src = ev.source_name || 'Manual';
         var srcClass = src === 'Manual' ? 'manual' : '';
         var imgHtml = ev.image_url
