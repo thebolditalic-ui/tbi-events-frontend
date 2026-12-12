@@ -2463,11 +2463,17 @@
     });
   }
   /* ---------- ads on listing pages (added 2026-12-10) ----------
-     Ads run ONLY on listings pulled straight from a venue's own site, or from TheGayCalendar.
+     Ads run ONLY on listings pulled straight from a venue's own site, from TheGayCalendar, or
+     written by hand in the admin (source "Manual") from the presenter's own material.
      Listings from Funcheap, Partiful, Meetup, DoTheBay and Eventbrite never carry ads. Neither
      does the list page, a sponsored listing, or any source that is not a venue listing its own
-     events. To allow another source by name, add it (lowercase) to AD_OK_SOURCES. */
+     events. To allow another source by name, add it (lowercase) to AD_OK_SOURCES.
+     The same answer decides the wording at the foot of the page (see tbiNote): a page that
+     carries ads never says "we are not collecting ad revenue from this page". */
   var AD_BLOCKED = ['funcheap', 'partiful', 'meetup', 'dothebay', 'eventbrite'];
+  /* A hand-written listing still stays ad-free if its picture or its source link is borrowed
+     from one of the excluded sites (their image hosts included). */
+  var AD_BLOCKED_ASSETS = ['funcheap', 'partiful', 'meetup', 'dothebay', 'dostuffmedia', 'eventbrite', 'evbuc'];
   var AD_OK_SOURCES = ['sf eagle', 'el rio', 'mother', 'cat club', 'the stud', 'thegaycalendar', 'the gay calendar', 'thegaycal'];
   var AD_OK_HOSTS = ['thegaycal.com', 'thegaycalendar.com'];
   var adsLoadedThisPage = false;
@@ -2479,7 +2485,14 @@
     for (var i = 0; i < AD_BLOCKED.length; i++) {
       if (name.indexOf(AD_BLOCKED[i]) !== -1 || host.indexOf(AD_BLOCKED[i]) !== -1) return false;
     }
-    if (!name || name === 'manual') return false;
+    if (!name) return false;
+    if (name === 'manual') {
+      var assets = ((event.source_url || '') + ' ' + (event.image_url || '')).toLowerCase();
+      for (var k = 0; k < AD_BLOCKED_ASSETS.length; k++) {
+        if (assets.indexOf(AD_BLOCKED_ASSETS[k]) !== -1) return false;
+      }
+      return true;
+    }
     if (AD_OK_SOURCES.indexOf(name) !== -1) return true;
     for (var j = 0; j < AD_OK_HOSTS.length; j++) {
       if (host === AD_OK_HOSTS[j] || host.slice(-(AD_OK_HOSTS[j].length + 1)) === '.' + AD_OK_HOSTS[j]) return true;
@@ -2686,7 +2699,12 @@
     html += '<div class="ev-post-source">';
     if (!isManualSrc && (event.source_name || event.source_url)) {
       var srcUrl = getSourceUrl(event);
-      var srcRel = (event.source_name && event.source_name.toLowerCase() === 'eventbrite') ? 'noopener' : 'noopener nofollow';
+      var srcHost = '';
+      try { srcHost = new URL(srcUrl || '').hostname.toLowerCase(); } catch (e) {}
+      /* Eventbrite's API terms ask for a followed link back. Organizer feeds (SF LGBT Center,
+         Comfort & Joy) carry the venue's name but an eventbrite.com link, so go by the link too. */
+      var srcIsEventbrite = (event.source_name && event.source_name.toLowerCase() === 'eventbrite') || /(^|\.)eventbrite\.com$/.test(srcHost);
+      var srcRel = srcIsEventbrite ? 'noopener' : 'noopener nofollow';
       html += 'See this event also on ';
       if (srcUrl && event.source_name) {
         html += '<a href="' + esc(srcUrl) + '" target="_blank" rel="' + srcRel + '">' + esc(event.source_name) + '</a>';
