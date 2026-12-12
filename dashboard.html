@@ -102,6 +102,9 @@ body { font-family: var(--font); background: var(--cream); color: var(--dark); m
 .earn-prow.earn-ptot span:first-child, .earn-prow.earn-ptot span:last-child { color: var(--dark); }
 .earn-tbl em { font-style: normal; color: #b9b0a3; font-size: 10px; margin-right: 4px; }
 .earn-note { font-size: 10.5px; color: #a0968a; margin-top: 6px; line-height: 1.3; }
+.earn-alert { background: #fbe0e3; border-radius: 6px; padding: 8px 10px; margin: 6px 0 8px; font-size: 12px; line-height: 1.4; color: #4a443b; }
+.earn-alert strong { color: var(--dark); }
+.earn-alert a { color: inherit; text-decoration: underline; }
 .soc-num { font-family: var(--title-font); font-size: 22px; font-weight: 400; color: var(--dark); line-height: 1; }
 .soc-lbl { font-size: 11px; color: #8a8178; margin-top: 3px; }
 .soc-spark { width: 100%; height: 56px; display: block; margin-top: 2px; }
@@ -379,15 +382,37 @@ body { font-family: var(--font); background: var(--cream); color: var(--dark); m
         var money = function (x) { return '$' + (Math.round((x || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
         var erow = function (label, t, m, l, cls) { return '<tr class="' + (cls || '') + '"><td>' + label + '</td><td class="r">' + money(t) + '</td><td class="r">' + money(m) + '</td><td class="r">' + money(l) + '</td></tr>'; };
         // Mediavine settles a day behind, so "today" is usually empty; show the freshest day that has earnings, dated.
+        // Whether that day is today is worked out here, against today's date in San Francisco, and not taken from the
+        // saved flag: a figure that has gone stale then always carries its real date under "Today".
         var mvDaily = (mv.latest != null ? mv.latest : (mv.today || 0));
-        var mvNote = (mv.latest != null && !mv.latest_is_today && mv.latest_date)
+        var sfToday = (function () { try { var q = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).forEach(function (x) { q[x.type] = x.value; }); return q.year + '-' + q.month + '-' + q.day; } catch (e) { return ''; } })();
+        var mvIsToday = (mv.latest_date && sfToday) ? mv.latest_date === sfToday : !!mv.latest_is_today;
+        var mvNote = (mv.latest != null && !mvIsToday && mv.latest_date)
           ? '<em>' + new Date(mv.latest_date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</em>' : '';
-        var ehtml = '<table class="earn-tbl"><thead><tr><th></th><th class="r">Today</th><th class="r">Month</th><th class="r">Last mo.</th></tr></thead><tbody>'
+        // Mediavine feed health. The mediavine function refreshes hourly and stamps as_of on every good pull. When
+        // Mediavine turns its access token away the function sets connected:false with needs_token, which only a new
+        // token clears. The age of as_of is also checked here, so a refresh that stops for ANY reason shows up on the
+        // card instead of leaving old numbers looking current. Three hours without a good pull counts as stalled.
+        var mvAsOf = mv.as_of ? new Date(mv.as_of) : null; if (mvAsOf && isNaN(mvAsOf)) mvAsOf = null;
+        var mvWhen = function (dt) { var tm = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); return dt.toDateString() === new Date().toDateString() ? tm : dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + tm; };
+        var mvNeedsToken = mv.connected === false && mv.needs_token === true;
+        var mvStalled = !mvNeedsToken && !!mvAsOf && (Date.now() - mvAsOf.getTime()) > 3 * 36e5;
+        var mvAlert = '';
+        if (mvNeedsToken) mvAlert = '<div class="earn-alert"><strong>Mediavine is disconnected.</strong> '
+          + (mvAsOf ? 'These numbers are from ' + mvWhen(mvAsOf) + ', the last time it answered.' : 'These are the last numbers it sent.')
+          + ' To reconnect, <a href="https://publishers.mediavine.com/profile/personal-access-tokens" target="_blank" rel="noopener">create a new access token in Mediavine</a>, then <a href="https://supabase.com/dashboard/project/scawgrjcjgcmvsimvash/functions/secrets" target="_blank" rel="noopener">save it in Supabase as MEDIAVINE_PAT</a>.</div>';
+        else if (mvStalled) mvAlert = '<div class="earn-alert"><strong>Mediavine has not updated since ' + mvWhen(mvAsOf) + '.</strong> These are the last numbers it sent.'
+          + (mv.connected === false && mv.last_error ? ' ' + esc(mv.last_error) : '')
+          + ' It should clear on its own within a few hours. If this is still here tomorrow, the feed needs a look.</div>';
+        var mvFoot = [];
+        if (mvNote && !mvAlert) mvFoot.push('Mediavine settles ~a day behind; its daily figure is the last complete day.');
+        if (mvAsOf && !mvAlert) mvFoot.push('Mediavine updated ' + mvWhen(mvAsOf) + '.');
+        var ehtml = mvAlert + '<table class="earn-tbl"><thead><tr><th></th><th class="r">Today</th><th class="r">Month</th><th class="r">Last mo.</th></tr></thead><tbody>'
           + erow('Total', (meta.today || 0) + mvDaily, (meta.mtd || 0) + (mv.mtd || 0), (meta.last_month || 0) + (mv.last_month || 0), 'earn-tot')
           + '<tr><td>Mediavine</td><td class="r">' + mvNote + money(mvDaily) + '</td><td class="r">' + money(mv.mtd || 0) + '</td><td class="r">' + money(mv.last_month || 0) + '</td></tr>'
           + erow('Meta', meta.today || 0, meta.mtd || 0, meta.last_month || 0)
           + '</tbody></table>'
-          + (mvNote ? '<div class="earn-note">Mediavine settles ~a day behind; its daily figure is the last complete day.</div>' : '');
+          + (mvFoot.length ? '<div class="earn-note">' + mvFoot.join(' ') + '</div>' : '');
         // Subscriptions (Ghost MRR) — recurring run-rate, kept separate from ad cash so the two aren't conflated
         var subs = d.subscriptions || {};
         if (subs.mrr != null) ehtml += '<div class="earn-payout"><div class="earn-payout-h">Subscriptions</div>'
