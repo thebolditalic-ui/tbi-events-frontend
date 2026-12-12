@@ -501,6 +501,27 @@ body {
   background: var(--gold);
   color: var(--dark);
 }
+/* Listings the crawler has taken off the public page (hidden, never deleted) */
+.hidden-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #fde8e8;
+  color: #a33;
+  margin-left: 4px;
+  white-space: nowrap;
+  cursor: help;
+}
+.hidden-badge.keep { background: #e6f4ea; color: #256b3a; }
+.ev-table tr.is-hidden td { background: #fafafa; }
+.ev-table tr.is-hidden .title-cell, .ev-table tr.is-hidden .thumb-cell img { opacity: 0.55; }
+.ev-table .actions-cell .show-btn {
+  background: #fff; border: 1px solid #256b3a; color: #256b3a; cursor: pointer;
+  padding: 3px 9px; font-size: 11px; font-weight: 600; border-radius: 4px; margin-right: 4px;
+}
+.ev-table .actions-cell .show-btn:hover { background: #e6f4ea; }
 
 /* ---- Modal / Form ---- */
 .modal-overlay {
@@ -1175,6 +1196,9 @@ body {
       <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;">
         <input type="checkbox" id="show-past" style="accent-color:var(--gold)"> Show past
       </label>
+      <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;" title="Listings the crawler took off the public page: duplicates, canceled or postponed, or removed by the venue. They are hidden, not deleted.">
+        <input type="checkbox" id="show-hidden-only" style="accent-color:var(--gold)"> Hidden only <span id="hidden-count" style="opacity:.6;"></span>
+      </label>
       <div class="crawl-cluster">
         <span class="crawl-status" id="crawl-status" title="Last sync status">Crawler: —</span>
         <button class="btn btn-outline btn-sm" id="run-crawl-btn" title="Trigger the Render content engine to fetch new events now">
@@ -1428,6 +1452,10 @@ body {
           <label for="ev-sponsored" style="font-weight:600;">Sponsored <span style="font-weight:400;opacity:0.7;">(switches the page's revenue disclaimer)</span></label>
         </div>
         <div class="form-check">
+          <input type="checkbox" id="ev-always-show">
+          <label for="ev-always-show">Always show <span style="font-weight:400;opacity:0.7;">(the crawler never hides this listing)</span></label>
+        </div>
+        <div class="form-check">
           <input type="checkbox" id="ev-featured-candidate">
           <label for="ev-featured-candidate" style="color:var(--gold);font-weight:600;">Feature Candidate</label>
         </div>
@@ -1495,6 +1523,10 @@ body {
   var $userEmail = document.getElementById('user-email');
   var $searchInput = document.getElementById('search-input');
   var $showPast = document.getElementById('show-past');
+  var $hiddenOnly = document.getElementById('show-hidden-only');
+  var $hiddenCount = document.getElementById('hidden-count');
+  // Why the crawler took a listing off the public page. It only ever hides; nothing is deleted.
+  var HIDDEN_LABELS = { duplicate: 'duplicate', canceled: 'canceled / postponed', removed_by_venue: 'removed by venue' };
   var $addBtn = document.getElementById('add-event-btn');
   var $tbody = document.getElementById('events-tbody');
   var $tableCount = document.getElementById('table-count');
@@ -1611,7 +1643,11 @@ body {
   // ---- Filter & Sort ----
   function applyFilters() {
     var q = $searchInput.value.toLowerCase().trim();
+    var hiddenOnly = $hiddenOnly.checked;
+    var hiddenTotal = allEvents.filter(function(ev) { return !!ev.hidden_reason; }).length;
+    $hiddenCount.textContent = '(' + hiddenTotal + ')';
     filteredEvents = allEvents.filter(function(ev) {
+      if (hiddenOnly && !ev.hidden_reason) return false;
       if (!q) return true;
       return (ev.title || '').toLowerCase().includes(q)
         || (ev.venue || '').toLowerCase().includes(q)
@@ -1642,6 +1678,7 @@ body {
 
   $searchInput.addEventListener('input', applyFilters);
   $showPast.addEventListener('change', loadEvents);
+  $hiddenOnly.addEventListener('change', applyFilters);
 
   // ---- Sort headers ----
   document.querySelectorAll('.ev-table th[data-sort]').forEach(function(th) {
@@ -1681,16 +1718,28 @@ body {
           : '<div style="width:44px;height:44px;background:#eee;border-radius:4px;"></div>';
         var slugAttr = ev.slug ? ' data-slug="' + esc(ev.slug) + '"' : '';
         var isExpanded = expandedEventId === ev.id;
-        var rowHtml = '<tr data-id="' + ev.id + '"' + slugAttr + (isExpanded ? ' class="expanded"' : '') + '>'
+        var hiddenBadge = '';
+        if (ev.hidden_reason) {
+          var kept = ev.duplicate_of ? allEvents.find(function(x) { return x.id === ev.duplicate_of; }) : null;
+          var tip = (ev.hidden_reason === 'duplicate' && kept)
+            ? 'Shown instead: ' + kept.title + ' (' + (kept.source_name || 'Manual') + ')'
+            : 'Off the public page, not deleted. Click Show to put it back.';
+          hiddenBadge = '<span class="hidden-badge" title="' + esc(tip) + '">Hidden: ' + esc(HIDDEN_LABELS[ev.hidden_reason] || ev.hidden_reason) + '</span>';
+        } else if (ev.always_show) {
+          hiddenBadge = '<span class="hidden-badge keep" title="The crawler will never hide this listing">Always show</span>';
+        }
+        var rowClass = [isExpanded ? 'expanded' : '', ev.hidden_reason ? 'is-hidden' : ''].filter(Boolean).join(' ');
+        var rowHtml = '<tr data-id="' + ev.id + '"' + slugAttr + (rowClass ? ' class="' + rowClass + '"' : '') + '>'
           + '<td class="thumb-cell">' + imgHtml + '</td>'
           + '<td data-label="Date">' + esc(dateStr) + '</td>'
           + '<td class="title-cell">' + esc(ev.title) + '</td>'
           + '<td data-label="Venue">' + esc(ev.venue || '') + '</td>'
           + '<td data-label="Category">' + esc(ev.category || 'Events') + '</td>'
-          + '<td data-label="Source"><span class="source-badge ' + srcClass + '">' + esc(src) + '</span></td>'
+          + '<td data-label="Source"><span class="source-badge ' + srcClass + '">' + esc(src) + '</span>' + hiddenBadge + '</td>'
           + '<td data-label="Pick"><input type="checkbox" class="pick-toggle" ' + (ev.editors_pick ? 'checked' : '') + ' data-id="' + ev.id + '"></td>'
           + '<td data-label="Feat">' + (ev.featured ? '<span style="display:inline-block;background:var(--gold);color:var(--dark);font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;">&#9733;</span>' : '') + '</td>'
           + '<td class="actions-cell">'
+          + (ev.hidden_reason ? '<button class="show-btn" title="Put this listing back on the public page and never hide it again">Show</button>' : '')
           + (ev.slug ? '<button class="stats-btn" title="View 30-day stats">📊</button>' : '')
           + '<button class="edit-btn" title="Edit">✏️</button>'
           + '<button class="del-btn" title="Delete">🗑️</button>'
@@ -1825,6 +1874,26 @@ body {
       renderTable();
       return;
     }
+    // Show button: put a crawler-hidden listing back on the public page, for good.
+    if (e.target.classList.contains('show-btn')) {
+      var btnShow = e.target;
+      var idShow = btnShow.closest('tr').getAttribute('data-id');
+      btnShow.disabled = true;
+      btnShow.textContent = '...';
+      sb.from('events').update({ always_show: true, hidden_reason: null, duplicate_of: null, updated_at: new Date().toISOString() })
+        .eq('id', idShow).then(function(res) {
+          if (res.error) {
+            alert('Could not show this listing: ' + res.error.message);
+            btnShow.disabled = false;
+            btnShow.textContent = 'Show';
+            return;
+          }
+          var evShow = allEvents.find(function(x) { return x.id === idShow; });
+          if (evShow) { evShow.always_show = true; evShow.hidden_reason = null; evShow.duplicate_of = null; }
+          applyFilters();
+        });
+      return;
+    }
     // Edit button
     if (e.target.classList.contains('edit-btn')) {
       var tr = e.target.closest('tr');
@@ -1887,6 +1956,7 @@ body {
       description: document.getElementById('ev-description').innerHTML,
       editorsPick: document.getElementById('ev-editors-pick').checked,
       sponsored: document.getElementById('ev-sponsored').checked,
+      alwaysShow: document.getElementById('ev-always-show').checked,
       featured: document.getElementById('ev-featured-candidate').checked,
       soldOut: document.getElementById('ev-sold-out').checked
     };
@@ -1927,6 +1997,7 @@ body {
     document.getElementById('ev-description').innerHTML = ev ? ev.description || '' : '';
     document.getElementById('ev-editors-pick').checked = ev ? !!ev.editors_pick : false;
     document.getElementById('ev-sponsored').checked = ev ? !!ev.sponsored : false;
+    document.getElementById('ev-always-show').checked = ev ? !!ev.always_show : false;
     document.getElementById('ev-featured-candidate').checked = ev ? !!ev.featured : false;
     document.getElementById('ev-sold-out').checked = ev ? !!ev.sold_out : false;
 
@@ -2014,8 +2085,16 @@ body {
       sponsored: document.getElementById('ev-sponsored').checked,
       featured: document.getElementById('ev-featured-candidate').checked,
       sold_out: document.getElementById('ev-sold-out').checked,
+      always_show: document.getElementById('ev-always-show').checked,
       updated_at: new Date().toISOString()
     };
+
+    // "Always show" also undoes any hide the crawler already applied, so the
+    // listing is back on the public page the moment this saves.
+    if (payload.always_show) {
+      payload.hidden_reason = null;
+      payload.duplicate_of = null;
+    }
 
     // Only set source_name for new events; don't overwrite scraped source on edits
     if (!editingId) {
