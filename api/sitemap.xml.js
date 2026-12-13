@@ -2,10 +2,14 @@
 // Generates a dynamic XML sitemap of indexable event pages from Supabase.
 //
 // What goes in:
-//   - Every event whose event_date is within (last 30 days .. infinity).
+//   - Hand-written and venue-direct listings only (changed 2026-12-12). Listings pulled
+//     from other calendars (Funcheap, Partiful, Meetup, DoTheBay, Eventbrite) are left
+//     off, and their pages say noindex. The rule and the reasons are in _listing-source.js.
+//   - Of those, every event whose event_date is within (last 30 days .. infinity).
 //     Events that ended more than 30 days ago drop off the sitemap and
 //     will eventually fall out of Google's index naturally. Events with
 //     no event_date are skipped — Schema.org Event needs a date anyway.
+//   - Listings hidden in the admin are left off.
 //
 // What's intentionally excluded:
 //   - The homepage (/) — it's noindex by design (the events list itself
@@ -21,6 +25,7 @@
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://scawgrjcjgcmvsimvash.supabase.co';
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjYXdncmpjamdjbXZzaW12YXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3NzAxMDIsImV4cCI6MjA4ODM0NjEwMn0.lmks8ntJPZ0giQEpuH3tSSBllzmOj20oUrb96kBIdh0';
 const SITE_URL = 'https://events.thebolditalic.com';
+const LISTING = require('./_listing-source.js');
 
 // Window: include events from 30 days in the past forward. Past events
 // stay indexable while they're still reasonably "fresh" (people may
@@ -58,8 +63,12 @@ module.exports = async function handler(req, res) {
     // dates float to the top of the sitemap (Google reads top-to-bottom).
     var apiUrl = SUPABASE_URL
       + '/rest/v1/events'
-      + '?select=slug,event_date,updated_at'
+      + '?select=slug,event_date,updated_at,' + LISTING.COLUMNS
       + '&event_date=gte.' + encodeURIComponent(cutoffIso)
+      + '&hidden_reason=is.null'
+      // Drop the pulled calendars inside the database: Supabase returns at most 1,000 rows,
+      // and unfiltered they would crowd out the listings that belong here.
+      + LISTING.NOT_PULLED_FILTER
       + '&order=event_date.desc'
       + '&limit=10000';
 
@@ -86,6 +95,7 @@ module.exports = async function handler(req, res) {
     rows.forEach(function (row) {
       if (!row.slug) return;
       if (seen[row.slug]) return;
+      if (!LISTING.isOwnListing(row)) return; // hand-written and venue-direct only
       seen[row.slug] = true;
 
       // Use updated_at as lastmod when present so Google re-crawls when an

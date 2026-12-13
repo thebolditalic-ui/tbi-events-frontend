@@ -5,6 +5,8 @@ const SUPABASE_URL = process.env.SUPABASE_URL || 'https://scawgrjcjgcmvsimvash.s
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjYXdncmpjamdjbXZzaW12YXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3NzAxMDIsImV4cCI6MjA4ODM0NjEwMn0.lmks8ntJPZ0giQEpuH3tSSBllzmOj20oUrb96kBIdh0';
 const SITE_URL = 'https://events.thebolditalic.com';
 const DEFAULT_IMAGE = 'https://www.thebolditalic.com/content/images/size/w1200/2025/04/TBILogo-copy.png';
+// Which listings are open to search engines (hand-written and venue-direct only).
+const LISTING = require('./_listing-source.js');
 
 // Ghost-hosted images can be large PNGs; rewrite og:image to a resized JPEG so size-limited
 // link-preview fetchers (Signal, etc.) actually render the preview. Non-Ghost URLs pass through.
@@ -64,7 +66,7 @@ module.exports = async function handler(req, res) {
 
   try {
     // Fetch event from Supabase by slug
-    var apiUrl = SUPABASE_URL + '/rest/v1/events?select=title,event_date,end_date,time,time_notes,venue,address,neighborhood,description,image_url,price,slug&slug=eq.' + encodeURIComponent(slug) + '&limit=1';
+    var apiUrl = SUPABASE_URL + '/rest/v1/events?select=title,event_date,end_date,time,time_notes,venue,address,neighborhood,description,image_url,price,slug,source_name,source_url&slug=eq.' + encodeURIComponent(slug) + '&limit=1';
 
     var response = await fetch(apiUrl, {
       headers: {
@@ -120,11 +122,17 @@ module.exports = async function handler(req, res) {
     // empty string for startDate) get the whole block rejected.
     var jsonLd = buildEventJsonLd(event, canonicalUrl, image);
 
+    // Listings pulled from other calendars stay out of search engines; hand-written and
+    // venue-direct ones are open (rule and reasons in _listing-source.js). The share-card
+    // tags below are the same either way, so link previews are unaffected.
+    var robotsTag = LISTING.isOwnListing(event) ? '' : '<meta name="robots" content="noindex, follow">\n';
+
     var html = '<!DOCTYPE html>\n'
       + '<html lang="en">\n<head>\n'
       + '<meta charset="UTF-8">\n'
       + '<title>' + escapeHTML(ogTitle) + '</title>\n'
       + '<meta name="description" content="' + escapeHTML(metaDesc) + '">\n'
+      + robotsTag
       + '<link rel="canonical" href="' + escapeHTML(canonicalUrl) + '">\n'
       + '\n<!-- Open Graph -->\n'
       + '<meta property="og:type" content="event">\n'
