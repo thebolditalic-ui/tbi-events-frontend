@@ -1167,10 +1167,85 @@
       });
     }
 
+    /* ---------- live readers on a listing (added 2026-12-12) ----------
+       The same heartbeat story pages send (tbi-presence.js), so an event listing shows up
+       under "Reading right now" on the admin dashboard. The beat goes from the reader's
+       browser straight to the Supabase `presence` function. It never passes through
+       Vercel, so it costs no function time there. One beat a minute while the tab is
+       visible, 30 minutes at most per listing view, and nobody is counted until a human
+       signal (scroll, touch, mouse, key, or 12 seconds on a visible tab).
+       Sent as text/plain on purpose: that keeps the browser from sending a preflight
+       request first, so each beat is one call to the function instead of two.
+       The path is stored with the events hostname in front (no leading slash) so the
+       dashboard can tell a listing from a story that has the same slug. */
+    var PRESENCE_URL = 'https://scawgrjcjgcmvsimvash.functions.supabase.co/presence';
+    var PRESENCE_BEAT_MS = 60000, PRESENCE_MAX_MS = 30 * 60000;
+    var presenceRun = 0;        // goes up on every change of view; an older loop sees that and stops
+    var presenceHuman = false;  // set by the first human signal on this page load
+    var presenceWaiting = null; // a listing opened before any human signal
+
+    function presenceIsBot() {
+      try { if (navigator.webdriver) return true; } catch (e) {}
+      var ua = (navigator.userAgent || '').toLowerCase();
+      return /bot|crawl|spider|slurp|headless|phantom|puppeteer|playwright|selenium|scrapy|python|curl|wget|httpclient|java\/|go-http|facebookexternalhit|embedly|preview/.test(ua);
+    }
+
+    function presenceSignal() {
+      if (presenceHuman) return;
+      presenceHuman = true;
+      var go = presenceWaiting; presenceWaiting = null;
+      if (go) go();
+    }
+    (function () {
+      ['scroll', 'mousemove', 'touchstart', 'keydown', 'click'].forEach(function (ev) {
+        try { addEventListener(ev, presenceSignal, { once: true, passive: true }); } catch (e) { addEventListener(ev, presenceSignal); }
+      });
+      var dwell = 0;
+      var dv = setInterval(function () {
+        if (presenceHuman) { clearInterval(dv); return; }
+        if (document.visibilityState === 'visible') dwell += 1000;
+        if (dwell >= 12000) { clearInterval(dv); presenceSignal(); }
+      }, 1000);
+    })();
+
+    function startPresence(slug, title) {
+      var run = ++presenceRun;
+      presenceWaiting = null;
+      if (!slug || presenceIsBot()) return;
+      var t0 = Date.now();
+      var row = {
+        session_id: getSessionId(),
+        path: 'events.thebolditalic.com/' + slug + '/',
+        title: String(title || slug).slice(0, 140),
+        banner_id: null,
+        referrer: (document.referrer || '').slice(0, 300),
+        ua: (navigator.userAgent || '').slice(0, 200)
+      };
+      function beat() {
+        if (run !== presenceRun) return;
+        if (Date.now() - t0 > PRESENCE_MAX_MS) return;
+        if (document.visibilityState === 'hidden') { setTimeout(beat, PRESENCE_BEAT_MS); return; }
+        try {
+          fetch(PRESENCE_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify(row),
+            keepalive: true
+          }).catch(function () { /* swallow */ });
+        } catch (e) { /* swallow */ }
+        setTimeout(beat, PRESENCE_BEAT_MS + Math.floor(Math.random() * 8000));
+      }
+      if (presenceHuman) beat(); else presenceWaiting = beat;
+    }
+
+    function stopPresence() { presenceRun++; presenceWaiting = null; }
+
     return {
       trackPageImpression: trackPageImpression,
       trackEventClick: trackEventClick,
-      trackEventView: trackEventView
+      trackEventView: trackEventView,
+      startPresence: startPresence,
+      stopPresence: stopPresence
     };
   })();
 
@@ -2539,6 +2614,7 @@
     /* Once the ad script is on the page, any change of view is a full page load, so it never
        carries over to the list page or to a listing that must stay ad-free. */
     if (adsLoadedThisPage) { location.reload(); return; }
+    tbiTrack.stopPresence(); // leaving whatever listing was open; restarted below once this one loads
     var root = document.getElementById('tbi-events');
     root.innerHTML = '<div class="ev-post" style="text-align:center;padding:80px 20px;"><p>Loading event...</p></div>';
     fetchEventBySlug(slug).then(function(event) {
@@ -2547,6 +2623,8 @@
         renderEventPage(event);
         // Round-13: log a detail view (deduped per session per slug).
         tbiTrack.trackEventView(slug, (event && event.url) || location.href);
+        // Live readers: this listing now reports to "Reading right now" on the dashboard.
+        tbiTrack.startPresence(slug, event.title);
       } else {
         root.innerHTML = '<div class="ev-post"><p>Event not found. <a href="/" class="ev-post-back">\u2190 Back to events</a></p></div>';
       }
@@ -2811,6 +2889,7 @@
   /* ---------- init ---------- */
   async function initListPage() {
     if (adsLoadedThisPage) { location.reload(); return; }
+    tbiTrack.stopPresence(); // back on the list: no listing is being read
     try {
       // Round-13: log a page-level impression once per browser session,
       // after a 1-second dwell while the tab is visible. Bot UAs and
