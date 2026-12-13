@@ -75,7 +75,12 @@ const BOT_PATTERNS = [
   'python-requests', 'python-urllib', 'java/', 'go-http-client',
   'duckduckbot', 'headlesschrome', 'phantomjs', 'puppeteer', 'playwright',
   'iframely', 'node-fetch', 'undici', 'okhttp', 'axios', 'python-httpx',
-  'ghost', 'signal', 'metainspector', 'opengraph', 'http-link-preview', 'guzzlehttp'
+  'ghost', 'signal', 'metainspector', 'opengraph', 'http-link-preview', 'guzzlehttp',
+  // Google's testing tool (Search Console "Test live URL", Rich Results Test). Its name has no
+  // "bot" in it, so it used to get the plain page, which is noindex, and Search Console then
+  // reported every listing as "Excluded by noindex" and disabled Request Indexing. It must see
+  // the same page Googlebot does. Added 2026-12-12.
+  'google-inspectiontool'
 ];
 
 // Used by the OG bot rewrite (event-slug-shaped paths only).
