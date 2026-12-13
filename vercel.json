@@ -71,6 +71,26 @@
       "destination": "/api/update-event"
     },
     {
+      "source": "/api/fb-invite-log",
+      "destination": "/api/admin-tools?a=fb-invite-log"
+    },
+    {
+      "source": "/api/meshy-generate",
+      "destination": "/api/admin-tools?a=meshy-generate"
+    },
+    {
+      "source": "/api/meshy-webhook",
+      "destination": "/api/admin-tools?a=meshy-webhook"
+    },
+    {
+      "source": "/api/meshy-reconcile",
+      "destination": "/api/admin-tools?a=meshy-reconcile"
+    },
+    {
+      "source": "/api/ghost-admin",
+      "destination": "https://scawgrjcjgcmvsimvash.supabase.co/functions/v1/ghost-admin"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/$1"
     },
@@ -132,14 +152,8 @@
     }
   ],
   "functions": {
-    "api/meshy-webhook.js": {
+    "api/admin-tools.js": {
       "maxDuration": 60
-    },
-    "api/meshy-reconcile.js": {
-      "maxDuration": 60
-    },
-    "api/meshy-generate.js": {
-      "maxDuration": 30
     }
   }
 }
