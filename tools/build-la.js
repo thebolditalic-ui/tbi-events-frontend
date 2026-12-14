@@ -87,6 +87,10 @@ const SWAPS = [
   ['menu: LGBTQ+', '<a href="https://www.thebolditalic.com/tag/lgbtq/">LGBTQ+</a>',
     '<a href="https://www.thebolditalic.com/la-lgbtq/">LGBTQ+</a>', 2],
 
+  /* Games: the games site has a Los Angeles version under /la/ (same games, Los Angeles header). */
+  ['menu: Games', '<a href="https://games.thebolditalic.com/">Games</a>',
+    '<a href="https://games.thebolditalic.com/la/">Games</a>', 2],
+
   /* ---- data: LA's own table, view, featured slots and Ghost tags ---- */
   ['listings view', '/rest/v1/events_public', '/rest/v1/la_events_public', 6],
   ['listings table', '/rest/v1/events?', '/rest/v1/la_events?', 2],
