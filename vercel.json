@@ -1,13 +1,5 @@
 {
-  "rewrites": [
-    {
-      "source": "/crossword-studio",
-      "destination": "/crossword-studio.html"
-    },
-    {
-      "source": "/settings",
-      "destination": "/settings.html"
-    },
+  "redirects": [
     {
       "source": "/",
       "has": [
@@ -16,7 +8,111 @@
           "value": "admin.thebolditalic.com"
         }
       ],
-      "destination": "/dashboard.html"
+      "destination": "/dashboard",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "tbi.fyi"
+        }
+      ],
+      "destination": "https://www.thebolditalic.com/",
+      "statusCode": 302
+    },
+    {
+      "source": "/donate",
+      "has": [
+        {
+          "type": "host",
+          "value": "tbi.fyi"
+        }
+      ],
+      "destination": "https://donate.mazloweb.com/donate/the-bold-italic",
+      "statusCode": 302
+    },
+    {
+      "source": "/:file(.*\\..*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "tbi.fyi"
+        }
+      ],
+      "destination": "https://www.thebolditalic.com/",
+      "statusCode": 302
+    },
+    {
+      "source": "/api/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "tbi.fyi"
+        }
+      ],
+      "destination": "https://www.thebolditalic.com/",
+      "statusCode": 302
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/:path(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "tbi.fyi"
+        }
+      ],
+      "destination": "/api/banner-active?a=link&p=:path"
+    },
+    {
+      "source": "/la/:slug((?!disclosures(?:/|$))[a-z0-9][a-z0-9-]+[a-z0-9]){/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": {
+            "re": ".*(?:[fF][aA][cC][eE][bB][oO][oO][kK][eE][xX][tT][eE][rR][nN][aA][lL][hH][iI][tT]|[wW][hH][aA][tT][sS][aA][pP][pP]|[iI][mM][eE][sS][sS][aA][gG][eE]|[eE][mM][bB][eE][dD][lL][yY]|[qQ][uU][oO][rR][aA] [lL][iI][nN][kK] [pP][rR][eE][vV][iI][eE][wW]|[oO][uU][tT][bB][rR][aA][iI][nN]|[pP][iI][nN][tT][eE][rR][eE][sS][tT]|[vV][kK][sS][hH][aA][rR][eE]|[wW]3[cC]_[vV][aA][lL][iI][dD][aA][tT][oO][rR]|[sS][kK][yY][pP][eE][uU][rR][iI][pP][rR][eE][vV][iI][eE][wW]|[bB][oO][tT]|[cC][rR][aA][wW][lL][eE][rR]|[sS][pP][iI][dD][eE][rR]|[sS][lL][uU][rR][pP]|[cC][uU][rR][lL]|[wW][gG][eE][tT]|[pP][yY][tT][hH][oO][nN]-[rR][eE][qQ][uU][eE][sS][tT][sS]|[pP][yY][tT][hH][oO][nN]-[uU][rR][lL][lL][iI][bB]|[jJ][aA][vV][aA]/|[gG][oO]-[hH][tT][tT][pP]-[cC][lL][iI][eE][nN][tT]|[hH][eE][aA][dD][lL][eE][sS][sS][cC][hH][rR][oO][mM][eE]|[pP][hH][aA][nN][tT][oO][mM][jJ][sS]|[pP][uU][pP][pP][eE][tT][eE][eE][rR]|[pP][lL][aA][yY][wW][rR][iI][gG][hH][tT]|[iI][fF][rR][aA][mM][eE][lL][yY]|[nN][oO][dD][eE]-[fF][eE][tT][cC][hH]|[uU][nN][dD][iI][cC][iI]|[oO][kK][hH][tT][tT][pP]|[aA][xX][iI][oO][sS]|[pP][yY][tT][hH][oO][nN]-[hH][tT][tT][pP][xX]|[gG][hH][oO][sS][tT]|[sS][iI][gG][nN][aA][lL]|[mM][eE][tT][aA][iI][nN][sS][pP][eE][cC][tT][oO][rR]|[oO][pP][eE][nN][gG][rR][aA][pP][hH]|[hH][tT][tT][pP]-[lL][iI][nN][kK]-[pP][rR][eE][vV][iI][eE][wW]|[gG][uU][zZ][zZ][lL][eE][hH][tT][tT][pP]|[gG][oO][oO][gG][lL][eE]-[iI][nN][sS][pP][eE][cC][tT][iI][oO][nN][tT][oO][oO][lL]).*"
+          }
+        }
+      ],
+      "destination": "/api/og?ed=la&slug=:slug"
+    },
+    {
+      "source": "/:slug((?!(?:api|admin|queue|banners|analytics|links|social|news_desk|dashboard|events|disclosures|trolley-rounds|trolley-stats)(?:/|$))[a-z0-9][a-z0-9-]+[a-z0-9]){/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": {
+            "re": ".*(?:[fF][aA][cC][eE][bB][oO][oO][kK][eE][xX][tT][eE][rR][nN][aA][lL][hH][iI][tT]|[wW][hH][aA][tT][sS][aA][pP][pP]|[iI][mM][eE][sS][sS][aA][gG][eE]|[eE][mM][bB][eE][dD][lL][yY]|[qQ][uU][oO][rR][aA] [lL][iI][nN][kK] [pP][rR][eE][vV][iI][eE][wW]|[oO][uU][tT][bB][rR][aA][iI][nN]|[pP][iI][nN][tT][eE][rR][eE][sS][tT]|[vV][kK][sS][hH][aA][rR][eE]|[wW]3[cC]_[vV][aA][lL][iI][dD][aA][tT][oO][rR]|[sS][kK][yY][pP][eE][uU][rR][iI][pP][rR][eE][vV][iI][eE][wW]|[bB][oO][tT]|[cC][rR][aA][wW][lL][eE][rR]|[sS][pP][iI][dD][eE][rR]|[sS][lL][uU][rR][pP]|[cC][uU][rR][lL]|[wW][gG][eE][tT]|[pP][yY][tT][hH][oO][nN]-[rR][eE][qQ][uU][eE][sS][tT][sS]|[pP][yY][tT][hH][oO][nN]-[uU][rR][lL][lL][iI][bB]|[jJ][aA][vV][aA]/|[gG][oO]-[hH][tT][tT][pP]-[cC][lL][iI][eE][nN][tT]|[hH][eE][aA][dD][lL][eE][sS][sS][cC][hH][rR][oO][mM][eE]|[pP][hH][aA][nN][tT][oO][mM][jJ][sS]|[pP][uU][pP][pP][eE][tT][eE][eE][rR]|[pP][lL][aA][yY][wW][rR][iI][gG][hH][tT]|[iI][fF][rR][aA][mM][eE][lL][yY]|[nN][oO][dD][eE]-[fF][eE][tT][cC][hH]|[uU][nN][dD][iI][cC][iI]|[oO][kK][hH][tT][tT][pP]|[aA][xX][iI][oO][sS]|[pP][yY][tT][hH][oO][nN]-[hH][tT][tT][pP][xX]|[gG][hH][oO][sS][tT]|[sS][iI][gG][nN][aA][lL]|[mM][eE][tT][aA][iI][nN][sS][pP][eE][cC][tT][oO][rR]|[oO][pP][eE][nN][gG][rR][aA][pP][hH]|[hH][tT][tT][pP]-[lL][iI][nN][kK]-[pP][rR][eE][vV][iI][eE][wW]|[gG][uU][zZ][zZ][lL][eE][hH][tT][tT][pP]|[gG][oO][oO][gG][lL][eE]-[iI][nN][sS][pP][eE][cC][tT][iI][oO][nN][tT][oO][oO][lL]).*"
+          }
+        }
+      ],
+      "destination": "/api/og?slug=:slug"
+    },
+    {
+      "source": "/__ua-test",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": {
+            "re": ".*(?:[fF][aA][cC][eE][bB][oO][oO][kK][eE][xX][tT][eE][rR][nN][aA][lL][hH][iI][tT]|[wW][hH][aA][tT][sS][aA][pP][pP]|[iI][mM][eE][sS][sS][aA][gG][eE]|[eE][mM][bB][eE][dD][lL][yY]|[qQ][uU][oO][rR][aA] [lL][iI][nN][kK] [pP][rR][eE][vV][iI][eE][wW]|[oO][uU][tT][bB][rR][aA][iI][nN]|[pP][iI][nN][tT][eE][rR][eE][sS][tT]|[vV][kK][sS][hH][aA][rR][eE]|[wW]3[cC]_[vV][aA][lL][iI][dD][aA][tT][oO][rR]|[sS][kK][yY][pP][eE][uU][rR][iI][pP][rR][eE][vV][iI][eE][wW]|[bB][oO][tT]|[cC][rR][aA][wW][lL][eE][rR]|[sS][pP][iI][dD][eE][rR]|[sS][lL][uU][rR][pP]|[cC][uU][rR][lL]|[wW][gG][eE][tT]|[pP][yY][tT][hH][oO][nN]-[rR][eE][qQ][uU][eE][sS][tT][sS]|[pP][yY][tT][hH][oO][nN]-[uU][rR][lL][lL][iI][bB]|[jJ][aA][vV][aA]/|[gG][oO]-[hH][tT][tT][pP]-[cC][lL][iI][eE][nN][tT]|[hH][eE][aA][dD][lL][eE][sS][sS][cC][hH][rR][oO][mM][eE]|[pP][hH][aA][nN][tT][oO][mM][jJ][sS]|[pP][uU][pP][pP][eE][tT][eE][eE][rR]|[pP][lL][aA][yY][wW][rR][iI][gG][hH][tT]|[iI][fF][rR][aA][mM][eE][lL][yY]|[nN][oO][dD][eE]-[fF][eE][tT][cC][hH]|[uU][nN][dD][iI][cC][iI]|[oO][kK][hH][tT][tT][pP]|[aA][xX][iI][oO][sS]|[pP][yY][tT][hH][oO][nN]-[hH][tT][tT][pP][xX]|[gG][hH][oO][sS][tT]|[sS][iI][gG][nN][aA][lL]|[mM][eE][tT][aA][iI][nN][sS][pP][eE][cC][tT][oO][rR]|[oO][pP][eE][nN][gG][rR][aA][pP][hH]|[hH][tT][tT][pP]-[lL][iI][nN][kK]-[pP][rR][eE][vV][iI][eE][wW]|[gG][uU][zZ][zZ][lL][eE][hH][tT][tT][pP]|[gG][oO][oO][gG][lL][eE]-[iI][nN][sS][pP][eE][cC][tT][iI][oO][nN][tT][oO][oO][lL]).*"
+          }
+        }
+      ],
+      "destination": "/api/og?slug=lgbtq"
+    },
+    {
+      "source": "/crossword-studio",
+      "destination": "/crossword-studio.html"
+    },
+    {
+      "source": "/settings",
+      "destination": "/settings.html"
     },
     {
       "source": "/admin",
