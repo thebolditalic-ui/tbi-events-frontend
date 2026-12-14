@@ -1,5 +1,7 @@
 // Vercel Serverless Function — serves Open Graph meta tags for event pages
-// Called by middleware.js when a bot/crawler requests an event URL.
+// Reached through the bot rules in vercel.json when a link-preview bot or crawler asks for an
+// event page (/<slug>/ or /la/<slug>/). Those rules replaced middleware.js on 2026-12-14 and
+// use the same bot list; people asking for the same address get index.html or la.html.
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://scawgrjcjgcmvsimvash.supabase.co';
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjYXdncmpjamdjbXZzaW12YXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3NzAxMDIsImV4cCI6MjA4ODM0NjEwMn0.lmks8ntJPZ0giQEpuH3tSSBllzmOj20oUrb96kBIdh0';
