@@ -110,6 +110,14 @@ const SWAPS = [
   /* ---- data: LA's own table, view, featured slots and Ghost tags ---- */
   ['listings view', '/rest/v1/events_public', '/rest/v1/la_events_public', 6],
   ['listings table', '/rest/v1/events?', '/rest/v1/la_events?', 2],
+
+  /* The three boxes up top fill themselves until Saul picks them in the admin. In Los Angeles the
+     self-fill takes listings from venues and calendars only: a post someone put on Meetup or
+     Partiful can sit in the list, but it does not get one of the three big boxes on its own.
+     (Hand picks in la_featured_slots are not affected: he can still feature anything.) */
+  ['featured boxes fill from venues and calendars',
+    "query += '&order=event_date.asc&limit=' + (limit || 3);",
+    "query += '&source_name=not.in.(Meetup,Partiful)';\n      query += '&order=event_date.asc&limit=' + (limit || 3);", 1],
   ['featured slots table', '/rest/v1/featured_slots?', '/rest/v1/la_featured_slots?', 1],
   ['Ghost featured tag', "'&filter=tag:hash-featuredevent'", "'&filter=tag:hash-la-featuredevent'", 1],
   ['Ghost editors-pick tag', "'&filter=tag:hash-editorspick'", "'&filter=tag:hash-la-editorspick'", 1],

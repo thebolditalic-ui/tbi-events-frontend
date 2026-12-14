@@ -1990,6 +1990,7 @@
       var today = pacificToday();
       var query = '?select=title,slug,event_date,end_date,image_url,category,categories,venue,description&sold_out=eq.false';
       query += '&or=(event_date.gte.' + today + ',end_date.gte.' + today + ')';
+      query += '&source_name=not.in.(Meetup,Partiful)';
       query += '&order=event_date.asc&limit=' + (limit || 3);
       var resp = await fetch(SUPABASE_URL + '/rest/v1/la_events_public' + query, { headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON } });
       var rows = await resp.json();
