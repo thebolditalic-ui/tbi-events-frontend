@@ -85,6 +85,8 @@ const BOT_PATTERNS = [
 
 // Used by the OG bot rewrite (event-slug-shaped paths only).
 const EVENT_SLUG_RE = /^\/([a-z0-9][a-z0-9\-]+[a-z0-9])\/?$/;
+// Los Angeles edition: the same pages one level down, under /la/.
+const LA_EVENT_SLUG_RE = /^\/la\/([a-z0-9][a-z0-9\-]+[a-z0-9])\/?$/;
 
 
 // ============================================================
@@ -262,6 +264,17 @@ function handleEventsHost(request, url) {
   if (ADMIN_EXACT_PATHS.has(path)) return;
   if (STATIC_PAGE_PATHS.has(path)) return;
   if (path === '/' || path === '') return;
+
+  // The Los Angeles edition lives under /la. People get the LA page (la.html, via
+  // vercel.json). Link-preview bots asking for one LA listing get that listing's
+  // share card, read from LA's own table.
+  if (path === '/la' || path.startsWith('/la/')) {
+    const la = path.match(LA_EVENT_SLUG_RE);
+    if (!la) return;
+    const laUa = (request.headers.get('user-agent') || '').toLowerCase();
+    if (!BOT_PATTERNS.some(b => laUa.includes(b))) return;
+    return fetch(new URL('/api/og?ed=la&slug=' + encodeURIComponent(la[1]), request.url));
+  }
 
   const match = path.match(EVENT_SLUG_RE);
   if (!match) return;

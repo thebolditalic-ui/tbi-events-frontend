@@ -52,6 +52,9 @@ function escapeHTML(s) {
 
 module.exports = async function handler(req, res) {
   var slug = req.query.slug;
+  // ?ed=la is the Los Angeles edition (events.thebolditalic.com/la/...). It reads LA's own
+  // table and never San Francisco's. Anything else is San Francisco, as before.
+  var isLa = String(req.query.ed || '').toLowerCase() === 'la';
 
   if (!slug) {
     return res.status(400).send('Missing slug');
@@ -61,12 +64,12 @@ module.exports = async function handler(req, res) {
   // instead of an event lookup (which would 404).
   var catName = CATEGORY_OG[String(slug).toLowerCase()];
   if (catName) {
-    return serveCategoryCard(res, slug, catName);
+    return serveCategoryCard(res, slug, catName, isLa);
   }
 
   try {
     // Fetch event from Supabase by slug
-    var apiUrl = SUPABASE_URL + '/rest/v1/events?select=title,event_date,end_date,time,time_notes,venue,address,neighborhood,description,image_url,price,slug,source_name,source_url&slug=eq.' + encodeURIComponent(slug) + '&limit=1';
+    var apiUrl = SUPABASE_URL + '/rest/v1/' + (isLa ? 'la_events' : 'events') + '?select=title,event_date,end_date,time,time_notes,venue,address,neighborhood,description,image_url,price,slug,source_name,source_url&slug=eq.' + encodeURIComponent(slug) + '&limit=1';
 
     var response = await fetch(apiUrl, {
       headers: {
@@ -114,13 +117,13 @@ module.exports = async function handler(req, res) {
 
     metaDesc = truncate(metaDesc, 300);
 
-    var canonicalUrl = SITE_URL + '/' + event.slug + '/';
+    var canonicalUrl = SITE_URL + (isLa ? '/la/' : '/') + event.slug + '/';
 
     // Round-14: build a JSON-LD Event block so Google's "Events on [date]"
     // rich results can pick up the event. Only include fields we actually
     // have — Schema.org tolerates partials, but invalid types (e.g. an
     // empty string for startDate) get the whole block rejected.
-    var jsonLd = buildEventJsonLd(event, canonicalUrl, image);
+    var jsonLd = buildEventJsonLd(event, canonicalUrl, image, isLa);
 
     // Listings pulled from other calendars stay out of search engines; hand-written and
     // venue-direct ones are open (rule and reasons in _listing-source.js). The share-card
@@ -174,16 +177,18 @@ module.exports = async function handler(req, res) {
 // Round-19: share card for a category-filter URL (e.g. /lgbtq). Returns 200
 // so the social preview renders, but noindex,follow to match the list-page
 // SEO posture — filter views aren't indexed, only per-event pages are.
-function serveCategoryCard(res, slug, catName) {
+function serveCategoryCard(res, slug, catName, isLa) {
   var slugLc = String(slug).toLowerCase();
   var isPick = (slugLc === 'editors-pick');
+  var short = isLa ? 'LA' : 'SF';
+  var where = isLa ? 'Los Angeles' : 'San Francisco and the Bay Area';
   var title = isPick
-    ? 'Editor\u2019s Picks \u2014 SF Events from The Bold Italic'
-    : catName + ' Events in SF \u2014 The Bold Italic';
+    ? 'Editor\u2019s Picks \u2014 ' + short + ' Events from The Bold Italic'
+    : catName + ' Events in ' + short + ' \u2014 The Bold Italic';
   var desc = isPick
-    ? 'Our editors\u2019 picks for the best upcoming events in San Francisco and the Bay Area.'
-    : 'Upcoming ' + catName + ' events in San Francisco and the Bay Area, curated by The Bold Italic.';
-  var canonicalUrl = SITE_URL + '/' + slugLc + '/';
+    ? 'Our editors\u2019 picks for the best upcoming events in ' + where + '.'
+    : 'Upcoming ' + catName + ' events in ' + where + ', curated by The Bold Italic.';
+  var canonicalUrl = SITE_URL + (isLa ? '/la/' : '/') + slugLc + '/';
   var html = '<!DOCTYPE html>\n'
     + '<html lang="en">\n<head>\n'
     + '<meta charset="UTF-8">\n'
@@ -244,8 +249,10 @@ function serveFallback(res, slug) {
 // combine event_date + time strings — time fields in the DB are free
 // text ("7:00 PM", "doors at 6"), so parsing is unreliable. Date-only
 // is fine for rich results.
-function buildEventJsonLd(event, canonicalUrl, image) {
+function buildEventJsonLd(event, canonicalUrl, image, isLa) {
   if (!event || !event.event_date) return null;
+  var homeTown = isLa ? 'Los Angeles' : 'San Francisco';
+  var homeRegion = isLa ? 'Los Angeles' : 'San Francisco Bay Area';
 
   var startDate = isoDateOnly(event.event_date);
   if (!startDate) return null;
@@ -285,19 +292,19 @@ function buildEventJsonLd(event, canonicalUrl, image) {
       loc.address = {
         '@type': 'PostalAddress',
         'streetAddress': event.address || event.venue,
-        'addressLocality': event.neighborhood || 'San Francisco',
+        'addressLocality': event.neighborhood || homeTown,
         'addressRegion': 'CA',
         'addressCountry': 'US'
       };
     } else {
-      loc.address = { '@type': 'PostalAddress', 'addressLocality': 'San Francisco', 'addressRegion': 'CA', 'addressCountry': 'US' };
+      loc.address = { '@type': 'PostalAddress', 'addressLocality': homeTown, 'addressRegion': 'CA', 'addressCountry': 'US' };
     }
     ld.location = loc;
   } else {
     ld.location = {
       '@type': 'Place',
-      'name': 'San Francisco Bay Area',
-      'address': { '@type': 'PostalAddress', 'addressLocality': 'San Francisco', 'addressRegion': 'CA', 'addressCountry': 'US' }
+      'name': homeRegion,
+      'address': { '@type': 'PostalAddress', 'addressLocality': homeTown, 'addressRegion': 'CA', 'addressCountry': 'US' }
     };
   }
 

@@ -147,6 +147,14 @@
       "destination": "/tov-turntable.html"
     },
     {
+      "source": "/la",
+      "destination": "/la.html"
+    },
+    {
+      "source": "/la/(.*)",
+      "destination": "/la.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
