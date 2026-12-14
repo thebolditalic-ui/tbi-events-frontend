@@ -16,7 +16,8 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 - **Share cards for bots.** Rules at the top of `rewrites` in `vercel.json` send link-preview
   bots and crawlers asking for `/<slug>/` or `/la/<slug>/` to `api/og.js`. The bot list is the
   `user-agent` regex in those rules (one letter class per letter, so it matches any case).
-  Change all four rules together. Never move them below the page rewrites.
+  There are two rules (San Francisco and /la); change both together. Never move them below
+  the page rewrites.
 - **admin.thebolditalic.com/** is a plain redirect to `/dashboard` (`redirects`).
 - **tbi.fyi links.** `redirects` answer the bare domain, `/donate`, anything with a dot in it
   and `/api`. Every other tbi.fyi path is rewritten to `api/banner-active.js?a=link`, which
