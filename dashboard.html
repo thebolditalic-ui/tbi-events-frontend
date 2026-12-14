@@ -293,14 +293,16 @@ body { font-family: var(--font); background: var(--cream); color: var(--dark); m
         <div class="sub">Every address that hit a story, busiest first. A person reads a handful of pages over a few
           sessions. Something reading hundreds of pages from one address in a day is a crawler.
           <span id="src-note" style="color:#8a8178"></span></div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">
-          <input id="src-q" type="search" autocomplete="off" placeholder="Filter by IP, user-agent or page"
+        <!-- Own form, and no "user" in the placeholder: Chrome was treating this box as a
+             username field and filling in the saved login email. -->
+        <form autocomplete="off" onsubmit="return false" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">
+          <input id="src-q" type="search" autocomplete="off" placeholder="Filter by IP, browser or page"
                  style="flex:1;min-width:220px;padding:6px 8px;border:1px solid #ddd3c4;border-radius:6px;font:400 13px system-ui">
           <label style="font:500 12px system-ui;color:#8a8178">min pages
             <input id="src-min" type="number" value="20" min="1" step="10" style="width:64px;padding:2px 4px;margin-left:4px"></label>
-          <button class="btn btn-sm" id="src-refresh">↻ Refresh</button>
-          <button class="btn btn-sm" id="src-csv">Export CSV</button>
-        </div>
+          <button type="button" class="btn btn-sm" id="src-refresh">↻ Refresh</button>
+          <button type="button" class="btn btn-sm" id="src-csv">Export CSV</button>
+        </form>
         <div class="tbl-scroll"><table><thead><tr><th>Address</th><th class="r">Pages</th><th class="r">Hits</th><th class="r">Days</th><th>Last seen</th><th>Looks like</th></tr></thead>
           <tbody id="src-body"><tr><td colspan="6" class="emptymsg">Loading…</td></tr></tbody></table></div>
       </div>
