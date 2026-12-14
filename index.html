@@ -1329,6 +1329,18 @@
     }
     return '<span class="ev-post-detail-value">' + esc(price) + '</span>';
   }
+  /* Today's date on the Pacific coast, as YYYY-MM-DD. Events are stored in Pacific clock time.
+     The page used to take the date from UTC, which turns over at 4pm Pacific (5pm in summer), so every
+     evening the rest of today's events dropped off the list. */
+  function pacificToday() {
+    try {
+      var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      var got = {}; parts.forEach(function(p) { got[p.type] = p.value; });
+      var out = got.year + '-' + got.month + '-' + got.day;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(out)) return out;
+    } catch (e) {}
+    return new Date().toISOString().slice(0, 10);
+  }
   function parseDateUTC(iso) {
     /* Parse ISO date string using UTC to avoid timezone shift */
     var dateOnly = (iso || '').substring(0, 10);
@@ -1415,7 +1427,7 @@
     return output;
   }
   function expandMultiDayEvents(events) {
-    var todayStr = new Date().toISOString().slice(0, 10);
+    var todayStr = pacificToday();
     events.forEach(function(ev) {
       if (!ev.end_date) return;
       var startStr = (ev.event_date || '').substring(0, 10);
@@ -1467,6 +1479,19 @@
   /**
    * Convert ISO date (YYYY-MM-DD) to a human-readable date string like "Friday, March 6, 2026"
    */
+  /* Date line for the featured boxes when they fill themselves. A run of several days shows its whole
+     run ("December 11, 2026 \u2013 January 3, 2027"), the same way the list rows do, instead of a start
+     date that may be months in the past. One-day events are unchanged. */
+  function featuredDateLabel(r) {
+    var human = isoToHumanDate(r.event_date);
+    if (!r.end_date) return human;
+    var s = parseDateUTC((r.event_date || '').substring(0, 10)), e = parseDateUTC(r.end_date);
+    if (!s || !e || !(s < e)) return human;
+    var sm = MONTHS_FULL[s.getUTCMonth()], em = MONTHS_FULL[e.getUTCMonth()], sy = s.getUTCFullYear(), ey = e.getUTCFullYear();
+    if (sy === ey && sm === em) return sm + ' ' + s.getUTCDate() + '\u2013' + e.getUTCDate() + ', ' + sy;
+    if (sy === ey) return sm + ' ' + s.getUTCDate() + ' \u2013 ' + em + ' ' + e.getUTCDate() + ', ' + sy;
+    return sm + ' ' + s.getUTCDate() + ', ' + sy + ' \u2013 ' + em + ' ' + e.getUTCDate() + ', ' + ey;
+  }
   function isoToHumanDate(isoDate) {
     if (!isoDate) return '';
     var dateOnly = isoDate.substring(0, 10);
@@ -1626,7 +1651,7 @@
       var resp = await fetch(url);
       var data = await resp.json();
       if (!data.posts || data.posts.length === 0) return [];
-      var today = new Date().toISOString().slice(0, 10);
+      var today = pacificToday();
       return data.posts.map(function(post) {
         var category = 'Events';
         (post.tags || []).forEach(function(t) {
@@ -1668,7 +1693,7 @@
   /* ---------- Supabase-based Editor's Picks ---------- */
   async function fetchEditorsPicksFromSupabase() {
     try {
-      var today = new Date().toISOString().slice(0, 10);
+      var today = pacificToday();
       var url = SUPABASE_URL + '/rest/v1/events_public?select=*&editors_pick=eq.true&sold_out=eq.false&or=(event_date.gte.' + today + ',end_date.gte.' + today + ')&order=event_date.asc&limit=10';
       var resp = await fetch(url, {
         headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON }
@@ -1731,7 +1756,7 @@
   /* ---------- Supabase fetch with server-side pagination + filtering ---------- */
   async function buildFilterQuery(filters) {
     var query = '?select=*&sold_out=eq.false';
-    var today = new Date().toISOString().slice(0, 10);
+    var today = pacificToday();
     query += '&or=(event_date.gte.' + today + ',end_date.gte.' + today + ')';
 
     /* GLOBAL search: anything matching, across all cities + all future months */
@@ -1843,7 +1868,7 @@
 
   async function fetchCategoryCounts() {
     try {
-      var today = new Date().toISOString().slice(0, 10);
+      var today = pacificToday();
       var url = SUPABASE_URL + '/rest/v1/events_public?select=category,categories,editors_pick&sold_out=eq.false&or=(event_date.gte.' + today + ',end_date.gte.' + today + ')';
       var resp = await fetch(url, {
         headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON }
@@ -1871,7 +1896,7 @@
   }
   async function fetchAvailableMonths() {
     try {
-      var today = new Date().toISOString().slice(0, 10);
+      var today = pacificToday();
       var url = SUPABASE_URL + '/rest/v1/events_public?select=event_date&sold_out=eq.false&event_date=gte.' + today;
       var resp = await fetch(url, {
         headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON }
@@ -1954,20 +1979,20 @@
   function featuredLabel(cat){ if (cat && cat !== 'all') { return 'Upcoming ' + (cat === 'editors-pick' ? 'Editor\u2019s Pick' : cat) + ' Events'; } return 'Featured Bay Area Events, Reviews & Guides'; }
   async function fetchSoonestFeatured(limit){
     try {
-      var today = new Date().toISOString().slice(0, 10);
-      var query = '?select=title,slug,event_date,image_url,category,categories,venue,description&sold_out=eq.false';
+      var today = pacificToday();
+      var query = '?select=title,slug,event_date,end_date,image_url,category,categories,venue,description&sold_out=eq.false';
       query += '&or=(event_date.gte.' + today + ',end_date.gte.' + today + ')';
       query += '&order=event_date.asc&limit=' + (limit || 3);
       var resp = await fetch(SUPABASE_URL + '/rest/v1/events_public' + query, { headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON } });
       var rows = await resp.json();
       if (!Array.isArray(rows)) return [];
-      return rows.map(function(r){ var category = r.category || 'Events'; return { title: r.title, slug: r.slug, url: '/' + r.slug + '/', image: r.image_url || CATEGORY_IMAGES[category] || CATEGORY_IMAGES['Events'], category: category, catColor: CATEGORY_COLORS[category] || '#cdd6f4', excerpt: '', date: isoToHumanDate(r.event_date), venue: r.venue || '' }; });
+      return rows.map(function(r){ var category = r.category || 'Events'; return { title: r.title, slug: r.slug, url: '/' + r.slug + '/', image: r.image_url || CATEGORY_IMAGES[category] || CATEGORY_IMAGES['Events'], category: category, catColor: CATEGORY_COLORS[category] || '#cdd6f4', excerpt: '', date: featuredDateLabel(r), venue: r.venue || '' }; });
     } catch (e) { console.warn('fetchSoonestFeatured failed:', e); return []; }
   }
   async function fetchCategoryFeatured(cat){
     try {
-      var today = new Date().toISOString().slice(0, 10);
-      var query = '?select=title,slug,event_date,image_url,category,categories,venue,description&sold_out=eq.false';
+      var today = pacificToday();
+      var query = '?select=title,slug,event_date,end_date,image_url,category,categories,venue,description&sold_out=eq.false';
       query += '&or=(event_date.gte.' + today + ',end_date.gte.' + today + ')';
       if (cat === 'editors-pick') { query += '&editors_pick=eq.true'; }
       else { var catEq = encodeURIComponent(cat); var catArr = encodeURIComponent('["' + cat + '"]'); query += '&or=(category.eq.' + catEq + ',categories.cs.' + catArr + ')'; }
@@ -1975,7 +2000,7 @@
       var resp = await fetch(SUPABASE_URL + '/rest/v1/events_public' + query, { headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON } });
       var rows = await resp.json();
       if (!Array.isArray(rows)) return [];
-      return rows.map(function(r){ var category = r.category || 'Events'; return { title: r.title, slug: r.slug, url: '/' + r.slug + '/', image: r.image_url || CATEGORY_IMAGES[category] || CATEGORY_IMAGES['Events'], category: category, catColor: CATEGORY_COLORS[category] || '#cdd6f4', excerpt: '', date: isoToHumanDate(r.event_date), venue: r.venue || '' }; });
+      return rows.map(function(r){ var category = r.category || 'Events'; return { title: r.title, slug: r.slug, url: '/' + r.slug + '/', image: r.image_url || CATEGORY_IMAGES[category] || CATEGORY_IMAGES['Events'], category: category, catColor: CATEGORY_COLORS[category] || '#cdd6f4', excerpt: '', date: featuredDateLabel(r), venue: r.venue || '' }; });
     } catch (e) { console.warn('fetchCategoryFeatured failed:', e); return []; }
   }
   var defaultFeatured = [];
