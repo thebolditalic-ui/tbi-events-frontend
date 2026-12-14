@@ -66,6 +66,9 @@ const SWAPS = [
   ['menu class', 'nav-i-sf', 'nav-i-la', 2],
   ['menu: Going Out', '<a href="https://events.thebolditalic.com/">Going Out</a>',
     '<a href="https://events.thebolditalic.com/la/">Going Out</a>', 2],
+  /* On Los Angeles pages the main site links Food & Drink to its LA page (theme: edition-la.hbs, "nav-food"). */
+  ['menu: Food & Drink', '<a href="https://www.thebolditalic.com/tag/food-and-drink/">Food &amp; Drink</a>',
+    '<a href="https://www.thebolditalic.com/la-food-and-drink/">Food &amp; Drink</a>', 2],
   ['menu: Get Our Newsletter', 'https://www.thebolditalic.com/subscribe/">Get Our Newsletter',
     'https://www.thebolditalic.com/#/portal/signup">Get Our Newsletter', 2],
 
