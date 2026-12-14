@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <!-- GENERATED FILE. Do not edit la.html by hand: change index.html or tools/build-la.js,
-     then run: node tools/build-la.js     (built from index.html 39a9febbff62) -->
+     then run: node tools/build-la.js     (built from index.html 11d0152b4c78) -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -965,6 +965,30 @@
       nav.mobile-main-nav { display: none; }
       .site-header .menu-mobile { display: none; }
     }
+    /* ---- 992 to 1200px wide: menu button instead of the menu bar (added 2026-12-13) ----
+       thebolditalic.com only shows the full menu from 1201px up. With MAPS the bar is about
+       1130px wide, so below that it ran off the right edge here. These values are the main
+       site's own for this range: 50px above the logo row, button 40px from the left and
+       centred on the logo row, 32px icon. */
+    @media (min-width: 992px) and (max-width: 1200px) {
+      .site-header .menu-wrapper { padding-top: 50px; }
+      .site-header .main-nav { display: none !important; }
+      nav.mobile-main-nav { display: block; }
+      .site-header .menu-mobile {
+        display: block;
+        position: absolute;
+        left: 40px;
+        top: calc(50% + 10px);   /* the logo row starts 20px higher here than on the main site; half of that */
+        transform: translateY(-50%);
+        margin-top: 2px;
+        padding: 0;
+        width: 32px; height: 30px;
+        line-height: 0;
+        z-index: 200;
+        cursor: pointer;
+      }
+      .site-header .menu-mobile svg { display: block; width: 32px; height: 32px; margin-top: -2px; color: #000; }
+    }
   </style>
 <style>
     /* LA edition: header details matched to thebolditalic.com/la (see tools/build-la.js) */
@@ -990,6 +1014,7 @@
       <li class="nav-food-drink"><a href="https://www.thebolditalic.com/la-food-and-drink/">Food &amp; Drink</a></li>
       <li class="nav-lgbtq"><a href="https://www.thebolditalic.com/tag/lgbtq/">LGBTQ+</a></li>
       <li class="nav-games"><a href="https://games.thebolditalic.com/">Games</a></li>
+      <li class="nav-maps"><a href="https://www.thebolditalic.com/la-maps/">Maps</a></li>
       <li class="nav-get-our-newsletter"><a href="https://www.thebolditalic.com/#/portal/signup">Get Our Newsletter</a></li>
       <li class="epcl-nav-login"><a href="https://www.thebolditalic.com/signin">Sign In</a></li>
     </ul>
@@ -1028,6 +1053,7 @@
             <li class="nav-food-drink"><a href="https://www.thebolditalic.com/la-food-and-drink/">Food &amp; Drink</a></li>
             <li class="nav-lgbtq"><a href="https://www.thebolditalic.com/tag/lgbtq/">LGBTQ+</a></li>
             <li class="nav-games"><a href="https://games.thebolditalic.com/">Games</a></li>
+            <li class="nav-maps"><a href="https://www.thebolditalic.com/la-maps/">Maps</a></li>
             <li class="nav-get-our-newsletter"><a href="https://www.thebolditalic.com/#/portal/signup">Get Our Newsletter</a></li>
             <li class="epcl-nav-login"><a href="https://www.thebolditalic.com/signin" class="epcl-login epcl-button">Sign In</a></li>
           </ul>

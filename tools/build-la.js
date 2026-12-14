@@ -79,6 +79,10 @@ const SWAPS = [
   ['backdrop box', '<div class="body-background">', '<div class="body-background tbi-edition-cover">', 1],
   ['LA header styles', '</head>', LA_HEADER_CSS + '</head>', 1],
 
+  /* On Los Angeles pages the main site links Maps to Los Angeles Maps (theme: edition-la.hbs, "nav-maps"). */
+  ['menu: Maps', '<a href="https://www.thebolditalic.com/tag/maps/">Maps</a>',
+    '<a href="https://www.thebolditalic.com/la-maps/">Maps</a>', 2],
+
   /* ---- data: LA's own table, view, featured slots and Ghost tags ---- */
   ['listings view', '/rest/v1/events_public', '/rest/v1/la_events_public', 6],
   ['listings table', '/rest/v1/events?', '/rest/v1/la_events?', 2],
