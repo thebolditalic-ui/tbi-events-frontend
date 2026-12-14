@@ -32,6 +32,18 @@ const OUT = path.join(ROOT, 'la.html');
 const LA_LOGO = 'https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2026/12/TheBoldItalic_LA_matched_v2.png';
 const LA_COVER = 'https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2026/12/LAcropped.png';
 
+/* Added to la.html only. Each rule is copied from what Chrome applies on thebolditalic.com/la:
+   - the cover crop (theme rule for .tbi-edition-cover)
+   - the logo's hover lift eases over 300ms and the logo sits on its own layer, as on the main
+     site (theme rules "a { transition: all 300ms ease }" and "a img { backface-visibility: hidden;
+     transition: all 300ms ease }"). Without these the logo snaps 2px on hover instead of gliding. */
+const LA_HEADER_CSS = '<style>\n' +
+  '    /* LA edition: header details matched to thebolditalic.com/la (see tools/build-la.js) */\n' +
+  '    .body-background.tbi-edition-cover img.fullwidth { aspect-ratio: 2000 / 463; height: auto; object-fit: cover; object-position: center top; }\n' +
+  '    .site-header .logo a { -webkit-transition: all 300ms ease; transition: all 300ms ease; }\n' +
+  '    .site-header .logo a img { -webkit-backface-visibility: hidden; backface-visibility: hidden; -webkit-transition: all 300ms ease; transition: all 300ms ease; }\n' +
+  '  </style>\n';
+
 /* [what it is, text in index.html, replacement, times it must appear] */
 const SWAPS = [
   /* ---- page title and link-preview tags ---- */
@@ -56,6 +68,13 @@ const SWAPS = [
     '<a href="https://events.thebolditalic.com/la/">Going Out</a>', 2],
   ['menu: Get Our Newsletter', 'https://www.thebolditalic.com/subscribe/">Get Our Newsletter',
     'https://www.thebolditalic.com/#/portal/signup">Get Our Newsletter', 2],
+
+  /* ---- header details that differ from SF, matched to thebolditalic.com/la (checked 2026-12-13) ----
+     The LA backdrop picture is a different shape from SF's (1350x337 against 2000x463). The main
+     site crops it into SF's shape with the class below, so the fade over it ends at the same
+     height on both. Without this the box is about 30px taller and the picture shows past the menu. */
+  ['backdrop box', '<div class="body-background">', '<div class="body-background tbi-edition-cover">', 1],
+  ['LA header styles', '</head>', LA_HEADER_CSS + '</head>', 1],
 
   /* ---- data: LA's own table, view, featured slots and Ghost tags ---- */
   ['listings view', '/rest/v1/events_public', '/rest/v1/la_events_public', 6],
