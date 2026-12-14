@@ -99,6 +99,10 @@
       "destination": "/disclosures.html"
     },
     {
+      "source": "/disclosures/",
+      "destination": "/disclosures.html"
+    },
+    {
       "source": "/social",
       "destination": "/social.html"
     },
@@ -148,6 +152,10 @@
     },
     {
       "source": "/la/disclosures",
+      "destination": "/la-disclosures.html"
+    },
+    {
+      "source": "/la/disclosures/",
       "destination": "/la-disclosures.html"
     },
     {
