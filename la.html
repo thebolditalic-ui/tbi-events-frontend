@@ -1254,7 +1254,7 @@
       var t0 = Date.now();
       var row = {
         session_id: getSessionId(),
-        path: 'events.thebolditalic.com/' + slug + '/',
+        path: 'events.thebolditalic.com/la/' + slug + '/', // LA listings live under /la/; the dashboard links to this path
         title: String(title || slug).slice(0, 140),
         banner_id: null,
         referrer: (document.referrer || '').slice(0, 300),
