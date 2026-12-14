@@ -125,6 +125,7 @@ body { font-family: var(--font); background: var(--cream); color: var(--dark); m
   .admin-nav a { white-space: nowrap; }
   .page-wrap { padding: 20px 14px 60px; }
   .tbl-scroll > table { min-width: 640px; }
+  .tbl-scroll th { padding-right: 10px; }
 }
 </style>
 <style>/* tbi-nav-normalize-v5 — uniform header (desktop+mobile) + centered pill nav + EdsMarket brand + pinned user box */
@@ -293,7 +294,7 @@ body { font-family: var(--font); background: var(--cream); color: var(--dark); m
           sessions. Something reading hundreds of pages from one address in a day is a crawler.
           <span id="src-note" style="color:#8a8178"></span></div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">
-          <input id="src-q" type="text" placeholder="Filter by IP, user-agent or page"
+          <input id="src-q" type="search" autocomplete="off" placeholder="Filter by IP, user-agent or page"
                  style="flex:1;min-width:220px;padding:6px 8px;border:1px solid #ddd3c4;border-radius:6px;font:400 13px system-ui">
           <label style="font:500 12px system-ui;color:#8a8178">min pages
             <input id="src-min" type="number" value="20" min="1" step="10" style="width:64px;padding:2px 4px;margin-left:4px"></label>
