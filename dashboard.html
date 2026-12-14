@@ -53,8 +53,11 @@ body { font-family: var(--font); background: var(--cream); color: var(--dark); m
 .stat .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #8a8178; margin-bottom: 4px; }
 .stat .num { font-family: var(--title-font); font-size: 26px; }
 .stat .num small { font-size: 12px; color: #8a8178; font-family: var(--font); margin-left: 6px; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+/* minmax(0,1fr): a card with wide content (e.g. a long IP address in Traffic sources) can't stretch
+   the column and drag every other card off the right edge of a phone screen. */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+.tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }  /* a wide table scrolls inside its own card */
 .card.wide { grid-column: 1 / -1; }
 .qmore { font-size: 12px; color: #8a8178; padding: 8px 2px 2px; }
 .dcol { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -114,13 +117,14 @@ body { font-family: var(--font); background: var(--cream); color: var(--dark); m
 .soc-spark-labels { display: flex; justify-content: space-between; font-size: 9px; color: #8a8178; margin-top: 1px; }
 .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; }
 .run-status { font-size: 12px; color: #8a8178; }
-@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 768px) {
   html, body { overflow-x: hidden; }
   .admin-header { flex-direction: column; align-items: flex-start; gap: 10px; }
   .admin-nav { flex-wrap: wrap; overflow: visible; row-gap: 4px; }
   .admin-nav a { white-space: nowrap; }
   .page-wrap { padding: 20px 14px 60px; }
+  .tbl-scroll > table { min-width: 640px; }
 }
 </style>
 <style>/* tbi-nav-normalize-v5 — uniform header (desktop+mobile) + centered pill nav + EdsMarket brand + pinned user box */
@@ -296,8 +300,8 @@ body { font-family: var(--font); background: var(--cream); color: var(--dark); m
           <button class="btn btn-sm" id="src-refresh">↻ Refresh</button>
           <button class="btn btn-sm" id="src-csv">Export CSV</button>
         </div>
-        <table><thead><tr><th>Address</th><th class="r">Pages</th><th class="r">Hits</th><th class="r">Days</th><th>Last seen</th><th>Looks like</th></tr></thead>
-          <tbody id="src-body"><tr><td colspan="6" class="emptymsg">Loading…</td></tr></tbody></table>
+        <div class="tbl-scroll"><table><thead><tr><th>Address</th><th class="r">Pages</th><th class="r">Hits</th><th class="r">Days</th><th>Last seen</th><th>Looks like</th></tr></thead>
+          <tbody id="src-body"><tr><td colspan="6" class="emptymsg">Loading…</td></tr></tbody></table></div>
       </div>
     </div>
   </div>
