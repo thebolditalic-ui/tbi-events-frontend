@@ -1353,7 +1353,9 @@
       var d = parseDateUTC(event.event_date);
       if (!d) return event.date || '';
       var startStr = DAYS[d.getUTCDay()] + ', ' + MONTHS_FULL[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear();
-      if (event.end_date && event.end_date > event.event_date) {
+      /* A range only when it ends on a later DAY. (An end time later the same evening used to print
+         "Tuesday, December 15 \u2013 Tuesday, December 15".) */
+      if (event.end_date && String(event.end_date).substring(0, 10) > String(event.event_date).substring(0, 10)) {
         var e = parseDateUTC(event.end_date);
         if (e) {
           var endStr = DAYS[e.getUTCDay()] + ', ' + MONTHS_FULL[e.getUTCMonth()] + ' ' + e.getUTCDate() + ', ' + e.getUTCFullYear();
