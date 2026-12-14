@@ -10,8 +10,12 @@
    match the main site 1:1 and keeps getting fixes. Copying it by hand would
    drift. This way a fix to index.html reaches LA by re-running one command:
 
-       node tools/build-la.js           writes la.html
-       node tools/build-la.js --check   exits 1 if la.html is out of date
+       node tools/build-la.js           writes la.html and la-disclosures.html
+       node tools/build-la.js --check   exits 1 if either file is out of date
+
+   It also builds la-disclosures.html (events.thebolditalic.com/la/disclosures) from
+   disclosures.html: the same words, wearing the Los Angeles header, so a reader who
+   opens the disclosures from a Los Angeles listing is not sent back to the SF header.
 
    Every swap below says how many times its text must appear in index.html.
    If index.html changes so that a swap no longer matches, the build stops and
@@ -28,6 +32,8 @@ const crypto = require('crypto');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'index.html');
 const OUT = path.join(ROOT, 'la.html');
+const DISC_SRC = path.join(ROOT, 'disclosures.html');
+const DISC_OUT = path.join(ROOT, 'la-disclosures.html');
 
 const LA_LOGO = 'https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2026/12/TheBoldItalic_LA_matched_v2.png';
 const LA_COVER = 'https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2026/12/LAcropped.png';
@@ -90,6 +96,16 @@ const SWAPS = [
   /* Games: the games site has a Los Angeles version under /la/ (same games, Los Angeles header). */
   ['menu: Games', '<a href="https://games.thebolditalic.com/">Games</a>',
     '<a href="https://games.thebolditalic.com/la/">Games</a>', 2],
+
+  /* About Us: one page for both cities. Opened with "#la" on the end it borrows the Los Angeles
+     header (a script in that page's own code injection in Ghost). Google ignores "#la". */
+  ['menu: About Us', '<a href="https://www.thebolditalic.com/about/">About Us</a>',
+    '<a href="https://www.thebolditalic.com/about/#la">About Us</a>', 2],
+  ['about link under a listing', '<a href="https://thebolditalic.com/about/" target="_blank"',
+    '<a href="https://www.thebolditalic.com/about/#la" target="_blank"', 1],
+
+  /* Disclosures: Los Angeles listings open the Los Angeles-header copy (la-disclosures.html). */
+  ['disclosures links', 'https://events.thebolditalic.com/disclosures', 'https://events.thebolditalic.com/la/disclosures', 2],
 
   /* ---- data: LA's own table, view, featured slots and Ghost tags ---- */
   ['listings view', '/rest/v1/events_public', '/rest/v1/la_events_public', 6],
@@ -169,19 +185,49 @@ function count(hay, needle) {
   return n;
 }
 
-function build() {
-  const src = fs.readFileSync(SRC, 'utf8');
+/* Applies a list of swaps to one file's text. Stops, naming the swaps, if any no longer match. */
+function applySwaps(src, swaps, srcName, outName) {
   let out = src;
   const problems = [];
-  for (const [label, from, to, times] of SWAPS) {
+  for (const [label, from, to, times] of swaps) {
     const found = count(out, from);
     if (found !== times) { problems.push('  "' + label + '": expected ' + times + ', found ' + found); continue; }
     out = out.split(from).join(to);
   }
   if (problems.length) {
-    throw new Error('index.html no longer matches ' + problems.length + ' swap(s), so la.html was not built:\n' + problems.join('\n') +
-      '\nUpdate the swap in tools/build-la.js to match the new index.html, then run it again.');
+    throw new Error(srcName + ' no longer matches ' + problems.length + ' swap(s), so ' + outName + ' was not built:\n' + problems.join('\n') +
+      '\nUpdate the swap in tools/build-la.js to match the new ' + srcName + ', then run it again.');
   }
+  return out;
+}
+
+/* The Los Angeles disclosures page uses the header swaps from the list above (picked by name, so
+   the header is defined once) plus its own two. The words of the page are left exactly as they are. */
+const HEADER_SWAP_NAMES = ['logo link and image', 'logo link and image (desktop header)', 'backdrop image',
+  'menu: I love SF', 'menu class', 'menu: Going Out', 'menu: Food & Drink', 'menu: Get Our Newsletter',
+  'backdrop box', 'LA header styles', 'menu: Maps', 'menu: LGBTQ+', 'menu: Games', 'menu: About Us'];
+const DISC_SWAPS = HEADER_SWAP_NAMES.map(function (name) {
+  const found = SWAPS.filter(function (s) { return s[0] === name; });
+  if (found.length !== 1) throw new Error('build-la.js: header swap "' + name + '" is missing from the list.');
+  return found[0];
+}).concat([
+  ['about link in the text', '<a href="https://www.thebolditalic.com/about/">Learn more about us</a>',
+    '<a href="https://www.thebolditalic.com/about/#la">Learn more about us</a>', 1],
+]);
+
+function buildDisclosures() {
+  const src = fs.readFileSync(DISC_SRC, 'utf8');
+  const out = applySwaps(src, DISC_SWAPS, 'disclosures.html', 'la-disclosures.html');
+  if (out.indexOf('TBI-Logo.png') !== -1 || out.indexOf('VibrantSF5') !== -1) throw new Error('la-disclosures.html would still show the SF logo or backdrop. Not built.');
+  const stamp = crypto.createHash('sha1').update(src).digest('hex').slice(0, 12);
+  const banner = '<!-- GENERATED FILE. Do not edit la-disclosures.html by hand: change disclosures.html or\n' +
+    '     tools/build-la.js, then run: node tools/build-la.js     (built from disclosures.html ' + stamp + ') -->\n';
+  return out.replace('<html lang="en">\n', '<html lang="en">\n' + banner);
+}
+
+function build() {
+  const src = fs.readFileSync(SRC, 'utf8');
+  const out = applySwaps(src, SWAPS, 'index.html', 'la.html');
   /* Nothing on the LA page may still point at the SF data or the SF root. */
   const leaks = [];
   if (/\/rest\/v1\/(events_public|events\?|featured_slots)/.test(out)) leaks.push('a San Francisco table');
@@ -198,13 +244,18 @@ function build() {
 const check = process.argv.indexOf('--check') !== -1;
 try {
   const html = build();
+  const disc = buildDisclosures();
   if (check) {
     const have = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
     if (have !== html) { console.error('la.html is out of date. Run: node tools/build-la.js'); process.exit(1); }
-    console.log('la.html is up to date (' + SWAPS.length + ' swaps).');
+    const haveDisc = fs.existsSync(DISC_OUT) ? fs.readFileSync(DISC_OUT, 'utf8') : '';
+    if (haveDisc !== disc) { console.error('la-disclosures.html is out of date. Run: node tools/build-la.js'); process.exit(1); }
+    console.log('la.html is up to date (' + SWAPS.length + ' swaps). la-disclosures.html is up to date (' + DISC_SWAPS.length + ' swaps).');
   } else {
     fs.writeFileSync(OUT, html);
+    fs.writeFileSync(DISC_OUT, disc);
     console.log('la.html written: ' + SWAPS.length + ' swaps, ' + html.length + ' bytes.');
+    console.log('la-disclosures.html written: ' + DISC_SWAPS.length + ' swaps, ' + disc.length + ' bytes.');
   }
 } catch (err) {
   console.error(err.message);

@@ -147,6 +147,10 @@
       "destination": "/tov-turntable.html"
     },
     {
+      "source": "/la/disclosures",
+      "destination": "/la-disclosures.html"
+    },
+    {
       "source": "/la",
       "destination": "/la.html"
     },
