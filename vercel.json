@@ -81,7 +81,7 @@
       "destination": "/api/og?ed=la&slug=:slug"
     },
     {
-      "source": "/:slug((?!(?:api|admin|queue|banners|analytics|links|social|news_desk|dashboard|events|disclosures|trolley-rounds|trolley-stats)(?:/|$))[a-z0-9][a-z0-9-]+[a-z0-9]){/}?",
+      "source": "/:slug((?!(?:api|admin|queue|banners|analytics|links|social|news_desk|dashboard|events|disclosures|advertise|orders|trolley-rounds|trolley-stats)(?:/|$))[a-z0-9][a-z0-9-]+[a-z0-9]){/}?",
       "has": [
         {
           "type": "header",
@@ -178,6 +178,18 @@
       "destination": "/api/$1"
     },
     {
+      "source": "/advertise",
+      "destination": "/advertise.html"
+    },
+    {
+      "source": "/advertise/(.*)",
+      "destination": "/advertise.html"
+    },
+    {
+      "source": "/orders",
+      "destination": "/orders.html"
+    },
+    {
       "source": "/disclosures",
       "destination": "/disclosures.html"
     },
@@ -252,6 +264,17 @@
     {
       "source": "/(.*)",
       "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/advertise/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ],
   "functions": {

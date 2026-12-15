@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <!-- GENERATED FILE. Do not edit la.html by hand: change index.html or tools/build-la.js,
-     then run: node tools/build-la.js     (built from index.html b2fa7c93d8d5) -->
+     then run: node tools/build-la.js     (built from index.html 8340c3ee36a8) -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -135,6 +135,9 @@
     #tbi-events .ev-editors-picks { max-width: 1050px; margin: 20px auto 0; padding: 0 20px; }
     #tbi-events .ev-picks-label { font-family: var(--epcl-title-font-family, 'Playfair Display', serif); font-size: 16px; font-weight: 700; color: var(--epcl-titles-color, #1E1B1B); margin-bottom: 8px; padding-left: 4px; }
     #tbi-events .ev-pick-row { border-left: 3px solid #FFD682; }
+    /* Sponsored pins, sold at /advertise: always at the top, always labeled */
+    #tbi-events .ev-pins { max-width: 1050px; margin: 20px auto 0; }
+    #tbi-events .ev-pin-row { border-left: 3px solid #FFD682; background: #fffdf8; margin-bottom: 8px; }
     #tbi-events .ev-picks-badge { display: inline-block; font-family: var(--epcl-font-family, sans-serif); font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 10px; border-radius: 12px; background: #FFD682; color: #1E1B1B; }
     #tbi-events .ev-pagination { max-width: 1050px; margin: 0 auto; padding: 20px 0 10px; text-align: center; }
     #tbi-events .ev-pag-inner { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
@@ -1747,6 +1750,44 @@
     }
   }
 
+  /* ---------- sponsored pins (added 2026-12-14) ----------
+     Paid rows at the top of the calendar. The ad store writes them to store_pins when Saul approves an
+     order, and the table only hands out the ones running today, so they come and go by themselves. */
+  var PINS_ON = false;
+  var pinView = { cat: 'all', searching: false };
+  async function fetchPins() {
+    if (!PINS_ON) return [];
+    try {
+      var resp = await fetch(SUPABASE_URL + '/rest/v1/store_pins?select=title,meta,price,category,image_url,url&order=pin_from.desc&limit=8', {
+        headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON }
+      });
+      return resp.ok ? await resp.json() : [];
+    } catch (err) { return []; }
+  }
+  function paintPins(pins) {
+    var host = document.getElementById('ev-pins');
+    if (!host || !pins.length) return;
+    host.className = 'ev-pins';
+    host.innerHTML = pins.map(function(p) {
+      var own = /^\/([a-z0-9-]+)\/$/.exec(p.url || ''); /* an event page here, or a story on the main site */
+      var fallbackImg = CATEGORY_IMAGES[p.category] || CATEGORY_IMAGES['Events'];
+      var pill = p.category && p.category !== 'Events' ? '<span class="ev-catpill" style="background:' + (CATEGORY_COLORS[p.category] || CATEGORY_COLORS['Events']) + '">' + esc(p.category) + '</span>' : '';
+      return '<a href="' + esc(p.url) + '" class="ev-row ev-pin-row" data-pincat="' + esc(p.category || '') + '"' + (own ? ' data-slug="' + own[1] + '"' : ' target="_top"') + '>'
+        + '<div class="ev-thumb"><img src="' + esc(p.image_url || fallbackImg) + '" alt="" onerror="this.onerror=null;this.src=\'' + esc(fallbackImg) + '\';"></div>'
+        + '<div class="ev-info">' + pill + '<h3>' + esc(p.title) + '</h3><div class="ev-meta">' + esc(p.meta || '') + (p.price ? (p.meta ? ' \u00b7 ' : '') + esc(p.price) : '') + '</div></div>'
+        + '<div class="ev-right"><span class="ev-picks-badge">Sponsored</span></div></a>';
+    }).join('');
+    showPins();
+  }
+  /* Searching hides them; a category shows only the ones that belong in it. */
+  function showPins() {
+    document.querySelectorAll('.ev-pin-row').forEach(function(el) {
+      var cat = el.getAttribute('data-pincat');
+      var off = pinView.searching || (pinView.cat && pinView.cat !== 'all' && cat !== pinView.cat);
+      el.style.display = off ? 'none' : '';
+    });
+  }
+
   /* ---------- Merge Editor's Picks from both sources ---------- */
   async function fetchEditorsPicks() {
     var ghostPicks = await fetchEditorsPicksFromGhost();
@@ -1862,6 +1903,7 @@
         excerpt: r.description || '', isFeatured: r.featured || false,
         source_url: r.source_url || '', description: r.description || '',
         isEditorsPick: r.editors_pick || false,
+        sponsored: r.sponsored || false,
         categories: r.categories || null,
         end_date: r.end_date || '', time_notes: r.time_notes || '',
       };
@@ -1990,7 +2032,7 @@
   async function fetchSoonestFeatured(limit){
     try {
       var today = pacificToday();
-      var query = '?select=title,slug,event_date,end_date,image_url,category,categories,venue,description&sold_out=eq.false';
+      var query = '?select=title,slug,event_date,end_date,image_url,category,categories,venue,description&sold_out=eq.false&sponsored=not.is.true';
       query += '&or=(event_date.gte.' + today + ',end_date.gte.' + today + ')';
       query += '&source_name=not.in.(Meetup,Partiful)';
       query += '&order=event_date.asc&limit=' + (limit || 3);
@@ -2003,7 +2045,7 @@
   async function fetchCategoryFeatured(cat){
     try {
       var today = pacificToday();
-      var query = '?select=title,slug,event_date,end_date,image_url,category,categories,venue,description&sold_out=eq.false';
+      var query = '?select=title,slug,event_date,end_date,image_url,category,categories,venue,description&sold_out=eq.false&sponsored=not.is.true';
       query += '&or=(event_date.gte.' + today + ',end_date.gte.' + today + ')';
       if (cat === 'editors-pick') { query += '&editors_pick=eq.true'; }
       else { var catEq = encodeURIComponent(cat); var catArr = encodeURIComponent('["' + cat + '"]'); query += '&or=(category.eq.' + catEq + ',categories.cs.' + catArr + ')'; }
@@ -2113,6 +2155,10 @@
     datePickerHtml += '<button id="ev-pick-clear" class="ev-pick-clear" style="display:none;">Clear</button>';
     datePickerHtml += '</div>';
     root.insertAdjacentHTML('beforeend', datePickerHtml);
+
+    /* Sponsored pins go above everything else in the list */
+    root.insertAdjacentHTML('beforeend', '<div id="ev-pins"></div>');
+    fetchPins().then(paintPins);
 
     /* Editor's Picks section */
     if (!editorsPicks) editorsPicks = [];
@@ -2247,6 +2293,7 @@
     html += '</div></div>';
     html += '<div class="ev-right">';
     html += priceHTML(ev.price, ev.isSoldOut);
+    if (ev.sponsored) html += '<div style="margin-top:6px"><span class="ev-picks-badge">Sponsored</span></div>';
     html += '</div></a>';
     return html;
   }
@@ -2350,6 +2397,8 @@
         date: activeDate,
         search: searchTerm
       };
+      pinView = { cat: activeCat || 'all', searching: !!(searchTerm && searchTerm.trim()) };
+      showPins();
 
       try {
         var result = await fetchEvents(filters, currentPage);
@@ -2721,7 +2770,7 @@
     if (event.sold_out) {
       ctaHTML = '<span class="ev-post-cta soldout">Sold Out</span>';
     } else if (event.ticketUrl) {
-      ctaHTML = '<a class="ev-post-cta" href="' + esc(event.ticketUrl) + '" target="_blank" rel="noopener">More Info &amp; Tickets \u2192</a>';
+      ctaHTML = '<a class="ev-post-cta" href="' + esc(event.ticketUrl) + '" target="_blank" rel="noopener' + (event.sponsored ? ' sponsored' : '') + '">More Info &amp; Tickets \u2192</a>';
     } else if (event.source_url) {
       ctaHTML = '<a class="ev-post-cta" href="' + esc(event.source_url) + '" target="_blank" rel="noopener">More Info \u2192</a>';
     }

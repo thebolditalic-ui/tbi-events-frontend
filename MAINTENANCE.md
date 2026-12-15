@@ -24,6 +24,20 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   looks up the slug, logs the click and redirects. If a donate address changes, update it in
   `vercel.json` and in `STATIC_LINKS` in that file.
 
+## The ad store (since 2026-12-14)
+
+- **Buyers:** `/advertise` and everything under it is `advertise.html`. The menu is plain HTML, so words are edited
+  right there. Prices, open dates and audience numbers load from the store and are changed in the Orders tab.
+- **Saul:** `/orders` (Site menu) is `orders.html`. It reads the `store_*` tables in Supabase.
+- **Engine:** `supabase/functions/store/` does orders, Stripe, emails, approvals, Ghost drafts and results. The live
+  Supabase function named `store` is a short loader pinned to one commit of that folder. To change it: edit, push, then
+  redeploy the loader with the new commit id, with the JWT check left off (the code does its own).
+  It runs its own housekeeping every ten minutes (cron job `store-tick`). Nothing here uses Vercel functions.
+- **Keys:** `STRIPE_SECRET_KEY` and `RESEND_API_KEY` are Supabase function secrets. Once the Stripe key is there, the
+  store registers itself with Stripe on the next ten-minute run.
+- **Calendar pins:** `index.html` reads `store_pins`, which only hands out the ones running today. They are off for
+  Los Angeles on purpose (a swap in `tools/build-la.js`).
+
 ## Health checks
 
 - 2026-10-07 — Full audit. Render service up, 653 upcoming events, all four

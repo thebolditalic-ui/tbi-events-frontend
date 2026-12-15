@@ -119,6 +119,11 @@ const SWAPS = [
     "query += '&order=event_date.asc&limit=' + (limit || 3);",
     "query += '&source_name=not.in.(Meetup,Partiful)';\n      query += '&order=event_date.asc&limit=' + (limit || 3);", 1],
   ['featured slots table', '/rest/v1/featured_slots?', '/rest/v1/la_featured_slots?', 1],
+  /* The ad store sells San Francisco only, so its sponsored rows never show on the LA calendar. */
+  ['sponsored pins (SF only)', 'var PINS_ON = true;', 'var PINS_ON = false;', 1],
+  /* This one had been typed straight into la.html; it lives here now so a rebuild keeps it. */
+  ['live reader address', "path: 'events.thebolditalic.com/' + slug + '/',",
+    "path: 'events.thebolditalic.com/la/' + slug + '/', // LA listings live under /la/; the dashboard links to this path", 1],
   ['Ghost featured tag', "'&filter=tag:hash-featuredevent'", "'&filter=tag:hash-la-featuredevent'", 1],
   ['Ghost editors-pick tag', "'&filter=tag:hash-editorspick'", "'&filter=tag:hash-la-editorspick'", 1],
   ['internal tag names (featured)', "'#featuredevent'", "'#la-featuredevent'", 2],

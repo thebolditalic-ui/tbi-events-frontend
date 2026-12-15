@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advertise with The Bold Italic</title>
+  <meta name="description" content="Put your show, shop, bar or strange idea in front of San Francisco. Free calendar listings, classifieds, photo stories and features. Pick one and pay here.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Say it in The Bold Italic">
+  <meta property="og:description" content="Got a show, a shop, a bar or a strange idea? Pick how loud you want to be, and we’ll put it in front of San Francisco.">
+  <meta property="og:image" content="https://events.thebolditalic.com/assets/store/share.jpg">
+  <meta property="og:url" content="https://events.thebolditalic.com/advertise">
+  <meta property="og:site_name" content="The Bold Italic">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Kept out of search until Saul has signed off on the words. To open it up, delete this line. -->
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://events.thebolditalic.com/advertise">
+  <link rel="icon" href="https://www.thebolditalic.com/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=playfair-display:400,400i,700,700i,800,800i,900,900i&display=swap" rel="stylesheet">
+  <script>if (/^\/advertise\/+[^/]/.test(location.pathname)) document.documentElement.setAttribute('data-page', 'flow');</script>
+  <style>
+    :root {
+      --epcl-title-font-family: 'Playfair Display', 'Times New Roman', serif;
+      --epcl-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: Georgia, 'Times New Roman', serif;
+      --epcl-titles-color: #1E1B1B;
+      --bg-primary: #fff6e6;
+      --bg-card: rgb(237, 231, 223);
+      --bg-alt-row: rgb(237, 227, 213);
+      --bg-hover: rgba(255,214,130,0.18);
+      --epcl-text-color: #3B3A3A;
+      --epcl-secondary-color: #FFD682;
+      --epcl-border-color: #707070;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg-primary); color: var(--epcl-text-color); font-family: var(--epcl-font-family); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+    body.embedded { background: transparent; }
+    a { color: inherit; }
+
+    /* =============================================
+       Site Header — pixel-exact clone from thebolditalic.com
+       All CSS extracted directly from live page source
+       ============================================= */
+    body.embedded .site-header { display: none; }
+    body.embedded .body-background { display: none; }
+
+    /* ---- Banner background (absolute, behind everything) ---- */
+    .body-background {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      overflow: hidden;
+      z-index: -2;
+    }
+    .body-background::before {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(rgba(255,255,255,0) 0%, rgb(255,246,230) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .body-background img.fullwidth {
+      display: block;
+      width: calc(100% + 200px);
+      margin-left: -100px;
+      height: auto;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 65%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 65%);
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+    }
+
+    /* ---- Header wrapper ---- */
+    .site-header {
+      position: relative;
+      padding-top: 5px !important;
+      padding-bottom: 0 !important;
+    }
+    .site-header .menu-wrapper { text-align: center; padding: 70px 0 0; }
+    .site-header .grid-container {
+      box-sizing: content-box;
+      max-width: 1290px;
+      margin: 0 auto;
+      padding: 0 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    /* ---- Logo: centered, scale(2) on desktop ---- */
+    .site-header .logo { text-align: center; }
+    .site-header .logo a {
+      display: inline-block;
+      color: var(--epcl-titles-color);
+      vertical-align: middle;
+    }
+    .site-header .logo a:hover { transform: translateY(-2px); }
+    .site-header .logo a img {
+      display: block;
+      max-width: none !important;
+      height: auto !important;
+      margin: 0 auto;
+      transform-origin: center top;
+    }
+    @media (min-width: 992px) {
+      .site-header .logo a img { transform: scale(2) !important; }
+      .site-header .logo {
+        padding-bottom: 20px !important;
+        margin-top: -20px !important;
+      }
+    }
+    @media (max-width: 991px) {
+      .site-header .logo a img { transform: scale(1.25) !important; }
+    }
+
+    /* ---- Nav bar: white strip with black hairline borders ---- */
+    .site-header .main-nav {
+      margin-top: 70px !important;
+      padding: 2px 0 !important;
+      min-height: auto !important;
+      position: relative;
+      display: inline-block;
+      text-align: center;
+    }
+    /* Full-bleed white bar behind the nav */
+    .site-header .main-nav::before {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100vw;
+      background: #fff;
+      border-top: 1px solid #000;
+      border-bottom: 1px solid #000;
+      z-index: -1;
+    }
+    .site-header .main-nav ul.menu {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 0;
+      align-items: center;
+      justify-content: center;
+    }
+    .site-header .main-nav ul.menu > li {
+      padding: 10px 15px;
+    }
+    .site-header .main-nav ul.menu > li > a {
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: .06em;
+      font-size: 0.95rem;
+      line-height: 1;
+      color: #111 !important;
+      padding: 8px 8px;
+      position: relative;
+      text-decoration: none !important;
+      display: block;
+      white-space: nowrap;
+    }
+    /* Animated underline via ::after */
+    .site-header .main-nav ul.menu > li > a::after {
+      content: "";
+      position: absolute;
+      left: 8px; right: 8px; bottom: 4px;
+      height: 2px;
+      background: #111;
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform .18s ease-out;
+    }
+    .site-header .main-nav ul.menu > li > a:hover::after,
+    .site-header .main-nav ul.menu > li > a:focus::after {
+      transform: scaleX(1);
+    }
+    .site-header .main-nav ul.menu > li.current > a { color: #000 !important; }
+
+    /* ---- Sign In: hide anchor but keep li in flow (matches live site) ---- */
+    .epcl-nav-login a { display: none !important; }
+
+    /* ---- Search button: hidden on events page ---- */
+    .site-header .epcl-search-button {
+      display: none !important;
+    }
+
+    /* ---- Hamburger: hidden on desktop ---- */
+    .site-header .menu-mobile {
+      display: none;
+      background: none; border: none;
+      cursor: pointer; padding: 8px;
+    }
+    .site-header .menu-mobile svg { width: 28px; height: 28px; color: #3B3A3A; }
+
+    /* ---- Mobile (≤991px): hamburger left, logo center, search right ---- */
+    /* ---- Mobile slide-out nav (matches live site architecture) ---- */
+    /* The #wrapper pushes right when menu opens; banner stays fixed */
+    #wrapper {
+      transition: all 300ms ease;
+    }
+    nav.mobile-main-nav {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      height: 100%;
+      margin: 0;
+      width: 400px;
+      max-width: 85vw;
+      z-index: 100;
+      background: var(--bg-primary, #FFF6E6);
+      text-align: center;
+      padding: 60px 40px 40px;
+      box-sizing: border-box;
+      transform: translateX(-400px);
+      box-shadow: 0 3px 12px -1px rgba(7,10,25,.1), 0 22px 27px -20px rgba(7,10,25,.1);
+      transition: all 300ms ease;
+      opacity: 0;
+      visibility: hidden;
+      overflow: auto;
+    }
+    nav.mobile-main-nav .logo {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    nav.mobile-main-nav .logo img {
+      max-width: 170px;
+      height: auto;
+    }
+    nav.mobile-main-nav ul.menu {
+      list-style: none;
+      float: none;
+      padding: 50px 0;
+      margin: 0;
+      text-align: left;
+    }
+    nav.mobile-main-nav ul.menu > li {
+      display: block;
+      padding: 13px 0;
+    }
+    nav.mobile-main-nav ul.menu > li > a {
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      font-size: 17px;
+      line-height: 1.25;
+      font-weight: 400;
+      color: #1E1B1B;
+      text-decoration: none;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    nav.mobile-main-nav ul.menu > li > a:hover {
+      color: #000;
+    }
+    nav.mobile-main-nav li.epcl-nav-login { display: none; }
+    nav.mobile-main-nav .nav-login {
+      text-align: center;
+      margin-top: 20px;
+    }
+    nav.mobile-main-nav .nav-login a {
+      margin: 0 10px;
+      font-size: 16px;
+      text-decoration: none;
+      color: #1E1B1B;
+    }
+    nav.mobile-main-nav .nav-login .link-button {
+      display: none; /* Sign In hidden — same as live site */
+    }
+    nav.mobile-main-nav .nav-login .epcl-button {
+      display: inline-block;
+      padding: 7px 25px;
+      background: #e5ce9e;
+      color: #1E1B1B;
+      border-radius: 100px;
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: 0.1px;
+      text-decoration: none;
+      position: relative;
+      z-index: 2;
+      border: none;
+      transition: all 300ms ease;
+    }
+    nav.mobile-main-nav .nav-login .epcl-button::after {
+      content: '';
+      position: absolute;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      box-sizing: border-box;
+      border-radius: 100px;
+      border: 1px solid #707070;
+      z-index: -1;
+      pointer-events: none;
+      transform: translate(2px, 3px);
+      transition: all 0.2s ease-out;
+    }
+
+    /* Open state — triggered by epcl-menu-open on <html> */
+    .epcl-menu-open nav.mobile-main-nav {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+    .epcl-menu-open #wrapper {
+      transform: translateX(400px);
+    }
+    .epcl-menu-open body {
+      overflow: hidden;
+    }
+    /* Dark overlay */
+    div.menu-overlay {
+      position: fixed;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      z-index: 90;
+      background: #000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 300ms ease;
+    }
+    .epcl-menu-open div.menu-overlay {
+      opacity: 0.15;
+      visibility: visible;
+    }
+
+    @media (max-width: 991px) {
+      .site-header .menu-wrapper { padding: 11px 0 0; }
+      .site-header .logo { padding-bottom: 0 !important; margin-top: 0 !important; margin-left: 20px; }
+      .site-header .grid-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        padding: 14px 60px;
+        min-height: 56px;
+      }
+      /* Hamburger — pinned left */
+      .site-header .menu-mobile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        left: 15px;
+        top: 52%;
+        transform: translateY(-50%);
+        width: 48px; height: 48px;
+        z-index: 10;
+        cursor: pointer;
+      }
+      .site-header .menu-mobile svg { width: 34px; height: 34px; }
+      /* Search — hidden on events page */
+      .site-header .epcl-search-button { display: none; }
+      /* Desktop nav hidden on mobile */
+      .site-header .main-nav { display: none !important; }
+      /* Logo — centered, smaller scale */
+      .site-header .logo a img {
+        transform: scale(1.25) !important;
+      }
+      /* Banner: fade starts lower with more gradient on mobile */
+      .body-background img.fullwidth {
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 65%, transparent 145%) !important;
+        mask-image: linear-gradient(to bottom, #000 0%, #000 65%, transparent 145%) !important;
+      }
+    }
+    /* Hide mobile nav panel and hamburger on desktop */
+    @media (min-width: 992px) {
+      nav.mobile-main-nav { display: none; }
+      .site-header .menu-mobile { display: none; }
+    }
+    /* ---- 992 to 1200px wide: menu button instead of the menu bar (added 2026-12-13) ----
+       thebolditalic.com only shows the full menu from 1201px up. With MAPS the bar is about
+       1130px wide, so below that it ran off the right edge here. These values are the main
+       site's own for this range: 50px above the logo row, button 40px from the left and
+       centred on the logo row, 32px icon. */
+    @media (min-width: 992px) and (max-width: 1200px) {
+      .site-header .menu-wrapper { padding-top: 50px; }
+      .site-header .main-nav { display: none !important; }
+      nav.mobile-main-nav { display: block; }
+      .site-header .menu-mobile {
+        display: block;
+        position: absolute;
+        left: 40px;
+        top: calc(50% + 10px);   /* the logo row starts 20px higher here than on the main site; half of that */
+        transform: translateY(-50%);
+        margin-top: 2px;
+        padding: 0;
+        width: 32px; height: 30px;
+        line-height: 0;
+        z-index: 200;
+        cursor: pointer;
+      }
+      .site-header .menu-mobile svg { display: block; width: 32px; height: 32px; margin-top: -2px; color: #000; }
+    }
+
+    /* =============================================
+       The ad store
+       ============================================= */
+    :root {
+      --cream: #fff6e6; --ink: #1e1b1b; --text: #3b3a3a; --mute: #6b6360; --sand: #ede3d5; --sun: #ffd682;
+      --pale: #f9e2af; --coral: #e07b5f; --mint: #a6e3a1; --line: #d3c5ac; --red: #b3261e;
+      --serif: 'Playfair Display', 'Times New Roman', serif;
+      --body: Georgia, 'Times New Roman', serif;
+      --ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    main { color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6; }
+    main a { color: var(--ink); text-decoration-color: var(--coral); text-underline-offset: 3px; }
+    main a:hover { color: #8a3a22; }
+    main :focus-visible { outline: 3px solid #1f6fb5; outline-offset: 2px; }
+    main h1, main h2, main h3 { margin: 0; font-family: var(--serif); font-weight: 800; line-height: 1.2; color: var(--ink); }
+    main p { margin: 0; text-wrap: pretty; }
+    main img { display: block; max-width: 100%; }
+    .wrap { width: min(1050px, 100% - 40px); margin: 0 auto; }
+    .star { flex: none; vertical-align: super; margin-left: 2px; }
+    /* /advertise shows the menu; every other address shows one form or one answer. Set before the page draws. */
+    html[data-page="flow"] #store, html:not([data-page="flow"]) #flow { display: none; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 48px; padding: 8px 26px; border: 1px solid var(--ink); border-radius: 100px; background: var(--sun); color: var(--ink); font-family: var(--serif); font-size: 17px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; }
+    main a.btn:hover, .btn:hover { color: var(--ink); background: #f7c765; }
+    .btn.ink, main a.btn.ink { background: var(--ink); color: var(--cream); }
+    main a.btn.ink:hover, .btn.ink:hover { background: #3d3636; color: var(--cream); }
+    .btn.line { background: transparent; }
+    main a.btn.line:hover, .btn.line:hover { background: rgba(30, 27, 27, 0.07); }
+    .btn[disabled] { opacity: 0.55; cursor: default; }
+    .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* ---- the four weights ---- */
+    .regular { font-weight: 400; font-style: normal; }
+    .italic { font-weight: 400; font-style: italic; }
+    .bold { font-weight: 900; font-style: normal; }
+    .bolditalic { font-weight: 900; font-style: italic; }
+
+    /* ---- menu page ---- */
+    .hero { width: min(780px, 100% - 40px); margin: 0 auto; padding: clamp(26px, 4.2vw, 54px) 0 50px; text-align: center; }
+    .hero h1 { font-size: clamp(40px, 5.6vw, 68px); line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; }
+    .hero .lede { max-width: 590px; margin: 20px auto 0; font-size: 19px; color: var(--text); }
+    .hero .reach { max-width: 590px; margin: 14px auto 0; font-family: var(--serif); font-size: 19px; font-weight: 700; line-height: 1.45; text-wrap: balance; }
+    .hero .reach > span { display: inline-block; }
+    .hero .talk { margin: 26px auto 0; font-size: 16px; color: var(--text); }
+    .weights { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 14px clamp(24px, 4vw, 46px); margin: 30px auto 0; }
+    .weights a { display: block; padding: 6px 4px; font-family: var(--serif); line-height: 1.1; text-decoration: none; }
+    .weights .w { display: block; height: 44px; line-height: 44px; white-space: nowrap; }
+    .weights .c { display: block; margin-top: 4px; font-size: 19px; }
+
+    .rung { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 34px 64px; padding: 46px 0 50px; border-top: 1px solid var(--ink); scroll-margin-top: 10px; }
+    .rung > div { flex: 1 1 min(380px, 100%); min-width: 0; }
+    .rung > figure { flex: 1 1 min(500px, 100%); min-width: 0; margin: 0; }
+    .rung .name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; font-family: var(--serif); line-height: 1.05; }
+    .rung .name span:first-child { letter-spacing: -0.015em; }
+    .rung h2 { margin: 16px 0 8px; font-size: 23px; line-height: 1.25; }
+    .rung p { color: var(--text); }
+    .rung .proof { margin: 14px 0 20px; font-family: var(--serif); line-height: 1.35; color: var(--ink); text-wrap: balance; }
+    .loud { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); background: var(--sun); scroll-margin-top: 10px; }
+    .loud .wrap { padding: 44px 0 60px; }
+    .loud .name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 24px; font-family: var(--serif); line-height: 1.02; }
+    .loud .name span:first-child { font-size: clamp(62px, 12.6vw, 162px); letter-spacing: -0.025em; white-space: nowrap; }
+    .loud .name span:last-child { font-size: clamp(42px, 5.5vw, 70px); letter-spacing: -0.01em; }
+    .loud .two { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 36px 60px; margin-top: 34px; }
+    .loud .two > div { flex: 1 1 min(360px, 100%); min-width: 0; }
+    .loud .two > figure { flex: 1 1 min(500px, 100%); min-width: 0; margin: 0; }
+    .loud h2 { margin: 0 0 10px; font-size: 30px; }
+    .loud p { margin: 0 0 16px; font-size: 18px; }
+    .loud .proof { margin: 22px 0 24px; font-family: var(--serif); font-size: 25px; line-height: 1.3; text-wrap: balance; }
+    .loud b { font-family: var(--serif); font-weight: 900; } .loud i { font-family: var(--serif); }
+    .how { padding: 60px 0 56px; }
+    .how h2, .rules h2 { margin: 0 0 28px; font-size: 34px; line-height: 1.15; }
+    .how ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 32px 36px; margin: 0; padding: 0; list-style: none; }
+    .how .n { display: block; font-family: var(--serif); font-size: 46px; font-style: italic; line-height: 1; }
+    .how h3 { margin: 10px 0 6px; font-size: 20px; line-height: 1.25; }
+    .how p { font-size: 16px; color: var(--text); }
+    .rules { padding: 0 0 64px; }
+    .rules h2 { margin-bottom: 20px; }
+    .rules dl { margin: 0; border-bottom: 1px solid var(--line); }
+    .rules dl > div { display: flex; flex-wrap: wrap; gap: 4px 32px; padding: 20px 0; border-top: 1px solid var(--line); }
+    .rules dt { flex: 1 1 min(250px, 100%); font-family: var(--serif); font-size: 19px; font-weight: 800; line-height: 1.35; }
+    .rules dd { flex: 1.7 1 min(340px, 100%); margin: 0; font-size: 16px; color: var(--text); text-wrap: pretty; }
+    .odd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 26px 48px; margin-bottom: 80px; padding: 40px clamp(24px, 4vw, 52px); border: 1px solid var(--ink); border-radius: 16px; background: var(--sand); }
+    .odd > div:first-child { flex: 1 1 min(420px, 100%); min-width: 0; }
+    .odd h2 { margin: 0 0 10px; font-size: 30px; } .odd p { font-size: 18px; }
+    .odd .sig { margin-top: 14px; font-family: var(--serif); font-size: 17px; font-style: italic; }
+
+    /* ---- what the ads look like ---- */
+    .row { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-radius: 8px; }
+    .row.alt { background: var(--sand); } .row.pin { border-left: 3px solid var(--sun); background: #fffdf8; }
+    .row img { flex: none; width: 70px; height: 70px; border-radius: 8px; object-fit: cover; background: var(--sand); }
+    .row > div { flex: 1; min-width: 0; }
+    .row .t { margin: 3px 0 2px; font-family: var(--serif); font-size: 16px; font-weight: 800; line-height: 1.3; color: var(--ink); overflow-wrap: anywhere; }
+    .row .m { font-family: var(--ui); font-size: 13px; line-height: 1.4; color: var(--mute); }
+    .row .r { flex: none; font-family: var(--serif); font-size: 14px; font-weight: 700; }
+    .pill { display: inline-block; padding: 2px 10px; border: 1px solid #707070; border-radius: 12px; font-family: var(--ui); font-size: 10px; font-weight: 700; letter-spacing: 0.05em; line-height: 1.5; text-transform: uppercase; color: var(--ink); }
+    .badge { flex: none; padding: 3px 10px; border-radius: 12px; background: var(--sun); font-family: var(--ui); font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink); }
+    .dayhead { padding: 0 16px; margin: 0 0 8px; font-family: var(--ui); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
+    main .card { overflow: hidden; border: 1px solid var(--ink); border-radius: 16px; background: #fff; }
+    .mailbox { padding: 22px 24px 26px; }
+    .mailbox .from { font-family: var(--ui); font-size: 13px; color: var(--mute); } .mailbox .from b { color: var(--ink); }
+    .mailbox .subj { margin: 4px 0 8px; font-family: var(--serif); font-size: 24px; font-weight: 800; line-height: 1.2; color: var(--ink); }
+    .mailbox .txt { margin: 0 0 16px; font-size: 15px; line-height: 1.55; color: var(--text); }
+    .mailbox .sub2 { margin: 24px 0 6px; font-family: var(--serif); font-size: 20px; font-weight: 800; color: var(--ink); }
+    .ad { padding: 16px 18px 18px; border: 1px solid var(--ink); border-radius: 14px; background: var(--cream); }
+    .ad .lab { display: inline-block; margin-bottom: 14px; padding: 4px 12px; border: 1px solid var(--ink); border-radius: 20px; background: var(--pale); font-family: var(--ui); font-size: 12px; font-weight: 700; line-height: 1.35; }
+    .ad .in { display: flex; gap: 16px; }
+    .ad img { flex: none; width: 148px; height: 148px; border-radius: 10px; object-fit: cover; background: var(--sand); }
+    .ad .in > div { min-width: 0; }
+    .ad .t { font-family: var(--serif); font-size: 21px; font-weight: 800; line-height: 1.2; color: var(--ink); overflow-wrap: anywhere; }
+    .ad .m { margin: 4px 0 8px; font-family: var(--ui); font-size: 13px; line-height: 1.4; color: var(--mute); overflow-wrap: anywhere; }
+    .ad .b { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+    .go { display: inline-block; padding: 9px 22px; border-radius: 30px; background: var(--mint); font-family: var(--ui); font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+    .fb .top { display: flex; align-items: center; gap: 12px; padding: 16px 18px 10px; }
+    .fb .top img { width: 44px; height: 44px; border-radius: 50%; }
+    .fb .top p { font-family: var(--ui); font-size: 13px; line-height: 1.4; color: var(--mute); } .fb .top b { display: block; font-size: 15px; color: var(--ink); }
+    .fb .say { padding: 0 18px 14px; font-family: var(--ui); font-size: 15px; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+    .fb .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px; aspect-ratio: 3 / 2; }
+    .fb .trio img { width: 100%; height: 100%; min-height: 0; object-fit: cover; background: var(--sand); } .fb .trio img:first-child { grid-column: 1 / 3; grid-row: 1 / 3; }
+    .story .pic { position: relative; padding: 0 0 15px 15px; }
+    .story .pic::before { content: ""; position: absolute; inset: 15px 15px 0 0; border: 1px solid #707070; border-radius: 10px; }
+    .story .pic img { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; object-fit: cover; }
+    .story .box { margin: 14px 0 0 15px; padding: 24px 26px; border-radius: 12px; background: #fff; text-align: center; }
+    .story .paid { margin: 0 0 8px; font-family: var(--ui); font-size: 13px; font-weight: 600; color: var(--mute); }
+    .story .t { margin: 0; font-family: var(--serif); font-size: 30px; font-weight: 800; line-height: 1.18; color: var(--ink); text-wrap: balance; }
+    .story .by { width: fit-content; margin: 14px auto 0; padding-bottom: 8px; border-bottom: 1px dashed var(--ink); font-family: var(--serif); font-size: 16px; color: var(--ink); }
+    .story .lead { margin: 18px 0 0 19px; font-size: 17px; color: var(--ink); }
+    .page .hero-pic { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; background: var(--sand); }
+    .page .in { padding: 22px 24px 26px; } .page .t { margin: 8px 0 12px; font-family: var(--serif); font-size: 26px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+    .page dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 18px; margin: 0 0 14px; font-family: var(--ui); font-size: 15px; line-height: 1.45; } .page dt { color: var(--mute); } .page dd { margin: 0; overflow-wrap: anywhere; }
+    .page .b { margin: 0 0 16px; font-size: 16px; color: var(--text); overflow-wrap: anywhere; white-space: pre-line; }
+    .mapbox { position: relative; overflow: hidden; border: 1px solid var(--ink); border-radius: 16px; } .mapbox svg { display: block; width: 100%; height: auto; }
+    .mapbox div { position: absolute; left: 57%; top: 42%; max-width: 40%; padding: 9px 13px; border: 1px solid var(--ink); border-radius: 10px; background: #fff; }
+    .mapbox .t { font-family: var(--serif); font-size: 15px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; } .mapbox .m { font-family: var(--ui); font-size: 12px; color: var(--mute); }
+
+    /* ---- forms ---- */
+    #flow { padding: 14px 0 90px; min-height: 60vh; }
+    .back { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; }
+    .title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 14px 30px; margin: 4px 0 34px; padding-bottom: 20px; border-bottom: 1px solid var(--ink); }
+    .title h1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 22px; line-height: 1.08; font-weight: inherit; } .title h1 .big { letter-spacing: -0.015em; } .title h1 .sub { font-size: 24px; font-weight: 800; }
+    .steps { display: flex; gap: 22px; margin: 0; padding: 0; list-style: none; font-family: var(--serif); font-size: 17px; line-height: 1.4; } .steps li { padding: 0 2px 4px; border-bottom: 2px solid transparent; } .steps li[aria-current] { border-color: var(--ink); font-weight: 800; }
+    .cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 64px; } .cols > :first-child { flex: 1.15 1 min(440px, 100%); min-width: 0; } .cols > aside { flex: 1 1 min(400px, 100%); min-width: 0; }
+    @media (min-width: 960px) { .cols > aside.stick { position: sticky; top: 20px; } }
+    .group { margin: 0; padding: 0 0 34px; border: 0; min-width: 0; } .group > h2 { margin: 0 0 16px; font-size: 24px; line-height: 1.25; } .group > .sub { margin: -8px 0 16px; font-size: 16px; line-height: 1.55; color: var(--text); }
+    .fields { display: flex; flex-wrap: wrap; gap: 18px 16px; }
+    .f { flex: 1 1 100%; min-width: 0; } .f.h { flex-basis: min(220px, 100%); } .f.s { flex-basis: min(150px, 100%); }
+    .f label, .f .lbl { display: block; margin: 0 0 6px; font-family: var(--ui); font-size: 15px; font-weight: 600; line-height: 1.35; }
+    .f label small { font-size: 14px; font-weight: 400; color: var(--mute); }
+    .f input:not([type=file]), .f select, .f textarea { box-sizing: border-box; width: 100%; height: 48px; margin: 0; padding: 0 14px; border: 1px solid #8a8178; border-radius: 8px; background: #fff; font-family: var(--ui); font-size: 16px; color: var(--ink); -webkit-appearance: none; appearance: none; }
+    .f select { padding-right: 38px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231e1b1b' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 14px center; }
+    .f textarea { height: auto; padding: 12px 14px; line-height: 1.5; resize: vertical; }
+    .f input[type=date], .f input[type=time] { display: block; min-width: 0; line-height: 46px; }
+    .f .help { margin: 6px 0 0; font-family: var(--ui); font-size: 14px; line-height: 1.45; color: var(--mute); } .f .help.over { color: var(--red); font-weight: 600; }
+    .err { margin: 6px 0 0; font-family: var(--ui); font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--red); } .err:empty { display: none; }
+    .f.bad input, .f.bad textarea, .f.bad select, .f.bad .pick, .group.bad .choice, .group.bad .sqr { border-color: var(--red) !important; box-shadow: 0 0 0 1px var(--red); }
+    .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .choices { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+    .choice { display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; min-height: 56px; padding: 8px 16px; border: 1px solid #b8ab97; border-radius: 10px; font-family: var(--ui); font-size: 16px; cursor: pointer; } .choice:has(input:checked) { border-color: var(--ink); background: #fff; } .choice.off { border-color: var(--line); color: var(--mute); cursor: default; }
+    .choice input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ink); } .choice .c { flex: 1; min-width: 0; font-weight: 600; line-height: 1.35; } .choice.off .c { font-weight: 400; } .choice .r { flex: none; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text); }
+    .sq { display: flex; gap: 4px; } .sq i { display: block; box-sizing: border-box; width: 13px; height: 13px; border: 1px solid var(--ink); border-radius: 3px; } .sq i.on { background: var(--ink); }
+    .seg { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; } .seg button { flex: 1 1 140px; min-height: 48px; padding: 8px 20px; border: 1px solid var(--ink); border-radius: 100px; background: transparent; font-family: var(--serif); font-size: 17px; font-weight: 700; color: var(--ink); cursor: pointer; } .seg button[aria-pressed=true] { background: var(--sun); }
+    .photo { display: flex; align-items: center; gap: 16px; } .photo img { flex: none; width: 92px; height: 68px; border-radius: 8px; object-fit: cover; } .pick { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid #8a8178; border-radius: 8px; background: #fff; font-family: var(--ui); font-size: 15px; font-weight: 600; }
+    .pick:has(:focus-visible), .shot:has(:focus-visible) { outline: 3px solid #1f6fb5; outline-offset: 2px; } .pick input, .shot input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+    .shots { display: flex; gap: 12px; width: 100%; } .shot { position: relative; flex: 1 1 0; min-width: 0; font-family: var(--ui); font-size: 14px; font-weight: 600; text-align: center; } .shot .sqr { display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; margin-bottom: 6px; border: 1px dashed #8a8178; border-radius: 8px; background: #fff; font-size: 30px; font-weight: 300; color: var(--mute); overflow: hidden; } .shot img { width: 100%; height: 100%; object-fit: cover; } .shot u { text-decoration-color: var(--coral); text-underline-offset: 3px; }
+    .ph { margin: 30px 0 14px !important; font-size: 20px; line-height: 1.3; } .ph:first-child { margin-top: 0 !important; }
+    .sum { padding: 26px 26px 14px; border: 1px solid var(--ink); border-radius: 16px; background: var(--sand); } .sum h2 { margin: 0 0 14px; font-size: 22px; } .sum dl { margin: 0; } .sum dl div { display: flex; justify-content: space-between; gap: 20px; padding: 13px 0; border-top: 1px solid var(--line); font-family: var(--ui); font-size: 15px; line-height: 1.4; } .sum dd { margin: 0; text-align: right; overflow-wrap: anywhere; } .sum .total { font-family: var(--serif); font-size: 22px; font-weight: 800; }
+    .fine { margin: 14px 0 0 !important; font-family: var(--ui); font-size: 14px; line-height: 1.5; color: var(--mute); }
+    .oops { margin: 0 0 22px !important; padding: 14px 18px; border: 1px solid var(--red); border-radius: 10px; background: #fff; font-family: var(--ui); font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--red); } .oops:empty { display: none; }
+    .note { margin: 0 0 30px !important; padding: 18px 22px; border: 1px solid var(--ink); border-radius: 14px; background: #fff; font-size: 18px; white-space: pre-line; } .note b { display: block; margin-bottom: 4px; font-family: var(--serif); font-size: 18px; }
+    .gets { margin: 0; padding: 0; border-bottom: 1px solid var(--line); list-style: none; } .gets li { padding: 13px 0; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.5; color: var(--text); } .gets b { display: block; font-family: var(--serif); font-size: 17px; font-weight: 800; color: var(--ink); }
+    .done { max-width: 800px; } .done h1 { display: flex; align-items: flex-start; gap: 12px; margin: 14px 0 12px; font-size: clamp(44px, 6vw, 76px); font-weight: 900; font-style: italic; line-height: 1.05; letter-spacing: -0.015em; } .done .intro { margin: 0 0 30px; font-size: 20px; line-height: 1.55; } .done ol { margin: 0 0 30px; padding: 0; border-bottom: 1px solid var(--line); list-style: none; } .done li { display: flex; flex-wrap: wrap; gap: 2px 30px; padding: 18px 0; border-top: 1px solid var(--line); } .done li b { flex: 0 1 210px; font-family: var(--serif); font-size: 19px; font-weight: 800; line-height: 1.4; } .done li span { flex: 1 1 min(300px, 100%); font-size: 17px; color: var(--text); overflow-wrap: anywhere; }
+    .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px 20px; margin: 0 0 24px; font-family: var(--ui); font-size: 15px; line-height: 1.5; } .facts dt { color: var(--mute); } .facts dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+    .narrow { max-width: 620px; margin: 0 auto; } .narrow h1 { margin: 8px 0 10px; font-size: clamp(30px, 5vw, 42px); line-height: 1.12; } .narrow .stack { display: flex; flex-direction: column; gap: 10px; margin: 22px 0 0; }
+    .pics { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; } .pics img { width: 148px; height: 110px; border-radius: 8px; object-fit: cover; }
+    .wait { padding: 60px 0; text-align: center; color: var(--mute); }
+    .slim .site-header .menu-wrapper { padding-top: 34px; } .slim .body-background { max-height: 190px; }
+    @media (max-width: 991px) { .hero { padding-top: 44px; } #flow { padding-top: 34px; } }
+    @media (max-width: 560px) { .ad img { width: 104px; height: 104px; } .ad .in { gap: 14px; } .mailbox { padding: 18px 16px 20px; } .story .box { padding: 20px 18px; } .story .t { font-size: 25px; } .choice .r { gap: 8px; } .sq { display: none; } .title h1 .sub { font-size: 21px; } .facts { grid-template-columns: minmax(0, 1fr); gap: 0; } .facts dd { margin-bottom: 10px; } }
+    @media (prefers-reduced-motion: no-preference) { .btn, .choice, .seg button { transition: background-color 0.15s ease; } }
+  </style>
+</head>
+<body>
+<!-- The ad store. The menu below is plain HTML: change the words right here. The forms, previews and answer
+     pages are in the script at the bottom. Prices, dates, orders and emails live in the `store` edge function
+     and the store_* tables in Supabase; Saul runs it all from /orders in the admin. -->
+  <!-- Mobile slide-out nav (separate element, same as live site — outside #wrapper) -->
+  <nav class="mobile-main-nav" id="mobile-nav">
+    <div class="logo">
+      <a href="https://www.thebolditalic.com">
+        <img src="https://www.thebolditalic.com/content/images/2025/11/TBI-Logo.png" alt="The Bold Italic" width="170" height="60" decoding="async">
+      </a>
+    </div>
+    <ul class="menu">
+      <li class="nav-about-us"><a href="https://www.thebolditalic.com/about/">About Us</a></li>
+      <li class="nav-i-sf"><a href="https://www.thebolditalic.com/tag/i-love-san-francisco/">I ❤️ SF</a></li>
+      <li class="nav-going-out current"><a href="https://events.thebolditalic.com/">Going Out</a></li>
+      <li class="nav-food-drink"><a href="https://www.thebolditalic.com/tag/food-and-drink/">Food &amp; Drink</a></li>
+      <li class="nav-lgbtq"><a href="https://www.thebolditalic.com/tag/lgbtq/">LGBTQ+</a></li>
+      <li class="nav-games"><a href="https://games.thebolditalic.com/">Games</a></li>
+      <li class="nav-maps"><a href="https://www.thebolditalic.com/tag/maps/">Maps</a></li>
+      <li class="nav-get-our-newsletter"><a href="https://www.thebolditalic.com/subscribe/">Get Our Newsletter</a></li>
+      <li class="epcl-nav-login"><a href="https://www.thebolditalic.com/signin">Sign In</a></li>
+    </ul>
+    <div class="nav-login">
+      <a href="https://www.thebolditalic.com/signin" class="link-button">Sign In</a>
+      <a href="https://www.thebolditalic.com/subscribe" class="epcl-button">Subscribe</a>
+    </div>
+  </nav>
+  <!-- Dark overlay behind mobile nav -->
+  <div class="menu-overlay" id="menu-overlay"></div>
+
+  <!-- Banner background (absolute, behind everything — outside wrapper so it stays fixed) -->
+  <div class="body-background">
+    <img loading="eager" fetchpriority="high" decoding="async" src="https://www.thebolditalic.com/content/images/2025/11/VibrantSF5.jpg" alt="" class="fullwidth" width="1920" height="600">
+  </div>
+
+  <!-- start: #wrapper (pushes right when mobile menu opens) -->
+  <div id="wrapper">
+
+  <!-- Header: logo over banner + nav bar (exact structure from thebolditalic.com) -->
+  <header id="header" class="site-header classic">
+    <div class="menu-wrapper">
+      <div class="grid-container">
+
+        <div class="logo">
+          <a href="https://www.thebolditalic.com">
+            <img src="https://www.thebolditalic.com/content/images/2025/11/TBI-Logo.png" alt="The Bold Italic" width="170" height="60" decoding="async">
+          </a>
+        </div>
+
+        <nav class="main-nav" id="main-nav">
+          <ul class="menu">
+            <li class="nav-about-us"><a href="https://www.thebolditalic.com/about/">About Us</a></li>
+            <li class="nav-i-sf"><a href="https://www.thebolditalic.com/tag/i-love-san-francisco/">I ❤️ SF</a></li>
+            <li class="nav-going-out current"><a href="https://events.thebolditalic.com/">Going Out</a></li>
+            <li class="nav-food-drink"><a href="https://www.thebolditalic.com/tag/food-and-drink/">Food &amp; Drink</a></li>
+            <li class="nav-lgbtq"><a href="https://www.thebolditalic.com/tag/lgbtq/">LGBTQ+</a></li>
+            <li class="nav-games"><a href="https://games.thebolditalic.com/">Games</a></li>
+            <li class="nav-maps"><a href="https://www.thebolditalic.com/tag/maps/">Maps</a></li>
+            <li class="nav-get-our-newsletter"><a href="https://www.thebolditalic.com/subscribe/">Get Our Newsletter</a></li>
+            <li class="epcl-nav-login"><a href="https://www.thebolditalic.com/signin" class="epcl-login epcl-button">Sign In</a></li>
+          </ul>
+        </nav>
+
+        <!-- search button removed — not functional on events page -->
+
+        <div class="menu-mobile" id="menu-toggle" aria-label="Menu">
+          <svg class="icon ularge" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div style="clear:both"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+  <!-- ============ THE MENU (events.thebolditalic.com/advertise) ============
+       Prices, dates and audience numbers marked data-x are filled in from the store's database when the page loads.
+       The words in this file are what shows if that ever fails, so keep them true. -->
+  <div id="store">
+    <div class="hero">
+      <h1>Say it in The Bold&nbsp;Italic&nbsp;<svg class="star" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path d="M12 1.5C12.8 8 16 11.2 22.5 12 16 12.8 12.8 16 12 22.5 11.2 16 8 12.8 1.5 12 8 11.2 11.2 8 12 1.5Z" fill="#f4b8a4" stroke="#1e1b1b" stroke-width="1.3" stroke-linejoin="round"/></svg></h1>
+      <p class="lede">Got a show, a shop, a bar or a strange idea? Pick how loud you want to be, pay here, and we’ll put it in front of San Francisco.</p>
+      <p class="reach"><span>More than <span data-x="subscribers">34,000</span> subscribers.</span> <span>More than <span data-x="followers">77,000</span> followers on Facebook.</span></p>
+      <nav class="weights" aria-label="Prices">
+        <a href="#regular" class="regular"><span class="w" style="font-size:27px">Regular</span><span class="c">Free</span></a>
+        <a href="#italic" class="italic"><span class="w" style="font-size:32px">Italic</span><span class="c" data-x="classified">$100</span></a>
+        <a href="#bold" class="bold"><span class="w" style="font-size:36px">Bold</span><span class="c" data-x="photo">$500</span></a>
+        <a href="#bold-italic" class="bolditalic"><span class="w" style="font-size:42px">Bold Italic</span><span class="c" data-x="feature">$1,500</span></a>
+      </nav>
+      <p class="talk">Rather talk to a person? <a href="mailto:saul@thebolditalic.com">Email Saul</a> or <a href="/advertise/talk" style="white-space:nowrap">book a call</a>.</p>
+    </div>
+
+    <section id="regular" class="wrap rung">
+      <div>
+        <div class="name regular"><span style="font-size:clamp(46px,5.3vw,68px)">Regular</span><span style="font-size:clamp(26px,2.7vw,34px)">Free</span></div>
+        <h2>A listing on our calendar</h2>
+        <p>Your event, with a photo and a link to your tickets, next to everything else happening that day. We look it over, then it goes up.</p>
+        <p class="proof regular" style="font-size:19px">More than <span data-x="events">400</span> events are on it right now.</p>
+        <a class="btn" href="/advertise/listing">List an event</a>
+      </div>
+      <figure aria-label="A sample day on the calendar">
+        <p class="dayhead">Saturday, January 9</p>
+        <div class="row"><img src="/assets/store/accordion.webp" alt="" width="70" height="70" loading="lazy"><div><span class="pill" style="background:#cba6f7">Music</span><p class="t">Accordion Night</p><p class="m">7 p.m. at the Legion hall</p></div><span class="r">Free</span></div>
+        <div class="row alt"><img src="/assets/store/show.webp" alt="" width="70" height="70" loading="lazy" style="object-position:60% 50%"><div><span class="pill" style="background:#cdd6f4">Theater</span><p class="t">Street Cleaning: The Musical</p><p class="m">8 p.m. at the Taraval Playhouse</p></div><span class="r">$25</span></div>
+        <div class="row"><img src="/assets/store/chili.webp" alt="" width="70" height="70" loading="lazy"><div><span class="pill" style="background:#fab387">Food &amp; Drink</span><p class="t">Chili Cook-Off for People Who Can’t Cook</p><p class="m">Noon at Ocean Beach</p></div><span class="r">$10</span></div>
+      </figure>
+    </section>
+
+    <section id="italic" class="wrap rung">
+      <div>
+        <div class="name italic"><span style="font-size:clamp(54px,7vw,90px)">Italic</span><span style="font-size:clamp(32px,3.6vw,46px)" data-x="classified">$100</span></div>
+        <h2>A classified in our email</h2>
+        <p>A photo, forty words and a button near the top of the email, then a pin at the top of the calendar until your event is over, for up to a month. <span data-if="maps" hidden>Have a place and not an event? You get a pin on one of our maps for a month. </span>Three to an email, never more.</p>
+        <p class="proof italic" style="font-size:21px">More than <span data-x="subscribers">34,000</span> subscribers.</p>
+        <a class="btn" href="/advertise/classified">Book a classified</a>
+      </div>
+      <figure aria-label="A sample classified in the email">
+        <div class="card mailbox">
+          <p class="from"><b>The Bold Italic</b> to everyone on the list</p>
+          <p class="subj">What to do in San Francisco this week</p>
+          <p class="txt">It’s January. Everyone has quit something. Here’s what’s worth putting on pants for.</p>
+          <div class="ad"><span class="lab">Classified, sponsored</span><div class="in"><img src="/assets/store/show.webp" alt="" width="148" height="148" loading="lazy" style="object-position:60% 50%"><div><p class="t">Street Cleaning: The Musical</p><p class="m">Jan. 9 to 31 at the Taraval Playhouse</p><p class="b">One woman, one hatchback and a block that gets swept Tuesdays from 8 to 10 a.m. A new musical about love, debt and the tow yard. Drag matinee Sundays. Seats from $25, which is cheaper than the ticket.</p><span class="go">Get tickets</span></div></div></div>
+          <p class="sub2">If you only do one thing</p>
+          <p class="txt" style="margin:0">Go stand in Golden Gate Park while it’s foggy and tell nobody where you are. It’s free. It takes an hour. You will come home nicer.</p>
+        </div>
+      </figure>
+    </section>
+
+    <section id="bold" class="wrap rung">
+      <div>
+        <div class="name bold"><span style="font-size:clamp(62px,9.4vw,120px)">Bold</span><span style="font-size:clamp(38px,4.7vw,60px)" data-x="photo">$500</span></div>
+        <h2>A photo story on Facebook</h2>
+        <p>Three photos and the story of your place, told the way we tell the stories of the city’s old bars and bakeries. Facebook is our biggest audience by a mile.</p>
+        <p class="proof bold" style="font-size:22px">More than <span data-x="followers">77,000</span> people follow us there. A typical photo story gets about <span data-x="views">90,000</span> views.</p>
+        <a class="btn" href="/advertise/photo-story">Book a photo story</a>
+      </div>
+      <figure aria-label="A sample photo story on Facebook">
+        <div class="card fb">
+          <div class="top"><img src="/assets/tbi-mark.png" alt="" width="44" height="44" loading="lazy"><p><b>The Bold Italic</b>Paid partnership with the Taraval Playhouse</p></div>
+          <p class="say">The Taraval Playhouse was a mattress showroom until 1974, and for the whole first season the audience watched from the floor models. Dot Kessler has run the box office since 1981 and will not let you in late. She did not let the mayor in late.</p>
+          <div class="trio"><img src="/assets/store/front.webp" alt="The front of the theater at night" loading="lazy"><img src="/assets/store/y1974.webp" alt="Opening night in 1974, with the audience in bed" loading="lazy" style="object-position:50% 30%"><img src="/assets/store/show.webp" alt="The set of the new show" loading="lazy" style="object-position:56% 50%"></div>
+        </div>
+      </figure>
+    </section>
+
+    <section id="bold-italic" class="loud"><div class="wrap">
+      <div class="name bolditalic"><span>Bold Italic</span><span data-x="feature">$1,500</span></div>
+      <div class="two">
+        <div>
+          <h2>We send a writer</h2>
+          <p>They see your show, eat your food or ride your weird bus, and then they write about it like a person. The story runs on our site and goes out as its own email to everyone on our list.</p>
+          <p>You also get the <b>Bold</b> photo story, a pin at the top of the calendar, and two weeks of banners on every story we publish.</p>
+          <p class="proof bolditalic">More than <span data-x="subscribers">34,000</span> subscribers, more than <span data-x="followers">77,000</span> followers on Facebook, and one writer who actually showed up.</p>
+          <div class="btns"><a class="btn ink" href="/advertise/feature">Book a feature</a><a class="btn line" href="/advertise/talk">Talk to Saul first</a></div>
+          <p style="margin:18px 0 0;font-size:16px;line-height:1.5">Every feature pays a local freelancer.</p>
+        </div>
+        <figure class="story" aria-label="A sample feature">
+          <div class="pic"><img src="/assets/store/show.webp" alt="A yellow hatchback with a ticket on its windshield, on stage beside a giant street cleaning sign" loading="lazy"></div>
+          <div class="box"><p class="paid">Sponsored by the Taraval Playhouse</p><p class="t">I Went to a Musical About Street Cleaning and Cried Twice</p><p class="by">Written by a local freelancer</p></div>
+          <p class="lead">I have paid this city a lot of money for leaving my car on the wrong side of a Tuesday, so I walked into the Taraval Playhouse with some baggage.</p>
+        </figure>
+      </div>
+    </div></section>
+
+    <section class="wrap how">
+      <h2>How it goes</h2>
+      <ol>
+        <li><span class="n" aria-hidden="true">1</span><h3>You order</h3><p>Fill in the details and pay by card. If you need an invoice, pick that at checkout.</p></li>
+        <li><span class="n" aria-hidden="true">2</span><h3>We read it</h3><p>Nothing runs until Saul has looked at it. If it’s not for us, you get all of your money back.</p></li>
+        <li><span class="n" aria-hidden="true">3</span><h3>It runs</h3><p>On the date you picked. We’ll send you the link.</p></li>
+        <li><span class="n" aria-hidden="true">4</span><h3>You get the numbers</h3><p>Clicks and views, in your inbox a week later.</p></li>
+      </ol>
+    </section>
+
+    <section class="wrap rules">
+      <h2>House rules</h2>
+      <dl>
+        <div><dt>Ads say they’re ads</dt><dd>Classifieds and calendar pins are marked sponsored, photo stories are marked as paid partnerships, and every feature says who paid for it at the top.</dd></div>
+        <div><dt>You’re buying the space</dt><dd>Our opinions stay ours. A writer on a feature says what they saw. You get to fix facts before it runs.</dd></div>
+        <div><dt>We promise the spot, not the crowd</dt><dd>We can’t guarantee ticket sales or turnout.</dd></div>
+        <div><dt>Plans change</dt><dd>Tell us two business days ahead and we’ll move your date for free.</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap odd">
+      <div>
+        <h2>Got something bigger? Something weirder?</h2>
+        <p>That’s my favorite kind of email. Write to me, or pick fifteen minutes and we’ll work it out on the phone.</p>
+        <p class="sig">Saul Sugarman, editor and owner</p>
+      </div>
+      <div class="btns"><a class="btn ink" href="mailto:saul@thebolditalic.com">Email Saul</a><a class="btn line" href="/advertise/talk">Book a call</a></div>
+    </section>
+  </div>
+
+  <!-- ============ FORMS AND ANSWERS (everything under /advertise/...) ============ -->
+  <div id="flow" class="wrap"><p class="wait">One second.</p></div>
+  <noscript><p class="wrap" style="padding:30px 0">The order forms need JavaScript. Email <a href="mailto:saul@thebolditalic.com">saul@thebolditalic.com</a> and he’ll book you in.</p></noscript>
+  </main>
+  </div><!-- /#wrapper -->
+
+<script>
+// --- Mobile menu toggle (matches live site: epcl-menu-open on <html>) ---
+(function() {
+  var toggle = document.getElementById('menu-toggle');
+  var overlay = document.getElementById('menu-overlay');
+  var mobileNav = document.getElementById('mobile-nav');
+  function openMenu() { document.documentElement.classList.add('epcl-menu-open'); }
+  function closeMenu() { document.documentElement.classList.remove('epcl-menu-open'); }
+  function isOpen() { return document.documentElement.classList.contains('epcl-menu-open'); }
+  if (toggle) {
+    toggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (isOpen()) closeMenu(); else openMenu();
+    });
+  }
+  if (overlay) overlay.addEventListener('click', closeMenu);
+  if (mobileNav) {
+    mobileNav.querySelectorAll('a').forEach(function(a) {
+      a.addEventListener('click', closeMenu);
+    });
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeMenu();
+  });
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://scawgrjcjgcmvsimvash.supabase.co/functions/v1/store';
+  var flow = document.getElementById('flow'), M = null;                      // M: prices, open dates, maps, call times
+  var page = location.pathname.replace(/^\/advertise\/?|\/+$/g, ''), query = new URLSearchParams(location.search);
+  var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var h = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var usd = function (c) { return '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 }); };
+  var num = function (n) { return Number(n).toLocaleString('en-US'); };
+  var STAR = '<svg class="star" aria-hidden="true" width="28" height="28" viewBox="0 0 24 24"><path d="M12 1.5C12.8 8 16 11.2 22.5 12 16 12.8 12.8 16 12 22.5 11.2 16 8 12.8 1.5 12 8 11.2 11.2 8 12 1.5Z" fill="#f4b8a4" stroke="#1e1b1b" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+
+  function api(a, body) {
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ a: a }, body)) })
+      .catch(function () { throw new Error('We couldn’t reach the store. Check your connection and try again.'); })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (r.ok) return d; var e = new Error(d.error || 'Something broke on our end. Try again.'); e.field = d.field; e.status = r.status; throw e; }); });
+  }
+
+  /* ---------- dates, written the way the rest of the site writes them ---------- */
+  var MON = ['Jan.', 'Feb.', 'March', 'April', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'], DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var noon = function (d) { return new Date(d + 'T12:00:00Z'); }, short = function (d) { var x = noon(d); return MON[x.getUTCMonth()] + ' ' + x.getUTCDate(); }, long = function (d) { return DAY[noon(d).getUTCDay()] + ', ' + short(d); };
+  function span(a, b) { if (!a) return ''; if (!b || b === a) return short(a); var x = noon(a), y = noon(b); return short(a) + ' to ' + (x.getUTCMonth() === y.getUTCMonth() ? y.getUTCDate() : short(b)); }
+  function clock(t) { if (!t) return ''; var p = t.split(':').map(Number); if (p[0] === 12 && !p[1]) return 'noon'; return (p[0] % 12 || 12) + (p[1] ? ':' + String(p[1]).padStart(2, '0') : '') + (p[0] < 12 ? ' a.m.' : ' p.m.'); }
+
+  /* ---------- the menu: live prices and numbers ---------- */
+  function fillMenu() {
+    var x = { subscribers: num(M.subscribers), followers: num(M.followers), views: num(M.views), classified: usd(M.prices.classified), photo: usd(M.prices.photo), feature: usd(M.prices.feature), events: M.events >= 100 ? num(Math.floor(M.events / 50) * 50) : '' };
+    $$('[data-x]').forEach(function (el) { var v = x[el.getAttribute('data-x')]; if (v) el.textContent = v; });
+    $$('[data-if="maps"]').forEach(function (el) { el.hidden = !M.maps.length; });
+  }
+
+  /* ---------- form pieces ---------- */
+  var V = {}, P = null, step = 'details', order = null, busy = 0;            // V: what's been typed. P: which product. order: the buyer's key
+  var KEY = function () { return 'tbi-store-' + P; };
+  function save() { try { sessionStorage.setItem(KEY(), JSON.stringify(V)); } catch (e) {} }
+  function load() { try { return JSON.parse(sessionStorage.getItem(KEY())) || {}; } catch (e) { return {}; } }
+  function field(id, label, o) {
+    o = o || {}; var v = h(V[id]), at = ' id="' + id + '" data-k="' + id + '"' + (o.more || '') + ' aria-describedby="e-' + id + '"', c;
+    if (o.pick) c = '<select' + at + '><option value="">' + (o.none || 'Pick one') + '</option>' + o.pick.map(function (p) { return '<option value="' + h(p.id) + '"' + (V[id] === p.id ? ' selected' : '') + '>' + h(p.name) + '</option>'; }).join('') + '</select>';
+    else if (o.rows) c = '<textarea' + at + ' rows="' + o.rows + '">' + v + '</textarea>';
+    else c = '<input' + at + ' type="' + (o.type || 'text') + '" value="' + v + '">';
+    return '<div class="f ' + (o.w || '') + '" data-f="' + id + '"><label for="' + id + '">' + label + (o.opt ? ' <small>(optional)</small>' : '') + '</label>' + c + (o.help ? '<p class="help" id="h-' + id + '">' + o.help + '</p>' : '') + '<p class="err" id="e-' + id + '" aria-live="polite"></p></div>';
+  }
+  function group(title, inner, sub, key) { return '<section class="group"' + (key ? ' data-f="' + key + '"' : '') + '><h2>' + title + '</h2>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '<div class="fields">' + inner + '</div>' + (key ? '<p class="err" id="e-' + key + '" aria-live="polite"></p>' : '') + '</section>'; }
+  function radio(name, val, title, right, off) {
+    if (off) return '<div class="choice off"><span class="c">' + title + '</span><span class="r">' + right + '</span></div>';
+    return '<label class="choice"><input type="radio" name="' + name + '" data-k="' + name + '" value="' + h(val) + '"' + (String(V[name]) === String(val) ? ' checked' : '') + '><span class="c">' + title + '</span><span class="r">' + (right || '') + '</span></label>';
+  }
+  function seg(k, opts) { return '<div class="seg">' + opts.map(function (o) { return '<button type="button" data-seg="' + k + '" data-v="' + o[0] + '" aria-pressed="' + (V[k] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
+  function slots(list, weekly) {
+    if (!list.length) return '<p>Every date is taken right now. <a href="/advertise/talk">Ask Saul</a> about the next one.</p>';
+    return '<div class="choices">' + list.map(function (s) {
+      var sq = ''; for (var i = 0; i < s.spots; i++) sq += '<i' + (i < s.spots - s.left ? ' class="on"' : '') + '></i>';
+      return radio('slot', s.id, s.label, weekly ? (s.left ? 'Open' : 'Taken') : s.left ? '<span class="sq" aria-hidden="true">' + sq + '</span>' + s.left + (s.left === 1 ? ' spot left' : ' spots left') : 'Sold out', !s.left);
+    }).join('') + '</div>';
+  }
+  var youGroup = function () { return group('Where do we reach you?', field('you', 'Your name', { w: 'h', more: ' autocomplete="name"' }) + field('email', 'Your email', { w: 'h', type: 'email', more: ' autocomplete="email" inputmode="email"' }) + '<div class="trap" aria-hidden="true"><label>Leave this empty <input data-k="website" tabindex="-1" autocomplete="off"></label></div>'); };
+  var pic = function (i) { var p = (V.photos || [])[i]; return p && p.url; };
+  function photo1(label) {
+    return '<div class="f" data-f="photo"><label for="photo0">' + label + '</label><div class="photo">' + (pic(0) ? '<img src="' + h(pic(0)) + '" alt="Your photo">' : '') + '<span class="pick">' + (pic(0) ? 'Choose another photo' : 'Choose a photo') + '<input type="file" id="photo0" accept="image/*" data-photo="0" aria-describedby="e-photo"></span></div><p class="err" id="e-photo" aria-live="polite"></p></div>';
+  }
+  function photo3() {
+    var out = ''; for (var i = 0; i < 3; i++) out += '<div class="shot"><span class="sqr">' + (pic(i) ? '<img src="' + h(pic(i)) + '" alt="Photo ' + (i + 1) + '">' : '+') + '</span><u>' + (pic(i) ? 'Change' : 'Add a photo') + '</u><input type="file" accept="image/*" data-photo="' + i + '" aria-label="' + (pic(i) ? 'Change photo ' : 'Add photo ') + (i + 1) + '"></div>';
+    return '<div class="shots">' + out + '</div>';
+  }
+
+  /* ---------- photos: shrunk here, then sent straight to storage ---------- */
+  function decode(file) {
+    var viaImg = function () { return new Promise(function (ok, no) { var i = new Image(), u = URL.createObjectURL(file); i.onload = function () { ok(i); }; i.onerror = function () { URL.revokeObjectURL(u); no(new Error('That file didn’t open. Try a JPEG or PNG.')); }; i.src = u; }); };
+    return window.createImageBitmap ? createImageBitmap(file, { imageOrientation: 'from-image' }).catch(viaImg) : viaImg();
+  }
+  function shrink(img, edge, square) {
+    var w = img.width || img.naturalWidth, ht = img.height || img.naturalHeight, sw = w, sh = ht, sx = 0, sy = 0;
+    if (square) { sw = sh = Math.min(w, ht); sx = (w - sw) / 2; sy = (ht - sh) / 2; }
+    var k = Math.min(1, edge / Math.max(sw, sh)), c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return new Promise(function (ok, no) { c.toBlob(function (b) { if (b) ok({ blob: b, w: c.width, h: c.height }); else no(new Error('That photo didn’t work. Try another one.')); }, 'image/jpeg', 0.86); });
+  }
+  function upload(p) {
+    return api('upload', { type: 'image/jpeg' }).then(function (d) {
+      return fetch(d.put, { method: 'PUT', headers: { 'content-type': 'image/jpeg', 'cache-control': 'max-age=31536000' }, body: p.blob }).then(function (r) { if (!r.ok) throw new Error('That photo didn’t upload. Try it again.'); return { url: d.url, w: p.w, h: p.h }; });
+    });
+  }
+  function choose(i, file) {
+    if (!file) return;
+    busy++; said('photo', ''); buttons();
+    decode(file).then(function (img) {
+      if (Math.min(img.width || img.naturalWidth, img.height || img.naturalHeight) < 300) throw new Error('That one’s too small. Use a photo at least 600 pixels wide.');
+      /* A classified also gets a square cut, because that's the shape it takes in the email. */
+      return P === 'classified' ? Promise.all([shrink(img, 1600).then(upload), shrink(img, 600, true).then(upload)]) : shrink(img, P === 'photo' ? 2200 : 1600).then(upload).then(function (x) { return [x]; });
+    }).then(function (got) {
+      V.photos = V.photos || []; if (P === 'classified') V.photos = got; else V.photos[i] = got[0]; save(); busy--; draw(true);
+    }).catch(function (e) { busy--; buttons(); said('photo', e.message); });
+  }
+
+  /* ---------- previews: the same pieces that really run ---------- */
+  var SAMPLE = { classified: '/assets/store/show.webp', listing: '/assets/store/show.webp', place: '/assets/store/front.webp' };
+  var COLORS = { 'Music': '#cba6f7', 'Comedy': '#f9e2af', 'Art & Culture': '#5ec49a', 'Food & Drink': '#fab387', 'Festivals': '#f0b8d8', 'Community': '#94e2d5', 'Events': '#cdd6f4', 'LGBTQ+': '#cdd6f4' };
+  var or = function (v, d) { return h((v || '').trim() || d); };
+  var face = function (i) { return h(pic(i || 0) || (V.kind === 'place' ? SAMPLE.place : SAMPLE[P] || SAMPLE.listing)); };
+  var catPill = function () { var c = V.category || 'Events'; return c === 'Events' ? '' : '<span class="pill" style="background:' + (COLORS[c] || '#cdd6f4') + '">' + h(c) + '</span>'; };
+  function rowPv(pinned) {
+    var m = [span(V.starts, V.ends) || 'The date', V.time && !V.ends ? clock(V.time) : '', (V.venue || '').trim() || 'The place'].filter(Boolean).join(' · ');
+    return '<div class="row ' + (pinned ? 'pin' : 'alt') + '"><img src="' + face() + '" alt=""><div>' + catPill() + '<p class="t">' + or(V.name, 'Your event') + '</p><p class="m">' + h(m) + '</p></div>' + (pinned ? '<span class="badge">Sponsored</span>' : '<span class="r">' + h(V.price || '') + '</span>') + '</div>';
+  }
+  function adBox() {
+    var place = V.kind === 'place', meta = place ? or(V.address, 'Your address') : h([span(V.starts, V.ends) || 'The date', V.time && !V.ends ? clock(V.time) : ''].filter(Boolean).join(', ')) + ((V.time && !V.ends ? ',' : '') + ' at ' + or(V.venue, 'the place'));
+    return '<div class="ad"><span class="lab">Classified, sponsored</span><div class="in"><img src="' + h(pic(1) || pic(0) || (place ? SAMPLE.place : SAMPLE.classified)) + '" alt=""><div><p class="t">' + or(V.name, place ? 'Your place' : 'Your event') + '</p><p class="m">' + meta + '</p><p class="b">' + or(V.blurb, 'Your forty words.') + '</p><span class="go">' + (place ? 'Take a look' : /^free$/i.test((V.price || '').trim()) ? 'More info' : 'Get tickets') + '</span></div></div></div>';
+  }
+  var adPv = function () { return '<div class="card mailbox"><p class="from"><b>The Bold Italic</b> to everyone on the list</p><p class="subj" style="margin-bottom:14px">What to do in San Francisco this week</p>' + adBox() + '</div>'; };
+  function pagePv() {
+    var row = function (k, v) { return v ? '<dt>' + k + '</dt><dd>' + v + '</dd>' : ''; };
+    return '<div class="card page"><img class="hero-pic" src="' + face() + '" alt=""><div class="in">' + catPill() + '<p class="t">' + or(V.name, 'Your event') + '</p><dl>' + row('When', h([span(V.starts, V.ends), clock(V.time)].filter(Boolean).join(', ')) || 'The date') + row('Where', h([V.venue, V.address].filter(Boolean).join(', ')) || 'The place') + row('Price', h(V.price)) + '</dl><p class="b">' + or(V.blurb, 'What people should know.') + '</p><span class="go">More info &amp; tickets</span></div></div>';
+  }
+  function fbPv() {
+    var n = or(V.name, 'Your place'), y = (V.opened || '').trim();
+    return '<div class="card fb"><div class="top"><img src="/assets/tbi-mark.png" alt=""><p><b>The Bold Italic</b>Paid partnership with ' + n + '</p></div><p class="say">' + (V.name ? n + (y ? ' opened in ' + h(y) + '.' : '') + ' This is where your story goes. We write it from what you tell us, and you check the facts before anybody sees it.' : 'The Taraval Playhouse was a mattress showroom until 1974, and for the whole first season the audience watched from the floor models.') + '</p><div class="trio"><img src="' + h(pic(0) || '/assets/store/front.webp') + '" alt=""><img src="' + h(pic(1) || '/assets/store/y1974.webp') + '" alt="" style="object-position:50% 30%"><img src="' + h(pic(2) || '/assets/store/show.webp') + '" alt=""></div></div>';
+  }
+  var MAPSVG = '<svg role="img" aria-label="Sample map with one sponsored pin" viewBox="0 0 520 250"><rect width="520" height="250" fill="#e8e6e1"/><rect width="46" height="250" fill="#c9dde8"/><rect x="46" y="0" width="474" height="46" fill="#cfe2c3"/><path d="M62 46 V250" stroke="#ffffff" stroke-width="5"/><path d="M102 46 V250" stroke="#ffffff" stroke-width="5"/><path d="M142 46 V250" stroke="#ffffff" stroke-width="5"/><path d="M182 46 V250" stroke="#ffffff" stroke-width="5"/><path d="M222 46 V250" stroke="#ffffff" stroke-width="5"/><path d="M262 46 V250" stroke="#ffffff" stroke-width="5"/><path d="M302 46 V250" stroke="#ffffff" stroke-width="5"/><path d="M342 46 V250" stroke="#ffffff" stroke-width="5"/><path d="M382 46 V250" stroke="#ffffff" stroke-width="5"/><path d="M422 46 V250" stroke="#ffffff" stroke-width="5"/><path d="M462 46 V250" stroke="#ffffff" stroke-width="5"/><path d="M502 46 V250" stroke="#ffffff" stroke-width="5"/><path d="M46 62 H520" stroke="#ffffff" stroke-width="5"/><path d="M46 100 H520" stroke="#ffffff" stroke-width="5"/><path d="M46 138 H520" stroke="#ffffff" stroke-width="5"/><path d="M46 176 H520" stroke="#ffffff" stroke-width="9"/><path d="M46 214 H520" stroke="#ffffff" stroke-width="5"/><path d="M46 252 H520" stroke="#ffffff" stroke-width="5"/><text x="250" y="28" font-family="system-ui, sans-serif" font-size="12" fill="#5d665a">Golden Gate Park</text><text x="92" y="172" font-family="system-ui, sans-serif" font-size="12" fill="#5d665a">Taraval St.</text><g transform="translate(104 104) scale(1)"><path d="M0 0 C-11 -13 -14 -18 -14 -25 A14 14 0 0 1 14 -25 C14 -18 11 -13 0 0 Z" fill="#c9563a" stroke="#ffffff" stroke-width="2.0"/><circle cx="0" cy="-25" r="5" fill="#ffffff" stroke="#ffffff" stroke-width="1.0"/></g><g transform="translate(150 158) scale(1)"><path d="M0 0 C-11 -13 -14 -18 -14 -25 A14 14 0 0 1 14 -25 C14 -18 11 -13 0 0 Z" fill="#c9563a" stroke="#ffffff" stroke-width="2.0"/><circle cx="0" cy="-25" r="5" fill="#ffffff" stroke="#ffffff" stroke-width="1.0"/></g><g transform="translate(190 230) scale(1)"><path d="M0 0 C-11 -13 -14 -18 -14 -25 A14 14 0 0 1 14 -25 C14 -18 11 -13 0 0 Z" fill="#c9563a" stroke="#ffffff" stroke-width="2.0"/><circle cx="0" cy="-25" r="5" fill="#ffffff" stroke="#ffffff" stroke-width="1.0"/></g><g transform="translate(338 90) scale(1)"><path d="M0 0 C-11 -13 -14 -18 -14 -25 A14 14 0 0 1 14 -25 C14 -18 11 -13 0 0 Z" fill="#c9563a" stroke="#ffffff" stroke-width="2.0"/><circle cx="0" cy="-25" r="5" fill="#ffffff" stroke="#ffffff" stroke-width="1.0"/></g><g transform="translate(424 236) scale(1)"><path d="M0 0 C-11 -13 -14 -18 -14 -25 A14 14 0 0 1 14 -25 C14 -18 11 -13 0 0 Z" fill="#c9563a" stroke="#ffffff" stroke-width="2.0"/><circle cx="0" cy="-25" r="5" fill="#ffffff" stroke="#ffffff" stroke-width="1.0"/></g><g transform="translate(474 90) scale(1)"><path d="M0 0 C-11 -13 -14 -18 -14 -25 A14 14 0 0 1 14 -25 C14 -18 11 -13 0 0 Z" fill="#c9563a" stroke="#ffffff" stroke-width="2.0"/><circle cx="0" cy="-25" r="5" fill="#ffffff" stroke="#ffffff" stroke-width="1.0"/></g><g transform="translate(226 94) scale(1)"><path d="M0 0 C-11 -13 -14 -18 -14 -25 A14 14 0 0 1 14 -25 C14 -18 11 -13 0 0 Z" fill="#c9563a" stroke="#ffffff" stroke-width="2.0"/><circle cx="0" cy="-25" r="5" fill="#ffffff" stroke="#ffffff" stroke-width="1.0"/></g><g transform="translate(262 180) scale(1.55)"><path d="M0 0 C-11 -13 -14 -18 -14 -25 A14 14 0 0 1 14 -25 C14 -18 11 -13 0 0 Z" fill="#ffd682" stroke="#1e1b1b" stroke-width="1.2903225806451613"/><circle cx="0" cy="-25" r="5" fill="#ffffff" stroke="#1e1b1b" stroke-width="0.6451612903225806"/></g></svg>';
+  function preview() {
+    if (P === 'listing') return '<h2 class="ph">On the calendar</h2>' + rowPv() + '<h2 class="ph">On its own page</h2>' + pagePv();
+    if (P === 'classified') {
+      var m = M.maps.filter(function (x) { return x.id === V.map; })[0];
+      return '<h2 class="ph">In the email</h2>' + adPv() + (V.kind === 'place' ? '<h2 class="ph">And on our ' + h(m ? m.name : 'map') + ' for a month</h2><div class="mapbox">' + MAPSVG + '<div><p class="t">' + or(V.name, 'Your place') + '</p><p class="m">Sponsored</p></div></div>' : '<h2 class="ph">And pinned to the calendar until it’s over</h2>' + rowPv(true));
+    }
+    if (P === 'photo') return '<h2 class="ph">On Facebook</h2>' + fbPv();
+    return '<h2 class="ph">On the site</h2><figure class="story" style="margin:0"><div class="pic"><img src="/assets/store/show.webp" alt=""></div><div class="box" style="padding:20px"><p class="paid">Sponsored by ' + or(V.where, 'you') + '</p><p class="t" style="font-size:24px">I Went to a Musical About Street Cleaning and Cried Twice</p><p class="by">Written by a local freelancer</p></div></figure><h2 class="ph">What you get</h2><ul class="gets"><li><b>A story on our site</b>500 to 700 words, by somebody who was there.</li><li><b>Its own email</b>To everyone on our list. We have more than ' + num(M.subscribers) + ' subscribers.</li><li><b>A photo story on Facebook</b>More than ' + num(M.followers) + ' people follow us there. A typical one gets about ' + num(M.views) + ' views.</li><li><b>The top of the calendar</b>Pinned for two weeks.</li><li><b>Banners</b>On every story we publish, for two weeks.</li><li><b>The numbers</b>A week after it runs.</li></ul>';
+  }
+
+  /* ---------- the four order forms ---------- */
+  var WORD = {
+    listing: ['Regular', 'regular', 'clamp(46px,6vw,72px)', 'A listing'], classified: ['Italic', 'italic', 'clamp(54px,7.4vw,92px)', 'A classified'],
+    photo: ['Bold', 'bold', 'clamp(58px,8.4vw,104px)', 'A photo story'], feature: ['Bold Italic', 'bolditalic', 'clamp(54px,8.8vw,112px)', 'A feature']
+  };
+  var when2 = function () { return field('starts', 'Date', { type: 'date', w: 's', more: ' min="' + M.today + '"' }) + field('ends', 'Last day', { type: 'date', w: 's', opt: 1, more: ' min="' + (V.starts || M.today) + '"' }) + field('time', 'Start time', { type: 'time', w: 's', opt: 1 }); };
+  var count = function () { var n = (V.blurb || '').trim().split(/\s+/).filter(Boolean).length; return { n: n, over: n - 40 }; };
+  function details(fixing) {
+    var ev = V.kind !== 'place';
+    if (P === 'listing') return group('Your event', field('name', 'What’s it called?') + when2() + field('venue', 'Where?', { w: 'h', more: ' placeholder="The name of the place"' }) + field('address', 'Address', { w: 'h', opt: 1 }) + field('category', 'What kind?', { w: 'h', pick: M.kinds }) + field('price', 'Price', { w: 'h', opt: 1, more: ' placeholder="$25, or Free"' }) + field('link', 'Link for tickets', { opt: 1, more: ' inputmode="url" autocapitalize="off"' }) + field('blurb', 'What should people know?', { rows: 5 }) + photo1('Photo'));
+    if (P === 'classified') return (M.maps.length && !fixing ? group('What are you advertising?', seg('kind', [['event', 'An event'], ['place', 'A place']])) : '')
+      + group('Your ad', field('name', ev ? 'Name of the event' : 'Name of the place') + (ev ? when2() + field('venue', 'Where?', { w: 'h', more: ' placeholder="The name of the place"' }) + field('address', 'Address', { w: 'h', opt: 1 }) + field('category', 'What kind?', { w: 'h', pick: M.kinds }) + field('price', 'Price', { w: 'h', opt: 1, more: ' placeholder="$25, or Free"' }) : field('address', 'Address', { w: 'h' }) + field('map', 'Which map?', { w: 'h', pick: M.maps }))
+        + field('blurb', 'Forty words', { rows: 5, help: ' ' }) + field('link', 'Link for the button', { more: ' inputmode="url" autocapitalize="off"' }) + photo1('Photo'))
+      + (fixing ? '' : group('Pick your email', slots(M.emails), 'Three classifieds to an email. When they’re gone, they’re gone.', 'slot'));
+    if (P === 'photo') return group('Your place', field('name', 'What’s it called?') + field('address', 'Address', { w: 'h' }) + field('opened', 'Year it opened', { w: 's', opt: 1, more: ' inputmode="numeric"' }) + field('story', 'Tell us the good parts', { rows: 7, help: 'Old stories, loyal regulars, the strange thing on the wall. We’ll do the writing.' }))
+      + group('Three photos', photo3(), 'Yours to use, please. An old one is worth ten new ones.', 'photo') + group('Your Facebook page', field('page', 'So we can tag you as the paid partner', { opt: 1 }))
+      + (fixing ? '' : group('Pick a week', slots(M.weeks, true), 'We only run one a week.', 'slot'));
+    return group('What should we come see?', field('name', 'The show, the opening, the dinner, the thing') + field('where', 'Where?'))
+      + group('When can we come?', field('d1', 'First choice', { type: 'date', w: 'h', more: ' min="' + M.visitFrom + '"' }) + field('t1', 'Time', { type: 'time', w: 'h' }) + field('d2', 'Second choice', { type: 'date', w: 'h', more: ' min="' + M.visitFrom + '"' }) + field('t2', 'Time', { type: 'time', w: 'h' }) + field('ask', 'Who should our writer ask for?') + field('notes', 'Anything they should know?', { rows: 3, opt: 1 }), 'Give us two dates. We’ll confirm one within three business days, or you get your money back.')
+      + (fixing ? '' : group('Send a photographer too?', '<label class="choice"><input type="checkbox" data-k="photographer"' + (V.photographer ? ' checked' : '') + '><span class="c">Yes, send one</span><span class="r">' + usd(M.prices.photographer) + ' more</span></label>', 'You can use the photos afterward. Otherwise, send us yours.'))
+      + (V.photographer ? '' : group('Your photos', photo3(), 'Three is plenty. You can also send them later.', 'photo'));
+  }
+  var total = function () { return M.prices[P] + (P === 'feature' && V.photographer ? M.prices.photographer : 0); };
+  var picked = function () { return (P === 'photo' ? M.weeks : M.emails).filter(function (s) { return String(s.id) === String(V.slot); })[0]; };
+  var mapName = function () { return (M.maps.filter(function (x) { return x.id === V.map; })[0] || {}).name || 'map'; };
+  function summary() {
+    var r = [[WORD[P][3], h(V.name)]], s = picked();
+    if (s) r.push(['Runs', h(s.label)]);
+    if (P === 'classified') r.push(['Then', V.kind === 'place' ? 'A pin on the ' + h(mapName()) + ' for a month' : 'Pinned to the calendar, up to a month']);
+    if (P === 'feature') r.push(['First choice', long(V.d1) + ', ' + clock(V.t1)], ['Second choice', long(V.d2) + ', ' + clock(V.t2)], ['Photographer', V.photographer ? 'Yes, ' + usd(M.prices.photographer) : 'No']);
+    return '<div class="sum"><h2>Your order</h2><dl>' + r.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '<div class="total"><dt>Total</dt><dd>' + usd(total()) + '</dd></div></dl></div><p style="margin-top:14px"><button type="button" class="btn line" data-go="details">Change something</button></p>';
+  }
+  function payStep() {
+    var s = picked(), inv = s ? s.invoice : P !== 'feature' || (noon(V.d1) - noon(M.today)) / 864e5 >= 9;
+    if (!inv && V.pay === 'invoice') V.pay = 'card';
+    return '<section class="group" data-f="pay"><h2>How do you want to pay?</h2><div class="choices">' + radio('pay', 'card', 'Card, Apple Pay or Google Pay') + (inv ? radio('pay', 'invoice', 'Send me an invoice') : '') + '</div><p class="err" id="e-pay" aria-live="polite"></p></section>'
+      + '<button type="button" class="btn ink" data-send>' + (V.pay === 'invoice' ? 'Send the invoice' : 'Pay ' + usd(total())) + '</button><p class="fine">' + (V.pay === 'invoice' ? 'We’ll email it to ' + h(V.email) + ' and hold your spot while you pay.' : 'You’ll finish on Stripe’s checkout page. We never see your card number. If we turn your ad down, you get all of it back.') + '</p>';
+  }
+  function titleBar(sub, withSteps) {
+    var w = WORD[P], n = step === 'pay' ? 2 : 1;
+    return '<a class="back" href="/advertise">Back to the menu</a><div class="title"><h1><span class="big ' + w[1] + '" style="font-size:' + w[2] + '">' + w[0] + '</span> <span class="sub">' + sub + '</span></h1>' + (withSteps ? '<ol class="steps" aria-label="Steps">' + ['Details', 'Pay', 'Booked'].map(function (x, i) { return '<li' + (i + 1 === n ? ' aria-current="step"' : '') + '>' + (i + 1) + '. ' + x + '</li>'; }).join('') + '</ol>' : '') + '</div>';
+  }
+  var fix = null;                                                             // the order being fixed, when Saul asked for a change
+  function draw(keep) {
+    var y = window.scrollY, free = P === 'listing', sub = WORD[P][3] + ', ' + (M.prices[P] ? usd(M.prices[P]) : 'free');
+    var cta = fix ? '<button type="button" class="btn ink" data-send>Send it back</button>' : free ? '<button type="button" class="btn ink" data-send>Send it in</button><p class="fine">We read every one before it goes up.</p>' : '<button type="button" class="btn ink" data-go="pay">Continue to payment' + (P === 'feature' ? ', ' + usd(total()) : '') + '</button>';
+    flow.innerHTML = titleBar(fix ? 'Fix your ' + WORD[P][3].replace(/^An? /, '') : sub, !free && !fix) + (fix && fix.note ? '<p class="note"><b>Saul’s note</b>' + h(fix.note) + '</p>' : '') + '<p class="oops" id="oops" role="alert"></p>'
+      + (step === 'pay' ? '<div class="cols"><div>' + payStep() + '</div><aside>' + summary() + '</aside></div>' : '<form class="cols" novalidate><div>' + details(!!fix) + (fix ? '' : youGroup()) + cta + '</div><aside class="stick" id="preview">' + preview() + '</aside></form>');
+    words(); buttons(); if (keep) window.scrollTo(0, y); else window.scrollTo(0, 0);
+  }
+  function words() { var el = $('#h-blurb'); if (!el || P !== 'classified') return; var c = count(); el.textContent = c.over > 0 ? c.n + ' words. Cut ' + c.over + ' to continue.' : c.n + ' of 40 words'; el.classList.toggle('over', c.over > 0); }
+  function buttons() { $$('[data-send],[data-go="pay"]').forEach(function (b) { b.disabled = busy > 0; if (busy > 0) { if (!b.dataset.was) b.dataset.was = b.textContent; b.textContent = 'One second…'; } else if (b.dataset.was) { b.textContent = b.dataset.was; delete b.dataset.was; } }); }
+  function said(k, msg) { var e = $('#e-' + k); if (!e) return false; e.textContent = msg; var f = e.closest('[data-f]'); if (f) f.classList.toggle('bad', !!msg); return true; }
+  function show(k, msg) {                                                     // puts a message where it belongs and takes the person there
+    if (step === 'pay' && k && k !== 'pay') { step = 'details'; draw(); }
+    if (!k || !said(k, msg)) { var o = $('#oops'); if (o) { o.textContent = msg; o.scrollIntoView({ block: 'center' }); } return; }
+    var box = $('#e-' + k).closest('[data-f]'), i = box && $('input,select,textarea', box); (box || $('#e-' + k)).scrollIntoView({ block: 'center' }); if (i && i.type !== 'file') i.focus({ preventScroll: true });
+  }
+  function check() {                                                          // the store checks everything again; this just saves a trip
+    var need = { listing: [['name', 'What’s it called?'], ['starts', 'When is it?'], ['venue', 'Where is it?'], ['category', 'What kind of event is it?'], ['blurb', 'Tell people what it is.'], ['photo', 'Add a photo.']],
+      classified: V.kind === 'place' ? [['name', 'What’s it called?'], ['address', 'What’s the address?'], ['map', 'Pick a map.'], ['blurb', 'Write your ad. You get forty words.'], ['link', 'Where should the button go?'], ['photo', 'Add a photo.'], ['slot', 'Pick an email.']]
+        : [['name', 'What’s it called?'], ['starts', 'When is it?'], ['venue', 'Where is it?'], ['category', 'What kind of event is it?'], ['blurb', 'Write your ad. You get forty words.'], ['link', 'Where should the button go?'], ['photo', 'Add a photo.'], ['slot', 'Pick an email.']],
+      photo: [['name', 'What’s it called?'], ['address', 'What’s the address?'], ['story', 'Tell us the good parts.'], ['photo', 'We need three photos.'], ['slot', 'Pick a week.']],
+      feature: [['name', 'What should we come see?'], ['where', 'Where is it?'], ['d1', 'Pick a date.'], ['t1', 'What time?'], ['d2', 'Pick a date.'], ['t2', 'What time?'], ['ask', 'Who should our writer ask for?']] }[P].concat(fix ? [] : [['you', 'What’s your name?'], ['email', 'We need an email address.']]);
+    $$('.err').forEach(function (e) { e.textContent = ''; }); $$('.bad').forEach(function (e) { e.classList.remove('bad'); });
+    for (var i = 0, bad = null; i < need.length; i++) {
+      var k = need[i][0], miss = k === 'photo' ? (V.photos || []).filter(Boolean).length < (P === 'photo' ? 3 : 1) : k === 'slot' ? !fix && !picked() : !String(V[k] || '').trim();
+      if (miss) { if (!bad) bad = need[i]; else said(k, need[i][1]); }
+    }
+    if (bad) { show(bad[0], bad[1]); return false; }
+    if (P === 'classified' && count().over > 0) { show('blurb', 'That’s ' + count().n + ' words. Cut ' + count().over + '.'); return false; }
+    return true;
+  }
+  function send() {
+    if (busy) return;
+    busy++; buttons(); var o = $('#oops'); if (o) o.textContent = '';
+    var body = Object.assign({}, V, { product: P, photos: (V.photos || []).filter(Boolean), o: fix ? query.get('o') : order });
+    api(fix ? 'fix' : 'order', body).then(function (d) {
+      if (fix) { done('Thank you.', 'Saul will take another look. Your spot is still yours.', []); busy = 0; return; }
+      if (d.go) { order = d.o; V.o = d.o; save(); location.href = d.go; return; }
+      try { sessionStorage.removeItem(KEY()); } catch (e) {}
+      location.href = '/advertise/order?o=' + encodeURIComponent(d.o || '');
+    }).catch(function (e) {
+      busy--; buttons();
+      if (e.field === 'slot') menu(true).then(function () { step = 'details'; V.slot = ''; draw(); show('slot', e.message); }); else show(e.field, e.message);
+    });
+  }
+  flow.addEventListener('input', function (e) {
+    var k = e.target.getAttribute('data-k'); if (!k) return;
+    V[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (P) save();
+    if (k === 'photographer' || k === 'pay') { draw(true); var i = $('input[data-k="' + k + '"]' + (k === 'pay' ? ':checked' : '')); if (i) i.focus({ preventScroll: true }); return; }
+    said(k, '');
+    if (k === 'starts' && $('#ends')) $('#ends').min = V.starts || M.today;
+    if (k === 'blurb') words();
+    var p = $('#preview'); if (p) p.innerHTML = preview();
+  });
+  flow.addEventListener('change', function (e) { var i = e.target.getAttribute('data-photo'); if (i !== null) choose(Number(i), e.target.files[0]); });
+  flow.addEventListener('submit', function (e) { e.preventDefault(); });
+  flow.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !flow.contains(b)) return;
+    if (b.hasAttribute('data-seg')) { V[b.getAttribute('data-seg')] = b.getAttribute('data-v'); if (P) { save(); draw(true); } else talkDraw(true); return; }
+    var go = b.getAttribute('data-go'); if (go === 'pay') { if (check()) { step = 'pay'; V.pay = V.pay || 'card'; draw(); history.pushState({ step: 'pay' }, ''); } return; }
+    if (go === 'details') { if (history.state && history.state.step === 'pay') history.back(); else { step = 'details'; draw(); } return; }
+    if (b.hasAttribute('data-send') && P) { if (step === 'pay' || check()) send(); }
+  });
+  window.addEventListener('popstate', function (e) { if (P && step === 'pay' && !(e.state && e.state.step === 'pay')) { step = 'details'; draw(); } else if (P && e.state && e.state.step === 'pay') { step = 'pay'; draw(); } });
+
+  /* ---------- after the order ---------- */
+  function done(title, intro, items, after) {
+    document.title = title.replace(/\.$/, '') + ' — The Bold Italic';
+    flow.innerHTML = '<div class="done"><h1>' + title + STAR + '</h1><p class="intro">' + intro + '</p>' + (items.length ? '<ol>' + items.map(function (x) { return '<li><b>' + x[0] + '</b><span>' + x[1] + '</span></li>'; }).join('') + '</ol>' : '') + '<div class="btns">' + (after || '') + '<a class="btn ' + (after ? 'line' : '') + '" href="/advertise">Back to the menu</a></div></div>'; window.scrollTo(0, 0);
+  }
+  var lower = function (s) { return s.replace(/^Week/, 'the week'); };
+  function orderPage(o) {
+    var t = h(o.title), e = h(o.email), paid = ['review', 'changes', 'approved', 'ran', 'done'].indexOf(o.status) >= 0, pl = o.kind === 'place', run = h(o.run), p = o.product;
+    if (o.status === 'changes') return done('One thing to fix.', 'Saul has a note about ' + t + ': ' + h(o.note), [], '<a class="btn ink" href="/advertise/fix?o=' + h(query.get('o')) + '">Fix it</a>');
+    if (o.status === 'pending') return done('Almost.', 'We’re holding ' + (run ? lower(run) : 'your spot') + ' for a few minutes, but we haven’t seen a payment yet. If you just paid, give it a minute and reload this page.', [], '<a class="btn ink" href="/advertise/' + SLUG[p] + '">Finish paying</a>');
+    if (o.status === 'expired') return done('That one timed out.', 'We never got a payment for ' + t + ', so the spot went back on the shelf. Nothing was charged.', [], '<a class="btn ink" href="/advertise/' + SLUG[p] + '">Try again</a>');
+    if (o.status === 'refunded') return done('Refunded.', 'All ' + h(o.total) + ' for ' + t + ' went back to your card. It can take five to ten days to show up.', []);
+    if (o.status === 'declined') return done('Not this time.', 'We’re not running ' + t + '. Check your email for a note from us.', []);
+    if (p === 'listing') return o.event ? done('You’re up.', t + ' is on the calendar.', [['Want more people to see it?', 'The same event, near the top of our next email and pinned to the top of the calendar. We have more than ' + num(M.subscribers) + ' subscribers.']], '<a class="btn ink" href="' + h(o.event) + '">See your listing</a><a class="btn" href="/advertise/classified">Make it a classified, ' + usd(M.prices.classified) + '</a>')
+      : done('Got it.', 'We’ll look over ' + t + ' and email ' + e + ' when it’s up.', [['Want more people to see it?', 'The same event, near the top of our next email and pinned to the top of the calendar. We have more than ' + num(M.subscribers) + ' subscribers.']], '<a class="btn" href="/advertise/classified">Make it a classified, ' + usd(M.prices.classified) + '</a>');
+    var first = ['Today', paid ? 'Your receipt is on its way to ' + e + '.' : 'Your invoice is on its way to ' + e + '. Pay it by ' + h(o.held) + ' and the date is yours.'], head = paid ? 'You’re booked.' : 'Your date is held.', btn = !paid && o.invoice ? '<a class="btn ink" href="' + h(o.invoice) + '">Pay the invoice</a>' : '';
+    if (o.status === 'ran' || o.status === 'done') return done('It’s out.', t + ' ran.' + (o.status === 'ran' ? ' We’ll send you the numbers in a week.' : ' Your numbers are in your inbox.'), [], o.url ? '<a class="btn ink" href="' + h(o.url) + '">See it</a>' : '');
+    if (p === 'classified') return done(head, 'Your classified runs ' + run + '.', [first, ['Two days before', 'We’ve read it by now. If something needs fixing, we’ve written to you.'], [run, 'It goes out in the email. ' + (pl ? 'Your pin goes on the ' + h(o.details.map_name) + ' the same day.' : 'It goes to the top of the calendar too, and stays there until it’s over or for a month.')], ['A week later', 'We send you the numbers.']], btn);
+    if (p === 'photo') return done(head, 'Your photo story runs ' + lower(run) + '.', [first, ['In a few days', 'We send you a draft so you can fix any facts.'], [run, 'It goes up on our Facebook page with you tagged.'], ['A week later', 'We send you the numbers.']], btn);
+    return done(head, 'A writer is coming to see ' + t + '.', [first, ['Within three business days', o.visit ? 'Done. It’s ' + h(o.visit) + '.' : 'We confirm one of your two dates and introduce you to your writer.'], ['The visit', 'They ask for ' + h(String(o.details.ask || '').replace(/,.*$/, '')) + '. You do what you normally do.'], ['About a week later', 'You get a draft so you can fix any facts. Then it runs, and goes out to the whole list.'], ['A week after that', 'We send you the numbers.']], btn);
+  }
+
+  /* ---------- Talk to Saul ---------- */
+  function talkDraw(keep) {
+    var y = window.scrollY, call = V.how === 'call';
+    flow.innerHTML = '<a class="back" href="/advertise">Back to the menu</a><div class="title" style="display:block"><h1 style="display:block;font-weight:800;font-size:clamp(40px,5.6vw,68px);letter-spacing:-.01em">Talk to Saul</h1><p style="margin-top:12px;font-size:19px;color:var(--text)">Bigger idea, odd idea, or a question about any of this. He answers these himself.</p></div><p class="oops" id="oops" role="alert"></p><form style="max-width:640px" novalidate>'
+      + group('How do you want to talk?', seg('how', [['write', 'Write to him'], ['call', 'Get a call']])) + group('What have you got?', field('idea', 'The short version', { rows: 5 }))
+      + (call ? group('Pick a time', '<div class="choices">' + M.calls.map(function (c) { return radio('at', c.at, h(c.label), '15 minutes'); }).join('') + '</div><p class="help" style="margin:0;font:14px/1.45 var(--ui);color:var(--mute)">San Francisco time.</p>' + field('phone', 'Your phone number', { type: 'tel', more: ' autocomplete="tel"' }), '', 'at') : '')
+      + youGroup() + '<button type="submit" class="btn ink" data-talk>' + (call ? 'Book the call' : 'Send it') + '</button></form>';
+    if (keep) window.scrollTo(0, y);
+    $('form', flow).onsubmit = function (e) {
+      e.preventDefault(); if (busy) return; $$('.err').forEach(function (x) { x.textContent = ''; });
+      if (call && !V.at) return show('at', 'Pick a time.');
+      var b = $('[data-talk]'); busy++; b.disabled = true;
+      api('talk', V).then(function (d) { busy = 0; done(d.when ? 'It’s a date.' : 'Got it.', d.when ? 'Saul will call you at ' + h(V.phone) + ' on ' + h(d.when.replace(/, ([^,]+)$/, ' at $1')) + (/\.$/.test(d.when) ? '' : '.') + ' The invite is on its way to ' + h(V.email) + '.' : 'Saul will write back to ' + h(V.email) + ' himself.', []); })
+        .catch(function (x) { busy = 0; b.disabled = false; if (x.field === 'at') menu(true).then(function () { V.at = ''; talkDraw(true); show('at', x.message); }); else show(x.field, x.message); });
+    };
+  }
+
+  /* ---------- Saul's side of the buttons in his email ---------- */
+  function factList(o) {
+    var d = o.details, r = [['From', o.buyer + ', ' + o.email]], add = function (k, v) { if (v) r.push([k, v]); };
+    if (o.product === 'listing' || o.product === 'classified') { if (o.kind === 'place') { add('Address', d.address); add('Map', d.map_name); } else { add('When', span(d.starts, d.ends) + (d.time ? ', ' + clock(d.time) : '')); add('Where', [d.venue, d.address].filter(Boolean).join(', ')); add('Kind', d.category); add('Price', d.price); } add('Link', d.link); if (o.product === 'listing') add('Blurb', d.blurb); }
+    if (o.product === 'photo') { add('Address', d.address); add('Opened', d.opened); add('Facebook', d.page); add('The good parts', d.story); }
+    if (o.product === 'feature') { add('Where', d.where); add('First choice', d.d1_said); add('Second choice', d.d2_said); add('Ask for', d.ask); add('Notes', d.notes); add('Photographer', d.photographer ? 'Yes' : 'No'); }
+    return '<dl class="facts">' + r.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + (/^https?:/.test(x[1]) ? '<a href="' + h(x[1]) + '" target="_blank" rel="noopener">' + h(x[1]) + '</a>' : h(x[1])) + '</dd>'; }).join('') + '</dl>';
+  }
+  function reviewPage(o, mode) {
+    P = o.product; V = Object.assign({}, o.details, { name: o.title, kind: o.kind, photos: o.photos }); var k = query.get('k'), paid = o.cents > 0, name = h(String(o.buyer).split(' ')[0]);
+    document.title = o.title + ' — The store';
+    var head = (paid ? h(WORD[P][3].replace(/^An? /, '')).replace(/^./, function (c) { return c.toUpperCase(); }) + ', ' + h(o.total) : 'Free listing'), body;
+    if (o.status === 'review' && mode === 'ask') body = '<div class="f" data-f="note"><label for="note">Your note to ' + name + '</label><textarea id="note" rows="4"></textarea><p class="err" id="e-note"></p></div><div class="stack"><button type="button" class="btn ink" data-act="ask">Send it to ' + name + '</button><button type="button" class="btn line" data-mode="">Never mind</button></div>';
+    else if (o.status === 'review' && mode === 'refund') body = '<div class="f" data-f="note"><label for="note">A note to ' + name + ' <small>(optional)</small></label><textarea id="note" rows="3"></textarea><p class="err" id="e-note"></p></div>' + (paid ? '<p class="fine">' + name + ' gets all ' + h(o.total) + ' back. Stripe keeps its fee' + (o.fee ? ' of ' + h(o.fee) : '') + ', which comes out of your balance.</p>' : '') + '<div class="stack"><button type="button" class="btn ink" data-act="refund">' + (paid ? 'Refund ' + h(o.total) : 'Turn it down') + '</button><button type="button" class="btn line" data-mode="">Never mind</button></div>';
+    else if (o.status === 'review') body = '<div class="stack"><button type="button" class="btn ink" data-act="approve">Approve it</button><button type="button" class="btn line" data-mode="ask">Ask for a change</button><button type="button" class="btn line" data-mode="refund">' + (paid ? 'Turn it down, refund ' + h(o.total) : 'Turn it down') + '</button></div><p class="fine">Nothing runs until you approve it.</p>';
+    else body = '<p class="note">' + ({ changes: '<b>Sent back</b>' + name + ' has a link to fix it, and the spot is held. You’ll get another email when it’s done.', approved: '<b>Approved. You’re done.</b>' + (P === 'classified' ? 'It goes in the email on ' + h(o.run) + ', and ' + name + ' has been told. The numbers go out a week after it runs.' : name + ' has been told. The next step is in the Orders tab.'), refunded: '<b>Refunded</b>' + name + ' gets all ' + h(o.total) + ' back, with a note.' + (o.run ? ' The spot is open again.' : ''), declined: '<b>Turned down</b>' + name + ' has been told.', ran: '<b>It ran</b>', done: '<b>' + (P === 'listing' ? 'It’s on the calendar' : 'All done') + '</b>' }[o.status] || '<b>Not paid</b>This order was never paid for.') + '</p><div class="btns">' + (o.event ? '<a class="btn" href="' + h(o.event) + '">See the listing</a>' : '') + '<a class="btn line" href="https://admin.thebolditalic.com/orders">Open Orders</a></div>';
+    flow.innerHTML = '<div class="narrow"><p class="fine" style="margin:14px 0 0!important">' + head + (o.run ? ', for ' + h(lower(o.run)) : '') + '</p><h1>' + h(o.title) + '</h1><p class="oops" id="oops" role="alert"></p>' + (P === 'classified' ? '<div style="margin:18px 0 0">' + adBox() + '</div>' : (o.photos.length ? '<div class="pics">' + o.photos.map(function (p) { return '<a href="' + h(p.url) + '" target="_blank" rel="noopener"><img src="' + h(p.url) + '" alt=""></a>'; }).join('') + '</div>' : '')) + (P === 'classified' ? body + '<div style="height:34px"></div>' + factList(o) : factList(o) + body) + '</div>';      // an ad speaks for itself, so its buttons come first
+    $$('[data-mode]', flow).forEach(function (b) { b.onclick = function () { reviewPage(o, b.getAttribute('data-mode')); var n = $('#note'); if (n) n.focus(); }; });
+    $$('[data-act]', flow).forEach(function (b) { b.onclick = function () {
+      $$('button', flow).forEach(function (x) { x.disabled = true; }); b.textContent = 'One second…';
+      api('review', { k: k, act: b.getAttribute('data-act'), note: ($('#note') || {}).value || '' }).then(function (d) { history.replaceState(null, '', location.pathname + location.search); reviewPage(Object.assign(o, d), ''); window.scrollTo(0, 0); }).catch(function (x) { reviewPage(o, mode); show(x.field, x.message); });
+    }; });
+  }
+
+  /* ---------- a writer or photographer answering an offer ---------- */
+  function offerPage(o) {
+    var w = query.get('w'), first = h(o.name.split(' ')[0]), facts = [['What', o.what], ['Where', o.where], ['First choice', o.d1], ['Second choice', o.d2], ['Ask for', o.ask], ['Notes', o.notes]].filter(function (x) { return x[1]; });
+    if (o.off || o.status === 'withdrawn') return done('Too late.', 'This one went to somebody else. We’ll be back.', []);
+    if (o.status !== 'sent') return done(o.status === 'yes' ? 'You’re on.' : 'No problem.', o.status === 'yes' ? 'The details are in your inbox.' : 'We’ll ask you again sometime.', []);
+    var write = o.role === 'writer';
+    flow.innerHTML = '<div class="narrow"><h1>' + (write ? 'Want to write about this?' : 'Want to shoot this?') + '</h1><p>Hi, ' + first + '. It’s a sponsored ' + (write ? 'story: 500 to 700 words, in your own voice. The sponsor gets to fix facts and nothing else.' : 'shoot: the place, the people, the thing itself.') + ' It pays ' + h(o.fee) + '.</p><p class="oops" id="oops" role="alert" style="margin-top:18px!important"></p><dl class="facts" style="margin-top:24px">' + facts.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + h(x[1]) + '</dd>'; }).join('') + '</dl><div class="stack">' + (o.visit && !write ? '<button type="button" class="btn ink" data-yes="1">Yes, ' + h(o.visit) + '</button>' : '<button type="button" class="btn ink" data-yes="1">Yes, ' + h(o.d1) + '</button><button type="button" class="btn ink" data-yes="2">Yes, ' + h(o.d2) + '</button>') + '<button type="button" class="btn line" data-yes="0">No, thanks</button></div></div>';
+    $$('[data-yes]', flow).forEach(function (b) { b.onclick = function () { var c = Number(b.getAttribute('data-yes')); $$('button', flow).forEach(function (x) { x.disabled = true; }); api('offer', { w: w, yes: c > 0, choice: c || 1 }).then(function (d) { done(d.yes ? 'You’re on.' : 'No problem.', d.yes ? 'You’re going ' + h(d.visit) + '. The details are in your inbox.' : 'We’ll ask you again sometime.', []); }).catch(function (x) { $$('button', flow).forEach(function (y) { y.disabled = false; }); show('', x.message); }); }; });
+  }
+
+  /* ---------- which page is this? ---------- */
+  var SLUG = { listing: 'listing', classified: 'classified', photo: 'photo-story', feature: 'feature' };
+  function menu(fresh) { return fetch(API + (fresh ? '?t=' + Date.now() : '')).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { M = d; }); }
+  function stop(title, words) { flow.innerHTML = '<div class="done"><h1 style="font-size:clamp(36px,5vw,56px)">' + title + '</h1><p class="intro">' + words + '</p><a class="btn" href="/advertise">Back to the menu</a></div>'; }
+  var lost = function (e) { stop('Hm.', h(e && e.message || 'The store didn’t load.') + ' You can always email <a href="mailto:saul@thebolditalic.com">saul@thebolditalic.com</a>.'); };
+  menu(page !== '').then(function () {
+    fillMenu();
+    if (!page) return;
+    var prod = Object.keys(SLUG).filter(function (k) { return SLUG[k] === page; })[0];
+    if (prod) {
+      P = prod; V = load(); order = query.get('o') || V.o || null; V.kind = M.maps.length && V.kind === 'place' ? 'place' : 'event';
+      if (!picked()) { var s = (P === 'photo' ? M.weeks : P === 'classified' ? M.emails : []).filter(function (x) { return x.left; })[0]; V.slot = s ? String(s.id) : ''; }
+      document.title = { listing: 'List an event', classified: 'Book a classified', photo: 'Book a photo story', feature: 'Book a feature' }[P] + ' — The Bold Italic';
+      if (!M.open || M.off.indexOf(P) >= 0) return stop('Not right now.', 'We’re not taking these at the moment. <a href="/advertise/talk">Talk to Saul</a> and he’ll sort you out.');
+      if (M.prices[P] && !M.card) return stop('Almost open.', 'We’re setting up card payments. <a href="/advertise/talk">Talk to Saul</a> and he’ll book you in himself.');
+      if (order && query.get('o')) return api('mine', { o: order }).then(function (o) {                    // back from Stripe without paying
+        if (['pending', 'expired'].indexOf(o.status) < 0) return orderPage(o);
+        if (!V.name) V = Object.assign({}, o.details, { name: o.title, kind: o.kind, photos: o.photos, slot: String(o.slot || ''), you: o.name, email: o.email, pay: 'card' });
+        if (picked() || P === 'feature') { V.pay = V.pay || 'card'; step = 'pay'; }
+        draw();
+      }, function () { draw(); });
+      return draw();
+    }
+    if (page === 'talk') { document.title = 'Talk to Saul — The Bold Italic'; V = { how: query.get('how') === 'call' || !query.get('how') ? 'call' : 'write' }; if (!M.calls.length) V.how = 'write'; return talkDraw(); }
+    if (page === 'order') return api('mine', { o: query.get('o') }).then(function (o) { if (query.get('paid')) { try { sessionStorage.removeItem('tbi-store-' + o.product); } catch (e) {} } orderPage(o); });
+    if (page === 'fix') return api('mine', { o: query.get('o') }).then(function (o) {
+      if (o.status !== 'changes') return orderPage(o);
+      P = o.product; fix = o; V = Object.assign({}, o.details, { name: o.title, kind: o.kind, photos: o.photos, slot: o.slot, you: o.name, email: o.email }); document.title = 'Fix your ad — The Bold Italic'; draw();
+    });
+    if (page === 'review') return api('review', { k: query.get('k') }).then(function (o) { reviewPage(o, o.status === 'review' ? { '#ask': 'ask', '#refund': 'refund' }[location.hash] || '' : ''); });
+    if (page === 'offer') return api('offer', { w: query.get('w') }).then(offerPage);
+    stop('Nothing here.', 'That page doesn’t exist. The menu does.');
+  }).catch(lost);
+})();
+</script>
+</body>
+</html>
