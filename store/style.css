@@ -188,7 +188,7 @@
     .narrow { max-width: 620px; margin: 0 auto; } .narrow h1 { margin: 6px 0 10px; font-size: 25px; line-height: 1.25; } .narrow .stack { display: flex; flex-direction: column; gap: 10px; margin: 22px 0 0; }
     .pics { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; } .pics img { width: 148px; height: 110px; border-radius: 8px; object-fit: cover; }
     .wait { padding: 60px 0; text-align: center; color: var(--mute); }
-    @media (max-width: 1019px) { .tiers nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 1019px) { .tiers nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } .folks img { width: 316px; } }
     @media (max-width: 959px) { .who { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } .who > div { padding: 16px 18px; min-height: 206px; } .who .say { font-size: 19px; } .mail img { width: 168px; } .folks img { right: 3px; width: min(302px, 100% - 196px); } }
     @media (max-width: 639px) {
       .who { grid-template-columns: minmax(0, 1fr); } .who .mail { min-height: 116px; } .mail .say { max-width: 190px; } .mail img { left: auto; right: 6px; width: 122px; transform: none; }
