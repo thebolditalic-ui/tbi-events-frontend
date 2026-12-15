@@ -53,16 +53,21 @@
     .folks ul { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; margin: 13px 0 0; padding: 0; list-style: none; }
     .folks li { padding: 3px 12px; border: 1px solid var(--ink); border-radius: 100px; background: #fff; font-family: var(--ui); font-size: 14.5px; line-height: 1.4; white-space: nowrap; } .folks li b { font-weight: 700; }
 
-    /* The four tiers: plain little boxes that jump to the details. */
-    .tiers { padding: 34px 0 32px; }
-    .tiers h2 { margin: 0 0 14px; font-size: 22px; line-height: 1.25; }
-    .tiers nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-    .tiers nav a { display: block; padding: 14px 18px 17px; border: 1px solid var(--ink); border-radius: 14px; background: #fff; text-decoration: none; }
-    .tiers nav a:last-child { background: var(--sun); }
-    .tiers nav a:hover { background: var(--sand); } .tiers nav a:last-child:hover { background: #f7c765; }
-    .tiers .name { font-size: 21px; } .tiers .name span:last-child { font-size: 18px; }
-    .tiers .u { display: block; margin-top: 4px; font-size: 15.5px; line-height: 1.45; color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-wrap: balance; }
-    .tiers .talk { margin: 18px 0 0; font-size: 16px; color: var(--text); text-wrap: balance; }
+    /* The four tiers, then two ways to reach Saul: plain little boxes. */
+    .tiers { padding: 34px 0 36px; }
+    .tiers h2 { margin: 0 0 14px; font-size: 22px; line-height: 1.25; } .boxes + h2 { margin-top: 30px !important; }
+    .boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } .boxes.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .boxes a { display: block; padding: 14px 17px 16px; border: 1px solid var(--ink); border-radius: 14px; background: #fff; text-decoration: none; }
+    .boxes a:hover { background: var(--sand); } nav.boxes a:last-child { background: var(--sun); } nav.boxes a:last-child:hover { background: #f7c765; }
+    .boxes .name { font-size: 21px; } .boxes .name span:last-child { font-size: 18px; }
+    .boxes .u { display: block; margin-top: 4px; font-size: 15.5px; line-height: 1.45; color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-wrap: balance; }
+    .boxes .plus { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.45; color: var(--text); }
+    /* The pill that sits on the line between the short version and the long one. */
+    .more { position: relative; text-align: center; line-height: 1; }
+    .more::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--ink); }
+    .more a { position: relative; display: inline-flex; align-items: center; min-height: 36px; padding: 4px 20px; border: 1px solid var(--ink); border-radius: 100px; background: var(--cream); font-family: var(--serif); font-size: 16px; font-weight: 700; text-decoration: none; }
+    .more a:hover { background: var(--sun); }
+    .more + .rung { padding-top: 24px; border-top: 0; }
 
     .rung { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px 60px; padding: 34px 0 38px; border-top: 1px solid var(--ink); scroll-margin-top: 10px; }
     .rung > div { flex: 1 1 min(380px, 100%); min-width: 0; }
@@ -70,7 +75,7 @@
     .name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; font-family: var(--serif); font-size: 28px; line-height: 1.2; }
     .name span:last-child { font-size: 21px; }
     .rung h2 { margin: 6px 0 5px; font-size: 18px; line-height: 1.35; }
-    .rung p { color: var(--text); }
+    .rung p { color: var(--text); } .rung .also { margin-top: 8px; }
     .rung .proof { margin: 10px 0 18px; font-family: var(--serif); font-size: 17px; line-height: 1.4; color: var(--ink); text-wrap: balance; }
     .loud { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); background: var(--sun); scroll-margin-top: 10px; }
     .loud .wrap { padding: 38px 0 42px; }
@@ -188,12 +193,12 @@
     .narrow { max-width: 620px; margin: 0 auto; } .narrow h1 { margin: 6px 0 10px; font-size: 25px; line-height: 1.25; } .narrow .stack { display: flex; flex-direction: column; gap: 10px; margin: 22px 0 0; }
     .pics { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; } .pics img { width: 148px; height: 110px; border-radius: 8px; object-fit: cover; }
     .wait { padding: 60px 0; text-align: center; color: var(--mute); }
-    @media (max-width: 1019px) { .tiers nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } .folks img { width: 316px; } }
+    @media (max-width: 1019px) { .boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .folks img { width: 316px; } }
     @media (max-width: 959px) { .who { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } .who > div { padding: 16px 18px; min-height: 206px; } .who .say { font-size: 19px; } .mail img { width: 168px; } .folks img { right: 3px; width: min(302px, 100% - 196px); } }
     @media (max-width: 639px) {
       .who { grid-template-columns: minmax(0, 1fr); } .who .mail { min-height: 116px; } .mail .say { max-width: 190px; } .mail img { left: auto; right: 6px; width: 122px; transform: none; }
       .who .folks { min-height: 0; padding-bottom: 142px; } .folks > div { width: auto; } .folks ul { flex-flow: row wrap; gap: 7px; } .folks li { padding: 3px 10px; font-size: 13.5px; } .folks img { right: 50%; width: 272px; transform: translateX(50%); }
-      .tiers { padding: 28px 0; } .tiers nav { grid-template-columns: minmax(0, 1fr); gap: 10px; } .tiers nav a { padding: 12px 16px 14px; }
+      .tiers { padding: 28px 0 32px; } .boxes, .boxes.two { grid-template-columns: minmax(0, 1fr); gap: 10px; } .boxes a { padding: 12px 16px 14px; } .boxes + h2 { margin-top: 28px !important; }
     }
     @media (max-width: 359px) { .mail img { width: 92px; } .who .say { font-size: 17px; } }
     @media (max-width: 560px) { .ad .in { display: block; } .ad img { display: block; margin-bottom: 12px; } .mailbox { padding: 18px 16px 20px; } .story .box { padding: 16px; } .story .t { font-size: 19px; } .choice .r { gap: 8px; } .sq { display: none; } .name { font-size: 26px; } .title h1 { font-size: 25px; } .title h1 .sub { font-size: 17px; } .facts { grid-template-columns: minmax(0, 1fr); gap: 0; } .facts dd { margin-bottom: 10px; } .done li b { flex-basis: 100%; } }
