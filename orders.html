@@ -81,7 +81,7 @@ body { font-family: var(--font); background: var(--cream); color: var(--dark); m
 .page-wrap h3 small { font-family: var(--font); font-size: 13px; font-weight: 400; color: var(--soft); margin-left: 8px; }
 .lead { margin-bottom: 18px; font-size: 14px; line-height: 1.5; color: var(--soft); }
 .lead a, .tip a, .meta a, .none a { color: var(--ink); text-underline-offset: 2px; }
-.setup { margin-bottom: 18px; padding: 14px 18px; border: 1px solid var(--ink); border-radius: 10px; background: #fff; font-size: 14px; line-height: 1.55; } .setup b { display: block; }
+.setup { margin-bottom: 18px; padding: 14px 18px; border: 1px solid var(--ink); border-radius: 10px; background: #fff; font-size: 14px; line-height: 1.55; } .setup b { display: block; } .setup p { margin: 0; } .setup p + p { margin-top: 12px; } .setup a { color: var(--ink); } .setup code { font-size: 13px; overflow-wrap: anywhere; }
 .stats { display: flex; flex-wrap: wrap; gap: 14px; }
 .stat { flex: 1 1 190px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
 .stat p { font-size: 13px; font-weight: 600; color: var(--soft); } .stat b { display: block; margin: 4px 0 0; font-family: var(--title-font); font-size: 28px; font-weight: 400; line-height: 1.2; } .stat small { font-size: 12px; color: var(--soft); }
@@ -353,6 +353,7 @@ canvas.bn { display: block; width: 100%; height: auto; margin: 12px 0 0; border:
   function taken(s) { return D.orders.filter(function (o) { return o.slot_id === s.id && ['review', 'changes', 'approved', 'ran', 'done', 'invoiced'].indexOf(o.status) >= 0; }); }
 
   /* ---------- the page ---------- */
+  var keyHow = function (url, who, name) { return '<a href="' + url + '" target="_blank" rel="noopener">Make one in ' + who + '</a>, then <a href="https://supabase.com/dashboard/project/scawgrjcjgcmvsimvash/functions/secrets" target="_blank" rel="noopener">paste it in Supabase</a> with the name <code>' + name + '</code>.'; };
   function draw(typed) {                                                      // typed: keep what's half-written in the boxes
     var mon = today().slice(0, 7), sold = D.orders.filter(function (o) { return o.paid_at && o.status !== 'refunded' && iso(new Date(o.paid_at)).slice(0, 7) === mon; }), gross = 0, fees = 0, pay = 0;
     sold.forEach(function (o) {
@@ -361,7 +362,7 @@ canvas.bn { display: block; width: 100%; height: auto; margin: 12px 0 0; border:
     });
     var need = D.orders.filter(needs).sort(function (a, b) { var r = function (o) { return o.product === 'listing' ? 1 : 0; }; return r(a) - r(b) || (a.run_on || '9') .localeCompare(b.run_on || '9'); }), m = FULL[Number(mon.slice(5)) - 1], out = '';
     out += '<h2>Orders</h2><p class="lead">What sold, what needs you, and what you keep. Buyers see <a href="' + SITE + '/advertise" target="_blank" rel="noopener">the store</a>.</p>';
-    if (H && (!H.stripe || !H.mail)) out += '<div class="setup">' + (!H.stripe ? '<b>Card payments aren’t connected yet.</b>The store needs your Stripe key before anybody can buy. ' : '') + (!H.mail ? '<b>Email isn’t connected yet.</b>Alerts, confirmations and results are waiting in line' + (H.waiting ? ' (' + H.waiting + ' so far)' : '') + '. They go out as soon as the Resend key is in.' : '') + '</div>';
+    if (H && (!H.stripe || !H.mail)) out += '<div class="setup">' + (!H.stripe ? '<p><b>Card payments aren’t connected yet.</b>Nobody can buy until the store has a Stripe key. ' + keyHow('https://dashboard.stripe.com/apikeys', 'Stripe', 'STRIPE_SECRET_KEY') + '</p>' : '') + (!H.mail ? '<p><b>Email isn’t connected yet.</b>Alerts, confirmations and results wait in line' + (H.waiting ? ' (' + H.waiting + ' so far)' : '') + ' until the store has a Resend key. ' + keyHow('https://resend.com/api-keys', 'Resend', 'RESEND_API_KEY') + '</p>' : '') + '</div>';
     if (H && H.mail && H.waiting && H.trouble) out += '<div class="setup"><b>' + H.waiting + (H.waiting === 1 ? ' email is stuck.' : ' emails are stuck.') + '</b>The email service said: ' + h(H.trouble) + '</div>';
     if (H && H.stripe && !H.live) out += '<div class="setup"><b>Stripe is in test mode.</b>Nothing anybody pays right now is real.</div>';
     if (!D.set.is_open) out += '<div class="setup"><b>The store is closed.</b>Buyers can look, but they can’t order. Open it again under Store settings.</div>';
@@ -388,7 +389,7 @@ canvas.bn { display: block; width: 100%; height: auto; margin: 12px 0 0; border:
     return '<div class="mail' + (s.closed && !t.length ? ' shut' : '') + '"><div class="hd"><h4>' + long(s.run_on) + '</h4><span>' + (s.ran_at ? 'Sent' : late ? 'Hasn’t gone out' : s.closed ? 'Closed' : left ? left + (left === 1 ? ' spot left' : ' spots left') : 'Sold out') + '</span></div>' + x + '<div class="acts" style="margin-top:10px">'
       + (s.ghost_post_id ? '<a class="b l sm" href="https://the-bold-italic.ghost.io/ghost/#/editor/post/' + h(s.ghost_post_id) + '" target="_blank" rel="noopener">Open the draft</a>' : ok.length && !s.ran_at ? '<button type="button" class="b sm" data-do="prep" data-id="' + s.id + '">Start the email</button>' : '')
       + (ok.length && !s.ran_at && s.run_on <= today() ? '<button type="button" class="b sm" data-do="sent" data-id="' + s.id + '">It went out</button>' : '')
-      + (s.ran_at ? '' : '<button type="button" class="b l sm" data-do="shut" data-id="' + s.id + '">' + (s.closed ? 'Open it to buyers' : 'Close this date') + '</button>') + '</div><p class="wrong" role="alert">' + h((UI['s' + s.id] || {}).err || '') + '</p></div>';
+      + (s.ran_at || s.run_on < add(today(), 3) ? '' : '<button type="button" class="b l sm" data-do="shut" data-id="' + s.id + '">' + (s.closed ? 'Open it to buyers' : 'Close this date') + '</button>') + '</div><p class="wrong" role="alert">' + h((UI['s' + s.id] || {}).err || '') + '</p></div>';
   }
   function weekBox(s) { var o = taken(s)[0]; return '<div class="week' + (o ? '' : ' open') + '"><b>' + short(s.run_on) + '</b>' + (o ? h(o.title) : s.closed ? 'Closed · <button type="button" data-do="shut" data-id="' + s.id + '">Open it</button>' : 'Open · <button type="button" data-do="shut" data-id="' + s.id + '">Close it</button>') + '</div>'; }
   var price = function (id) { return (D.products.filter(function (p) { return p.id === id; })[0] || {}).price_cents || 0; };

@@ -210,10 +210,11 @@ export const draftMail = (o: any, text: string, url: string, n: number) => toBuy
 ]);
 export const numbers = (o: any): Block[] => {
   const r = o.results || {}, out: Block[] = [];
-  const add = (n: any, of: string) => Number(n) > 0 && out.push({ num: Number(n), of });
-  add(r.readers, "people read the story"); add(r.fb_views, "views on Facebook"); add(r.fb_reactions, "reactions there");
-  add(r.fb_comments, "comments"); add(r.fb_shares, "shares"); add(r.clicks, o.kind === "place" ? "people clicked through to you" : "people clicked through to your tickets");
-  add(r.page_views, "people looked at your page on our calendar"); add(r.banner_clicks, "clicks on your banners");
+  const add = (n: any, many: string, single: string) => Number(n) > 0 && out.push({ num: Number(n), of: Number(n) === 1 ? single : many });
+  const to = o.kind === "place" ? "to you" : "to your tickets";
+  add(r.readers, "people read the story", "person read the story"); add(r.fb_views, "views on Facebook", "view on Facebook"); add(r.fb_reactions, "reactions there", "reaction there");
+  add(r.fb_comments, "comments", "comment"); add(r.fb_shares, "shares", "share"); add(r.clicks, `people clicked through ${to}`, `person clicked through ${to}`);
+  add(r.page_views, "people looked at your page on our calendar", "person looked at your page on our calendar"); add(r.banner_clicks, "clicks on your banners", "click on your banners");
   return out;
 };
 export const resultsBlocks = (o: any): Block[] => [
