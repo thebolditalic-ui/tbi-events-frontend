@@ -34,6 +34,9 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 - **Private pages stay here:** `events.thebolditalic.com/advertise/order`, `/fix`, `/review` and `/offer` (receipts,
   fixes, Saul's approve buttons, writers' offers) are `advertise.html`, which loads the same script. Their links carry
   private keys, so they stay off the main site, where ad and analytics scripts run.
+  `/advertise` itself, and the form addresses without an order key (`?o=`), redirect to the main site (`vercel.json`).
+- **Redirects on the main site:** `/advertising` and `/sponsor` lead to `/advertise/`. Until 2026-12-14 the Ghost
+  redirects file sent all three to the homepage: `^/advertise/?$: /`, `^/advertising/?$: /`, `^/sponsor/?$: /`.
 - **To change words, looks or forms:** edit `store/menu.html`, `store/style.css` or `store/app.js`, run
   `node tools/build-store.js`, push. Never edit `assets/store/store.js` or `advertise.html` by hand. It all draws inside
   a shadow root, so the Ghost theme can't restyle it and it can't restyle the theme.

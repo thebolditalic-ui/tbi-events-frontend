@@ -1,6 +1,22 @@
 {
   "redirects": [
     {
+      "source": "/advertise{/}?",
+      "destination": "https://www.thebolditalic.com/advertise/",
+      "statusCode": 302
+    },
+    {
+      "source": "/advertise/:page(listing|classified|photo-story|feature|talk){/}?",
+      "missing": [
+        {
+          "type": "query",
+          "key": "o"
+        }
+      ],
+      "destination": "https://www.thebolditalic.com/advertise/#:page",
+      "statusCode": 302
+    },
+    {
       "source": "/",
       "has": [
         {
