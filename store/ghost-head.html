@@ -1,0 +1,19 @@
+<!-- The ad store. The page is built in GitHub (thebolditalic-ui/tbi-events-frontend, folder /store) and loads itself.
+     This only makes room for it: full width, no theme title, no Mediavine ads. Prices and dates: admin, Orders. -->
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+<link data-tbi-store rel="stylesheet" href="https://fonts.bunny.net/css?family=playfair-display:400,400i,700,800,800i,900,900i&display=swap">
+<script>(function () { var m = document.getElementById('mediavine-settings'); if (m) m.setAttribute('data-blocklist-all', '1'); })();</script>
+<style>
+  body.page-advertise #page { max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+  body.page-advertise #single, body.page-advertise #single .content, body.page-advertise #single .left-content, body.page-advertise #single .main-article.post,
+  body.page-advertise #single .main-article.post .post-content, body.page-advertise #single .main-article.post .post-content .text { float: none !important; max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
+  body.page-advertise #single .main-article > header, body.page-advertise #single .text > hr { display: none !important; }
+  body.page-advertise #tbi-store { display: block; min-height: 80vh; }
+  /* Only seen if the store's script never arrives */
+  body.page-advertise #tbi-store > .plain { max-width: 560px; margin: 0 auto; padding: 60px 20px; text-align: center; opacity: 0; animation: tbi-plain 0s 4s forwards; }
+  @keyframes tbi-plain { to { opacity: 1; } }
+  @media (min-width: 1200px) { body.page-advertise #tbi-store { padding-top: 30px; } }
+  @media (max-width: 1199px) { body.page-advertise #tbi-store { padding-top: 46px; } }   /* the header art fades out below its own box */
+</style>
+<noscript><style>body.page-advertise #tbi-store > .plain { opacity: 1; animation: none; }</style></noscript>

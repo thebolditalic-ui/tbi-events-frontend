@@ -28,7 +28,9 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 
 - **Where buyers go:** https://www.thebolditalic.com/advertise/. That's a page in Ghost (slug `advertise`) holding one
   HTML card, which loads `assets/store/store.js` from here. Its forms are `#listing`, `#classified`, `#photo-story`,
-  `#feature` and `#talk`. A push here updates the page; nothing in Ghost needs touching.
+  `#feature` and `#talk`. A push here updates the page; nothing in Ghost needs touching. Copies of what's in Ghost:
+  `store/ghost-card.html` (the HTML card) and `store/ghost-head.html` (the page's own code injection, which clears room
+  for it, turns Mediavine off there, and holds the `noindex` line to delete once the store should be on Google).
 - **Private pages stay here:** `events.thebolditalic.com/advertise/order`, `/fix`, `/review` and `/offer` (receipts,
   fixes, Saul's approve buttons, writers' offers) are `advertise.html`, which loads the same script. Their links carry
   private keys, so they stay off the main site, where ad and analytics scripts run.
