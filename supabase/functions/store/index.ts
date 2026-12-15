@@ -9,9 +9,9 @@
 // Each action does its own: buyers hold a private order key, Saul's email buttons hold another,
 // and everything under "admin" needs the signed-in owner.
 // deno-lint-ignore-file no-explicit-any
-import { addDays, clock, code, cors, day, daysTo, email, env, insert, isCron, isOwner, json, key, limit, link, long, moment, one, order, orderBy, patch, q, rows, rpc, Say, SAUL, SB, settings, short, SVC, text, time, today, usd, whenSaid, words } from "./lib.ts";
-import { adBox, adPlain, draftMail, mailReady, talkMail } from "./mail.ts";
-import { checkout, closeSession, heard, hookName, invoice, liveMode, payReady, settle } from "./pay.ts";
+import { addDays, ADMIN, clock, code, cors, day, daysTo, db, email, env, insert, isCron, isOwner, json, key, limit, link, long, moment, one, order, orderBy, patch, q, rows, rpc, Say, SAUL, SB, settings, short, SVC, text, time, today, usd, whenSaid, words } from "./lib.ts";
+import { adBox, adPlain, draftMail, mailReady, talkMail, tellSaul } from "./mail.ts";
+import { checkout, closeSession, connect, connected, heard, invoice, liveMode, payReady, settle } from "./pay.ts";
 import { answer, approve, ask, borrow, editor, eventUrl, ghost, gotIt, locate, move, offer, prep, ran, results, sent, tick, toldSaul, turnDown, undo } from "./run.ts";
 
 // The calendar's own categories, and what a buyer would call them.
@@ -247,9 +247,21 @@ async function decide(o: any, b: any) {
 // ---------------------------------------------------------------- the Orders tab
 const storySlug = (url: string) => { const u = new URL(url); if (!/(^|\.)thebolditalic\.com$/.test(u.hostname)) throw new Say("That has to be a story on thebolditalic.com.", 400, "url"); return u.pathname.replace(/^\/|\/$/g, "").split("/").pop() || ""; };
 const admin: Record<string, (b: any, o: any) => Promise<unknown>> = {
+  // Opening the Orders tab also finishes connecting Stripe, so a wrong key says so right away.
   async health() {
-    const hook = await one(`store_secrets?select=updated_at&name=eq.${hookName()}`), stuck = await rows("store_mail?select=id,error&status=in.(queued,failed)&order=created_at.desc&limit=100");
-    return { stripe: payReady(), live: liveMode(), hook: !!hook, mail: mailReady(), waiting: stuck.length, trouble: stuck.find((m) => m.error)?.error || "", ghost: !!env("GHOST_ADMIN_KEY") };
+    let said = "";
+    await connect().catch((e) => { said = (e as Error).message.replace(/^Stripe: /, ""); });
+    const hook = await connected(), stuck = await rows("store_mail?select=id,error&status=in.(queued,failed)&order=created_at.desc&limit=100");
+    return { stripe: payReady(), live: liveMode(), hook, said, mail: mailReady(), waiting: stuck.length, trouble: stuck.find((m) => m.error)?.error || "", ghost: !!env("GHOST_ADMIN_KEY") };
+  },
+  // A hello to Saul, so he can see that email works.
+  async hello() {
+    if (!mailReady()) throw new Say("The store doesn’t have its Resend key yet.", 409);
+    const tag = `hello:${Date.now()}`;
+    await tellSaul(tag, "Your ad store can email you", [{ p: "That’s all this is. Order alerts come from this same address, with buttons to approve, ask for a change or refund." }, { btn: "Open Orders", url: `${ADMIN}/orders` }]);
+    const m = await one(`store_mail?select=status,error&tag=eq.${q(tag)}`);
+    if (m?.status !== "sent") { await db(`store_mail?tag=eq.${q(tag)}`, "DELETE"); throw new Say(`It didn’t go through. The email service said: ${m?.error || "nothing"}`, 502); }
+    return { ok: true };
   },
   act: async (b, o) => await decide(o, b),
   move: async (b, o) => await move(o, Number(b.slot)),

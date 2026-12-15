@@ -1,7 +1,7 @@
 // Stripe: checkout, invoices, refunds, and the messages Stripe sends back.
 // The key is entered by Saul in Supabase as STRIPE_SECRET_KEY. Card numbers never touch this code.
 // deno-lint-ignore-file no-explicit-any
-import { env, hmac, insert, one, order, patch, rpc, Say, SB, SITE, usd } from "./lib.ts";
+import { db, env, hmac, insert, one, order, patch, rpc, Say, SB, SITE, usd } from "./lib.ts";
 import { gotIt, invoiced, PAGE, runs, toldSaul } from "./mail.ts";
 
 const API = env("STRIPE_API_BASE") || "https://api.stripe.com";
@@ -108,12 +108,20 @@ export async function refund(o: any) {
 
 // ---------------------------------------------------------------- Stripe calling us
 // The first time the key shows up, the store registers its own address with Stripe and keeps the signing secret.
+// "soon" holds the place while that happens, so the timer and the Orders tab can't both do it.
+export const connected = async () => { const s = await one(`store_secrets?name=eq.${hookName()}`); return !!s && s.value !== "soon"; };
 export async function connect() {
-  if (!payReady() || await one(`store_secrets?select=name&name=eq.${hookName()}`)) return false;
-  const url = `${env("STORE_FN") || `${SB}/functions/v1/store`}/hook`;
-  const h = await stripe("POST", "webhook_endpoints", { url, enabled_events: EVENTS, api_version: VERSION, description: "The Bold Italic ad store" });
-  await insert("store_secrets", { name: hookName(), value: h.secret });
-  return true;
+  if (!payReady()) return false;
+  const name = hookName(), was = await one(`store_secrets?name=eq.${name}`);
+  if (was && (was.value !== "soon" || Date.now() - +new Date(was.updated_at) < 3e5)) return false;
+  if (was) await db(`store_secrets?name=eq.${name}`, "DELETE");
+  if (!await insert("store_secrets", { name, value: "soon" }).catch(() => null)) return false;
+  try {
+    const url = `${env("STORE_FN") || `${SB}/functions/v1/store`}/hook`;
+    const h = await stripe("POST", "webhook_endpoints", { url, enabled_events: EVENTS, api_version: VERSION, description: "The Bold Italic ad store" });
+    await patch("store_secrets", `name=eq.${name}`, { value: h.secret, updated_at: new Date().toISOString() });
+    return true;
+  } catch (e) { await db(`store_secrets?name=eq.${name}`, "DELETE"); throw e; }
 }
 export async function heard(req: Request, undo: (o: any) => Promise<void>) {
   const raw = await req.text(), sig = req.headers.get("stripe-signature") || "";
