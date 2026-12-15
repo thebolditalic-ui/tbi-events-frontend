@@ -1,4 +1,4 @@
-# The four panels at the top of the store: one storefront, four signs, each louder than the last.
+# One storefront, four signs, each louder than the last. Drawn for the top of the store, then swapped for plain boxes.
 from kit import *
 W,H=1050,1150; BASE=1000
 def sky(base,bands,seed):
