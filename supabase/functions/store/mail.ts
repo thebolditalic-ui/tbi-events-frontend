@@ -1,6 +1,6 @@
 // Every email the store sends, and the ad box that goes in the newsletter.
 // deno-lint-ignore-file no-explicit-any
-import { addDays, clock, env, esc, insert, long, order, patch, rows, SAUL, settings, SHOP, short, SITE, span, today, usd, whenSaid } from "./lib.ts";
+import { addDays, calendar, clock, env, esc, insert, isLA, long, order, patch, rows, SAUL, settings, SHOP, short, SITE, span, today, usd, whenSaid } from "./lib.ts";
 
 const SERIF = "'Playfair Display',Georgia,'Times New Roman',serif";
 const BODY = "Georgia,'Times New Roman',serif";
@@ -114,7 +114,7 @@ export function facts(o: any): [string, string][] {
   if (o.product === "listing" || o.product === "classified") {
     if (o.kind === "place") { add("Address", d.address); add("Map", d.map_name); }
     else { add("When", span(d.starts, d.ends) + (d.time ? `, ${clock(d.time)}` : "")); add("Where", [d.venue, d.address].filter(Boolean).join(", ")); add("Kind", d.category); add("Price", d.price); }
-    add("Link", d.link);
+    add("Link", d.link); add("Calendar", isLA(o) ? "Los Angeles" : "");
   }
   if (o.product === "photo") { add("Address", d.address); add("Opened", d.opened); add("Facebook page", d.page); add("The good parts", d.story); }
   if (o.product === "feature") { add("What", d.what); add("Where", d.where); add("First choice", d.d1_said); add("Second choice", d.d2_said); add("Ask for", d.ask); add("Notes", d.notes); add("Photographer", d.photographer ? "Yes" : "No"); }
@@ -123,9 +123,9 @@ export function facts(o: any): [string, string][] {
 export async function toldSaul(o: any, left: number | null, again = false) {
   const c = await settings(), w = WHAT[o.product], paid = o.amount_cents > 0, from = o.parent_id ? await order(o.parent_id) : null;
   const head = again ? `Fixed: ${o.title}` : paid ? `Paid: ${w}, ${usd(o.amount_cents)}` : from ? `Classified to read: ${o.title}` : `Free listing: ${o.title}`;
-  const want = o.product === "listing" ? `${o.buyer_name} would like this on the calendar.`
+  const want = o.product === "listing" ? `${o.buyer_name} would like this on the ${isLA(o) ? "Los Angeles " : ""}calendar.`
     : o.product === "feature" ? `${o.buyer_name} wants a writer at ${o.title}.`
-    : `${o.buyer_name} wants ${runs(o)}.${left === null ? "" : left < 0 ? " Careful: that date is already full, because this payment came in late. Move it or refund it." : left === 0 && o.product === "classified" ? " That’s the last spot in that email." : ""}${from ? ` It came with their ${WHAT[from.product]}.` : ""}`;
+    : `${o.buyer_name} wants ${runs(o)}.${left === null ? "" : left < 0 ? " Careful: that date is already full, because this payment came in late. Move it or refund it." : left === 0 && o.product === "classified" ? " That’s the last spot in that email." : ""}${from ? ` It came with their ${WHAT[from.product]}.` : ""}${isLA(o) ? " It’s for the Los Angeles calendar." : ""}`;
   await send(`${o.id}:saul:${again ? "fixed:" + Date.now() : "new"}`, c.alert_email, head, [
     { h: head }, { p: again ? `${o.buyer_name} made the change you asked for.` : want },
     ...(o.product === "classified" ? [{ ad: o } as Block] : []),
@@ -146,7 +146,7 @@ export async function tellSaul(tag: string, subject: string, blocks: Block[], mo
 // ---------------------------------------------------------------- to buyers
 const orderPage = (o: any) => `${SITE}/advertise/order?o=${o.buyer_key}`;
 const adPage = (key: string) => `${SITE}/advertise/ad?o=${key}`;                      // where a classified that came with something gets written
-const pinned = (o: any) => o.kind !== "place" || !!o.details.map;                     // an included ad for a place runs in the email only
+const ourCal = (o: any) => isLA(o) ? "our Los Angeles calendar" : "our calendar", onMap = (o: any) => o.details.map_name ? ` Your pin goes on our ${o.details.map_name} too.` : "";
 const toBuyer = (o: any, tag: string, subject: string, blocks: Block[]) => send(`${o.id}:${tag}`, o.buyer_email, subject, blocks, { order: o.id });
 
 export const gotIt = (o: any) => toBuyer(o, "got", o.product === "listing" ? `We have your listing: ${o.title}` : o.parent_id ? `We have your classified: ${o.title}` : `You’re booked: ${o.title}`, [
@@ -156,13 +156,13 @@ export const gotIt = (o: any) => toBuyer(o, "got", o.product === "listing" ? `We
     : o.product === "photo" ? `Your photo story runs ${runs(o)}. In a few days you’ll get a draft so you can fix any facts.`
     : `A writer is coming to see ${o.title}. Within three business days we’ll confirm one of your two dates and introduce you.`) },
   ...(o.amount_cents ? [{ p: `You paid ${usd(o.amount_cents)}. Your receipt comes separately, from Stripe.` } as Block] : []),
-  ...(o.product === "photo" || o.product === "feature" ? [{ p: "A classified in our email comes with this: a photo, forty words and a button. Write it now or whenever you’re ready. It takes about two minutes." } as Block, { btn: "Write your classified", url: adPage(o.buyer_key) } as Block] : []),
+  ...(o.product === "photo" || o.product === "feature" ? [{ p: "Two more things come with this: a classified in our email, and a pinned editor’s pick on our calendar. Write one ad and we’ll use it for both. It’s a photo, forty words and a button, and it takes about two minutes." } as Block, { btn: "Write your classified", url: adPage(o.buyer_key) } as Block] : []),
   { btn: "See your order", url: orderPage(o), line: true },
   { small: "Questions? Reply to this and you’ll get Saul." },
 ]);
 export const adNudge = (o: any, n: 1 | 2) => toBuyer(o, `ad:${n}`, n === 1 ? `You still have a classified: ${o.title}` : `Last nudge about your classified: ${o.title}`, [
   { h: n === 1 ? "You still have a classified." : "Last nudge." },
-  { p: `Hi, ${first(o)}. ` + (n === 1 ? `A spot in our email came with your ${WHAT[o.product]}, and you haven’t used it yet. It’s a photo, forty words and a button.` : `The classified that came with your ${WHAT[o.product]} is still waiting for its forty words. We won’t ask again, but the link keeps working.`) },
+  { p: `Hi, ${first(o)}. ` + (n === 1 ? `A spot in our email and a pinned editor’s pick on our calendar came with your ${WHAT[o.product]}, and you haven’t used them yet. One ad covers both: a photo, forty words and a button.` : `The classified that came with your ${WHAT[o.product]} is still waiting for its forty words, and so is your pinned editor’s pick. We won’t ask again, but the link keeps working.`) },
   { btn: "Write your classified", url: adPage(o.buyer_key) }, { small: "Questions? Reply to this and you’ll get Saul." },
 ]);
 export const invoiced = (o: any, by: string) => toBuyer(o, "invoice", `Your invoice for ${o.title}`, [
@@ -183,8 +183,8 @@ export const approvedMail = (o: any, eventUrl: string) => toBuyer(o, "approved",
 ] : o.product === "classified" ? [
   { h: "You’re in." },
   { p: `Hi, ${first(o)}. ${o.title} goes out in our email on ${runs(o)}.` },
-  ...(!pinned(o) ? [] : [{ p: o.kind === "place" ? `The same day, your pin goes on our ${o.details.map_name}. It stays for a month.`
-    : `It’s [on our calendar](${eventUrl}) now. On ${short(o.run_on)} it moves to the top and stays there ${lastDay(o) <= addDays(o.run_on, 30) ? "until it’s over" : "for a month"}.` } as Block]),
+  { p: o.kind === "place" ? `The same day, it goes to the top of [${ourCal(o)}](${calendar(o)}) as a pinned editor’s pick, and it stays for a month.${onMap(o)}`
+    : `It’s [on ${ourCal(o)}](${eventUrl}) now. On ${short(o.run_on)} it moves to the top as a pinned editor’s pick and stays there ${lastDay(o) <= addDays(o.run_on, 30) ? "until it’s over" : "for a month"}.` },
   { p: "A week after it runs, we’ll send you the numbers." },
 ] : o.product === "photo" ? [
   { h: "We’re writing it." }, { p: `Hi, ${first(o)}. Your photo story runs ${runs(o)}. Saul will send you a draft before then so you can fix any facts.` },
@@ -212,7 +212,7 @@ export const moved = (o: any) => toBuyer(o, `moved:${o.run_on}:${Date.now()}`, `
 ]);
 export const ranMail = (o: any, eventUrl: string) => toBuyer(o, "ran", `${o.parent_id ? "Your classified is out" : "It’s out"}: ${o.title}`, [
   { h: "It’s out." },
-  { p: `Hi, ${first(o)}. ` + (o.product === "classified" ? (o.run_url ? `Your classified is in [today’s email](${o.run_url}).` : "Your classified went out in today’s email.") + (!pinned(o) ? "" : o.kind === "place" ? ` Your pin is on the ${o.details.map_name} too.` : ` ${o.title} is pinned to [the top of the calendar](${SITE}/) too.`)
+  { p: `Hi, ${first(o)}. ` + (o.product === "classified" ? (o.run_url ? `Your classified is in [today’s email](${o.run_url}).` : "Your classified went out in today’s email.") + ` ${o.title} is pinned to the top of [${ourCal(o)}](${calendar(o)}) too.${o.details.map_name ? ` Your pin is on our ${o.details.map_name} as well.` : ""}`
     : o.product === "photo" ? `Your photo story is [up on our Facebook page](${o.run_url}). It’s going up on X, Instagram and Threads too.` : `Your story is up: [read it here](${o.run_url}). Our list is getting it too.`) },
   ...(o.product === "feature" && o.fb_url ? [{ p: `The photo story is [on Facebook](${o.fb_url}).` } as Block] : []),
   ...(o.product !== "classified" ? [{ btn: "See it", url: o.run_url } as Block] : eventUrl ? [{ btn: "See your page", url: eventUrl, line: true } as Block] : []),
@@ -234,7 +234,7 @@ export const numbers = (o: any): Block[] => {
 };
 export const resultsBlocks = (o: any): Block[] => [
   { h: `Your ${WHAT[o.product]} ran. Here’s how it did.` },
-  { p: `Hi, ${first(o)}. ${o.title} ran ${long(today(new Date(o.ran_at)))}.${o.product === "classified" && o.kind === "event" && o.pin_until_said ? ` It’s still pinned to the top of the calendar until ${o.pin_until_said}.` : ""}` },
+  { p: `Hi, ${first(o)}. ${o.title} ran ${long(today(new Date(o.ran_at)))}.${o.product === "classified" && o.pin_until_said ? ` It’s still pinned to the top of the calendar until ${o.pin_until_said}.` : ""}` },
   ...numbers(o),
   { p: " " }, { btn: "Book another", url: SHOP },
   { small: "Questions? Reply to this and you’ll get Saul." },

@@ -7,6 +7,9 @@ export const SVC = env("SERVICE_JWT") || env("SUPABASE_SERVICE_ROLE_KEY");
 export const SITE = env("STORE_SITE") || "https://events.thebolditalic.com";
 // Where people shop. SITE keeps the calendar and the private pages (receipts, approve buttons, offers).
 export const SHOP = env("STORE_SHOP") || "https://www.thebolditalic.com/advertise/";
+// Two calendars that share nothing: San Francisco's at the root, Los Angeles's under /la. An order's details.city says which one it's for.
+export const isLA = (o: any) => o?.details?.city === "la";
+export const calendar = (o: any) => `${SITE}/${isLA(o) ? "la/" : ""}`;
 export const ADMIN = env("STORE_ADMIN") || "https://admin.thebolditalic.com";
 export const SAUL = "saul@thebolditalic.com";
 

@@ -12,7 +12,7 @@
 import { addDays, ADMIN, clock, code, cors, day, daysTo, db, email, env, insert, isCron, isOwner, json, key, limit, link, long, moment, one, order, orderBy, patch, q, rows, rpc, Say, SAUL, SB, settings, short, SVC, text, time, today, usd, whenSaid, words } from "./lib.ts";
 import { adBox, adPlain, draftMail, mailReady, talkMail, tellSaul } from "./mail.ts";
 import { checkout, closeSession, connect, connected, heard, invoice, liveMode, payReady, settle } from "./pay.ts";
-import { answer, approve, ask, borrow, editor, eventUrl, ghost, gotIt, includedAd, locate, move, offer, prep, ran, results, sent, tick, toldSaul, turnDown, undo } from "./run.ts";
+import { answer, approve, ask, borrow, editor, eventUrl, ghost, gotIt, includedAd, locate, move, offCalendar, offer, prep, ran, results, sent, tick, toldSaul, turnDown, undo } from "./run.ts";
 
 // The calendar's own categories, and what a buyer would call them.
 const KINDS = [
@@ -76,26 +76,27 @@ function eventBits(b: any, runOn = "") {
   if (!KINDS.some((k) => k.id === b.category)) throw new Say("What kind of event is it?", 400, "category");
   return { starts, ends: ends === starts ? "" : ends, time: time(b.time, "time"), venue: text(b.venue, "venue", 120, "Where is it?"), address: text(b.address, "address", 200), category: b.category, price: text(b.price, "price", 40) };
 }
-async function readOrder(b: any, fixing = false, included = false) {
+async function readOrder(b: any, fixing = false) {
   const product = String(b.product || ""), name = (max = 120, ask = "What’s it called?") => text(b.name, "name", max, ask);
+  const city = b.city === "la" ? "la" : "sf";                             // which calendar it belongs on
   const slotOf = async (kind: string, ask: string) => {
     const s = /^\d+$/.test(String(b.slot || "")) ? await one(`store_slots?id=eq.${b.slot}&kind=eq.${kind}`) : null;
     if (!s) throw new Say(ask, 400, "slot");
     return s;
   };
   if (product === "listing") return { product, kind: "event", title: name(), photos: pics(b.photos, 1, "Add a photo."), slot: null,
-    details: { ...eventBits(b), link: link(b.link, "link"), blurb: text(b.blurb, "blurb", 1500, "Tell people what it is.") } };
+    details: { city, ...eventBits(b), link: link(b.link, "link"), blurb: text(b.blurb, "blurb", 1500, "Tell people what it is.") } };
   if (product === "classified") {
     const s = await slotOf("email", "Pick an email."), blurb = text(b.blurb, "blurb", 400, "Write your ad. You get forty words."), n = words(blurb);
     if (n > 40) throw new Say(`That’s ${n} words. Cut ${n - 40}.`, 400, "blurb");
     const base = { title: name(90), photos: pics(b.photos, 1, "Add a photo."), slot: s }, url = link(b.link, "link", "Where should the button go?");
-    if (b.kind !== "place") return { product, kind: "event", ...base, details: { ...eventBits(b, s.run_on), link: url, blurb } };
-    const m = /^[a-z0-9-]+$/.test(String(b.map || "")) ? await one(`store_maps?id=eq.${b.map}&active=is.true`) : null, address = text(b.address, "address", 200, "What’s the address?");
-    if (!m && included) return { product, kind: "place", ...base, details: { address, link: url, blurb } };       // the email, with no map pin
-    if (!m) throw new Say("Pick a map.", 400, "map");
+    if (b.kind !== "place") return { product, kind: "event", ...base, details: { city, ...eventBits(b, s.run_on), link: url, blurb } };
+    // Every place gets the pick on the calendar. A spot on one of our San Francisco maps is extra, when one is open and fits.
+    const m = city === "sf" && /^[a-z0-9-]+$/.test(String(b.map || "")) ? await one(`store_maps?id=eq.${b.map}&active=is.true`) : null, address = text(b.address, "address", 200, "What’s the address?");
+    if (!m) return { product, kind: "place", ...base, details: { city, address, link: url, blurb } };
     const at = await locate(address);
     if (!at) throw new Say("We can’t find that address. Try the street number and the city.", 400, "address");
-    return { product, kind: "place", ...base, details: { address, ...at, map: m.id, map_name: m.name, map_path: m.path, link: url, blurb } };
+    return { product, kind: "place", ...base, details: { city, address, ...at, map: m.id, map_name: m.name, map_path: m.path, link: url, blurb } };
   }
   if (product === "photo") return { product, kind: "place", title: name(), photos: pics(b.photos, 3, "We need three photos."), slot: await slotOf("photo", "Pick a week."),
     details: { address: text(b.address, "address", 200, "What’s the address?"), opened: text(b.opened, "opened", 40), story: text(b.story, "story", 5000, "Tell us the good parts."), page: text(b.page, "page", 300) } };
@@ -151,7 +152,7 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
       if (await includedAd(host)) throw new Say("You already sent this one in. Check your email.", 409);
     }
     if (!c.is_open && !host) throw new Say("The store is closed right now. Email Saul and he’ll sort you out.", 409);
-    const buyer_name = host ? host.buyer_name : text(b.you, "you", 80, "What’s your name?"), buyer_email = host ? host.buyer_email : email(b.email), o = await readOrder(b, false, !!host);
+    const buyer_name = host ? host.buyer_name : text(b.you, "you", 80, "What’s your name?"), buyer_email = host ? host.buyer_email : email(b.email), o = await readOrder(b);
     const prices = Object.fromEntries((await rows("store_products")).map((p) => [p.id, p]));
     if (!prices[o.product].active && !host) throw new Say("We’re not selling that one right now. Email Saul.", 409);
     const extra = (o.details as any).photographer ? prices.photographer.price_cents : 0, amount = host ? 0 : prices[o.product].price_cents + extra, free = amount === 0;
@@ -211,8 +212,10 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
     if (!o) throw new Say("We can’t find that order.", 404);
     if (o.status !== "changes") throw new Say("There’s nothing to fix on this one right now.", 409);
     await limit(req, "fix", 20);
-    const n = await readOrder({ ...b, product: o.product, kind: o.kind, slot: o.slot_id, photographer: o.details.photographer }, true, !!o.parent_id);
-    const u = await patch("store_orders", `id=eq.${o.id}&status=eq.changes`, { status: "review", title: n.title, photos: n.photos, details: { ...n.details, asked: o.details.asked } });
+    const n = await readOrder({ city: o.details.city, ...b, product: o.product, kind: o.kind, slot: o.slot_id, photographer: o.details.photographer }, true);
+    const left = o.event_slug && ((n.details as any).city || "sf") !== (o.details.city || "sf");                   // they switched cities, so it comes off the first calendar
+    if (left) await offCalendar(o);
+    const u = await patch("store_orders", `id=eq.${o.id}&status=eq.changes`, { status: "review", title: n.title, photos: n.photos, details: { ...n.details, asked: o.details.asked }, ...(left ? { event_slug: null } : {}) });
     if (u) await toldSaul(u, null, true);
     return { ok: true };
   },

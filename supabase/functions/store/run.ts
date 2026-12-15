@@ -1,51 +1,75 @@
 // What happens after the money: approvals, the calendar, map pins, Ghost drafts, reminders, results.
 // deno-lint-ignore-file no-explicit-any
-import { addDays, clockCal, daysTo, db, env, hourNow, insert, long, one, order, patch, q, rows, rpc, Say, SB, settings, short, SITE, slugify, span, SVC, today, usd } from "./lib.ts";
+import { addDays, calendar, clockCal, daysTo, db, env, hourNow, insert, isLA, long, one, order, patch, q, rows, rpc, Say, SB, settings, short, slugify, span, SVC, today, usd } from "./lib.ts";
 import { adBox, adNudge, approvedMail, askChange, first, flush, gotIt, lapsed, lastDay, matched, moved, numbers, offerMail, ranMail, resultsBlocks, resultsMail, runs, tellSaul, toldSaul, turnedDown, WHAT } from "./mail.ts";
 import { closeSession, connect, payReady, refund, settle, voidInvoice } from "./pay.ts";
 
 // ---------------------------------------------------------------- the calendar
-export const eventUrl = (o: any) => o.event_slug ? `${SITE}/${o.event_slug}/` : "";
+export const eventUrl = (o: any) => o.event_slug ? `${calendar(o)}${o.event_slug}/` : "";
+const shelf = (o: any) => isLA(o) ? "la_events" : "events";               // the two cities keep their listings in separate tables
 const cityOf = (a: string) => /oakland/i.test(a) ? "oakland" : !a || /san francisco|\bs\.?f\.?\b/i.test(a) || !/,/.test(a) ? "sf" : "other";
+// The Los Angeles calendar sorts by part of town. The zip decides, then the town after the street. Anything else is plain "la", which still shows under All LA.
+const LA_ZIPS: [string, string][] = [
+  ["central", "90004-90006 90010 90019 90020 90027-90029 90036 90038 90046 90048 90057 90068 90069"], ["downtown", "90012-90015 90017 90021 90071"],
+  ["eastside", "90022 90023 90026 90031-90033 90039 90041 90042 90063 90065"],
+  ["westside", "90024 90025 90034 90035 90045 90049 90064 90066 90067 90073 90077 90094 90210-90212 90230 90232 90263-90265 90272 90290-90293 90401-90405"],
+  ["south", "90001-90003 90007 90008 90011 90016 90018 90037 90043 90044 90047 90056 90058 90059 90061 90062 90220-90224 90240-90262 90266 90270 90274-90280 90301-90305 90501-90506 90601-90606 90623-90670 90701-90755 90802-90853"],
+  ["valley", "91040-91043 91201-91214 91301-91618"], ["sgv", "91001-91118 91702-91793 91801-91804"],
+];
+const LA_TOWNS: [string, RegExp][] = [                                      // in this order, so North Hollywood isn't Hollywood
+  ["valley", /north hollywood|noho\b|burbank|glendale|sherman oaks|studio city|van nuys|encino|tarzana|northridge|woodland hills|reseda|toluca lake|universal city|canoga park|chatsworth/i],
+  ["sgv", /pasadena|altadena|alhambra|san gabriel|san marino|monterey park|arcadia|monrovia|sierra madre|el monte|la ca[n\u00f1]ada|claremont|pomona/i],
+  ["westside", /santa monica|venice|culver city|beverly hills|westwood|brentwood|malibu|mar vista|marina del rey|playa vista|pacific palisades|sawtelle|century city/i],
+  ["south", /long beach|torrance|redondo|hermosa|manhattan beach|el segundo|inglewood|hawthorne|gardena|compton|carson|san pedro|downey|whittier|palos verdes|leimert park|west adams/i],
+  ["downtown", /downtown|dtla|arts district|little tokyo|chinatown/i], ["eastside", /echo park|silver ?lake|highland park|eagle rock|boyle heights|lincoln heights|east los angeles|atwater|glassell park|cypress park/i],
+  ["central", /hollywood|koreatown|los feliz|mid-?wilshire|fairfax|larchmont|hancock park/i],
+];
+export const laPart = (a: string) => {
+  const zip = Number((a.match(/\b9[01]\d{3}\b/g) || []).pop() || 0), town = /^\s*\d/.test(a) && a.includes(",") ? a.slice(a.indexOf(",") + 1) : a;
+  if (zip) for (const [part, list] of LA_ZIPS) for (const r of list.split(" ")) { const [from, to] = r.split("-").map(Number); if (zip >= from && zip <= (to || from)) return part; }
+  return LA_TOWNS.find(([, re]) => re.test(town))?.[0] || "la";
+};
 
 const eventRow = (o: any) => {
   const d = o.details;
   return {
     title: o.title, date: d.starts, event_date: `${d.starts}T${d.time || "00:00"}:00Z`, end_date: d.ends ? `${d.ends}T00:00:00Z` : null,
     time: d.time ? clockCal(d.time) : null, time_notes: d.ends ? span(d.starts, d.ends) : null,
-    venue: d.venue, address: d.address || null, city: cityOf(d.address || ""), category: d.category, categories: [d.category], price: d.price || null,
+    venue: d.venue, address: d.address || null, city: isLA(o) ? laPart(d.address || "") : cityOf(d.address || ""), category: d.category, categories: [d.category], price: d.price || null,
     image_url: o.photos[0]?.url || null, description: d.blurb, ticket_url: o.link_slug ? `https://tbi.fyi/${o.link_slug}` : d.link || null,
     source_name: "Manual", sponsored: o.product !== "listing",
   };
 };
-// The sponsored row at the top of the calendar: from the day the email goes out until the event is over, for a month at most.
+// The pinned editor's pick at the top of the calendar, always labeled sponsored: from the day the email goes out until the event is over,
+// for a month at most. A place has no end, so it gets the month.
 const pinDates = (o: any) => {
   const from = daysTo(o.run_on) > 0 ? o.run_on : today(), month = addDays(from, 30), over = lastDay(o);
   return { pin_from: from, pin_until: over && over < month ? over : month };
 };
-async function pinEvent(o: any, slug: string) {
-  const d = o.details;
+async function pinIt(o: any, slug = "") {
+  const d = o.details, place = o.kind === "place", la = isLA(o);
   await db(`store_pins?order_id=eq.${o.id}`, "DELETE");
-  await insert("store_pins", { order_id: o.id, title: o.title, meta: [span(d.starts, d.ends), d.time && !d.ends ? clockCal(d.time) : "", d.venue].filter(Boolean).join(" \u00b7 "), price: d.price || null, category: d.category, image_url: o.photos[0]?.url || null, url: `/${slug}/`, ...pinDates(o) });
+  await insert("store_pins", { order_id: o.id, city: la ? "la" : "sf", title: o.title, meta: place ? d.address : [span(d.starts, d.ends), d.time && !d.ends ? clockCal(d.time) : "", d.venue].filter(Boolean).join(" \u00b7 "),
+    price: place ? null : d.price || null, category: place ? null : d.category, image_url: o.photos[0]?.url || null, url: place ? (o.link_slug ? `https://tbi.fyi/${o.link_slug}` : d.link) : `/${la ? "la/" : ""}${slug}/`, ...pinDates(o) });
 }
 async function toCalendar(o: any) {
-  const d = o.details;
-  if (o.event_slug) { await patch("events", `slug=eq.${o.event_slug}`, eventRow(o)); return o.event_slug; }   // approved again after a fix
+  const d = o.details, events = shelf(o);
+  if (o.event_slug) { await patch(events, `slug=eq.${o.event_slug}`, eventRow(o)); return o.event_slug; }      // approved again after a fix
   const base = `${slugify(o.title)}-${d.starts}`;
   let slug = base;
-  for (let n = 2; await one(`events?select=id&slug=eq.${slug}`); n++) slug = `${base}-${n}`;
-  const e = await insert("events", { slug, ...eventRow(o) });
+  for (let n = 2; await one(`${events}?select=id&slug=eq.${slug}`); n++) slug = `${base}-${n}`;
+  const e = await insert(events, { slug, ...eventRow(o) });
   // If the same show was already on the calendar from somewhere else, the old copy steps aside.
   const like = "*" + o.title.replace(/[^\p{L}\p{N}]+/gu, "*").replace(/^\*|\*$/g, "") + "*";
-  const twins = await rows(`events?select=id&hidden_reason=is.null&id=neq.${e.id}&title=ilike.${q(like)}&event_date=gte.${d.starts}T00:00:00Z&event_date=lte.${lastDay(o)}T23:59:59Z&limit=60`);
-  for (const t of twins) await patch("events", `id=eq.${t.id}`, { hidden_reason: "duplicate", duplicate_of: e.id });
+  const twins = await rows(`${events}?select=id&hidden_reason=is.null&id=neq.${e.id}&title=ilike.${q(like)}&event_date=gte.${d.starts}T00:00:00Z&event_date=lte.${lastDay(o)}T23:59:59Z&limit=60`);
+  for (const t of twins) await patch(events, `id=eq.${t.id}`, { hidden_reason: "duplicate", duplicate_of: e.id });
   return slug;
 }
-async function offCalendar(slug: string) {
-  const e = await one(`events?select=id&slug=eq.${slug}`);
+export async function offCalendar(o: any) {
+  const events = shelf(o), e = o.event_slug ? await one(`${events}?select=id&slug=eq.${o.event_slug}`) : null;
   if (!e) return;
-  await patch("events", `duplicate_of=eq.${e.id}`, { hidden_reason: null, duplicate_of: null });
-  await db(`events?id=eq.${e.id}`, "DELETE");
+  await patch(events, `duplicate_of=eq.${e.id}`, { hidden_reason: null, duplicate_of: null });
+  await db(`${events}?id=eq.${e.id}`, "DELETE");
 }
 
 // ---------------------------------------------------------------- tbi.fyi links, so clicks can be counted
@@ -88,10 +112,10 @@ export async function approve(o: any) {
   const up: any = { status: "approved", approved_at: new Date().toISOString(), note: null };
   if (o.product === "classified") o.link_slug = up.link_slug = await shortLink(o);
   if (o.kind === "event" && (o.product === "listing" || o.product === "classified")) up.event_slug = await toCalendar(o);
-  if (o.product === "classified" && o.kind === "event") await pinEvent(o, up.event_slug);
-  if (o.product === "classified" && o.kind === "place" && o.details.map) {
-    const at = o.details.lat ? o.details : await locate(o.details.address);
-    if (!at) throw new Say("We can’t find that address on the map. Ask them for the street number and city.", 422);
+  const at = o.product === "classified" && o.kind === "place" && o.details.map ? o.details.lat ? o.details : await locate(o.details.address) : null;
+  if (o.details.map && !at) throw new Say("We can’t find that address on the map. Ask them for the street number and city.", 422);
+  if (o.product === "classified") await pinIt(o, up.event_slug);
+  if (at) {
     await db(`store_map_pins?order_id=eq.${o.id}`, "DELETE");
     await insert("store_map_pins", { order_id: o.id, path: o.details.map_path, name: o.title, address: o.details.address, lat: at.lat, lng: at.lng, blurb: o.details.blurb, link: `https://tbi.fyi/${o.link_slug}`, ...pinDates(o) });
   }
@@ -115,7 +139,7 @@ export async function ask(o: any, note: string) {
 }
 // Takes down everything an order put up.
 export async function pull(o: any) {
-  if (o.event_slug) await offCalendar(o.event_slug);
+  if (o.event_slug) await offCalendar(o);
   if (o.link_slug) await patch("short_links", `slug=eq.${o.link_slug}`, { is_active: false });
   if (o.banner_id) await patch("banners", `id=eq.${o.banner_id}`, { is_active: false });
   await db(`store_pins?order_id=eq.${o.id}`, "DELETE");
