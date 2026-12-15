@@ -55,7 +55,8 @@
 
   /* ---------- form pieces ---------- */
   var V = {}, P = null, step = 'details', order = null, busy = 0;            // V: what's been typed. P: which product. order: the buyer's key
-  var KEY = function () { return 'tbi-store-' + P; };
+  var gift = null;                                                           // the paid order this classified comes with, when there is one
+  var KEY = function () { return 'tbi-store-' + (gift ? 'ad' : P); };
   function save() { try { sessionStorage.setItem(KEY(), JSON.stringify(V)); } catch (e) {} }
   function load() { try { return JSON.parse(sessionStorage.getItem(KEY())) || {}; } catch (e) { return {}; } }
   function field(id, label, o) {
@@ -146,10 +147,10 @@
     if (P === 'listing') return '<h2 class="ph">On the calendar</h2>' + rowPv() + '<h2 class="ph">On its own page</h2>' + pagePv();
     if (P === 'classified') {
       var m = M.maps.filter(function (x) { return x.id === V.map; })[0];
-      return '<h2 class="ph">In the email</h2>' + adPv() + (V.kind === 'place' ? '<h2 class="ph">And on our ' + h(m ? m.name : 'map') + ' for a month</h2><div class="mapbox">' + MAPSVG + '<div><p class="t">' + or(V.name, 'Your place') + '</p><p class="m">Sponsored</p></div></div>' : '<h2 class="ph">And pinned to the calendar until it’s over</h2>' + rowPv(true));
+      return '<h2 class="ph">In the email</h2>' + adPv() + (V.kind === 'place' ? included() && !m ? '' : '<h2 class="ph">And on our ' + h(m ? m.name : 'map') + ' for a month</h2><div class="mapbox">' + MAPSVG + '<div><p class="t">' + or(V.name, 'Your place') + '</p><p class="m">Sponsored</p></div></div>' : '<h2 class="ph">And pinned to the calendar until it’s over</h2>' + rowPv(true));
     }
-    if (P === 'photo') return '<h2 class="ph">On Facebook</h2>' + fbPv();
-    return '<h2 class="ph">On the site</h2><figure class="story" style="margin:0"><div class="pic"><img src="' + IMG + 'show.webp" alt=""></div><div class="box"><p class="paid">Sponsored by ' + or(V.where, 'you') + '</p><p class="t">I Went to a Musical About Street Cleaning and Cried Twice</p><p class="by">Written by a local freelancer</p></div></figure><h2 class="ph">What you get</h2><ul class="gets"><li><b>A polished review on our site</b>500 to 700 words, by a local writer.</li><li><b>Its own email</b>To everyone on our list. We have more than ' + num(M.subscribers) + ' subscribers.</li><li><b>A photo story on Facebook</b>A typical one gets about ' + num(M.views) + ' views.</li><li><b>Posts on X, Instagram and Threads</b>We have ' + crowd(['x', 'instagram', 'threads']) + ' followers on those three.</li><li><b>The top of the calendar</b>Pinned for two weeks.</li><li><b>Banners</b>On every story we publish, for two weeks.</li><li><b>The numbers</b>A week after it runs.</li></ul>';
+    if (P === 'photo') return '<h2 class="ph">On social media</h2>' + fbPv() + '<h2 class="ph">What you get</h2><ul class="gets"><li><b>A photo story on social media</b>On X, Facebook, Instagram and Threads. A typical one gets about ' + num(M.views) + ' views on Facebook alone.</li><li><b>A classified in our email</b>A photo, forty words and a button. You write it after you pay.</li><li><b>The numbers</b>A week after each one runs.</li></ul>';
+    return '<h2 class="ph">On the site</h2><figure class="story" style="margin:0"><div class="pic"><img src="' + IMG + 'show.webp" alt=""></div><div class="box"><p class="paid">Sponsored by ' + or(V.where, 'you') + '</p><p class="t">I Went to a Musical About Street Cleaning and Cried Twice</p><p class="by">Written by a local freelancer</p></div></figure><h2 class="ph">What you get</h2><ul class="gets"><li><b>A polished review on our site</b>500 to 700 words, by a local writer.</li><li><b>Its own email</b>To everyone on our list. We have more than ' + num(M.subscribers) + ' subscribers.</li><li><b>A photo story on social media</b>On X, Facebook, Instagram and Threads. A typical one gets about ' + num(M.views) + ' views on Facebook alone.</li><li><b>A classified in our email</b>A photo, forty words and a button. You write it after you pay.</li><li><b>The top of the calendar</b>Pinned for two weeks.</li><li><b>Banners</b>On every story we publish, for two weeks.</li><li><b>The numbers</b>A week after it runs.</li></ul>';
   }
 
   /* ---------- the four order forms ---------- */
@@ -159,11 +160,13 @@
   };
   var when2 = function () { return field('starts', 'Date', { type: 'date', w: 's', more: ' min="' + M.today + '"' }) + field('ends', 'Last day', { type: 'date', w: 's', opt: 1, more: ' min="' + (V.starts || M.today) + '"' }) + field('time', 'Start time', { type: 'time', w: 's', opt: 1 }); };
   var count = function () { var n = (V.blurb || '').trim().split(/\s+/).filter(Boolean).length; return { n: n, over: n - 40 }; };
+  var included = function () { return gift || fix && fix.from || null; };      // a classified that came with a photo story or a feature
+  var BIG = { photo: 'photo story', feature: 'feature' };
   function details(fixing) {
-    var ev = V.kind !== 'place';
+    var ev = V.kind !== 'place', inc = included();
     if (P === 'listing') return group('Your event', field('name', 'What’s it called?') + when2() + field('venue', 'Where?', { w: 'h', more: ' placeholder="The name of the place"' }) + field('address', 'Address', { w: 'h', opt: 1 }) + field('category', 'What kind?', { w: 'h', pick: M.kinds }) + field('price', 'Price', { w: 'h', opt: 1, more: ' placeholder="$25, or Free"' }) + field('link', 'Link for tickets', { opt: 1, more: ' inputmode="url" autocapitalize="off"' }) + field('blurb', 'What should people know?', { rows: 5 }) + photo1('Photo'));
-    if (P === 'classified') return (M.maps.length && !fixing ? group('What are you advertising?', seg('kind', [['event', 'An event'], ['place', 'A place']])) : '')
-      + group('Your ad', field('name', ev ? 'Name of the event' : 'Name of the place') + (ev ? when2() + field('venue', 'Where?', { w: 'h', more: ' placeholder="The name of the place"' }) + field('address', 'Address', { w: 'h', opt: 1 }) + field('category', 'What kind?', { w: 'h', pick: M.kinds }) + field('price', 'Price', { w: 'h', opt: 1, more: ' placeholder="$25, or Free"' }) : field('address', 'Address', { w: 'h' }) + field('map', 'Which map?', { w: 'h', pick: M.maps }))
+    if (P === 'classified') return ((M.maps.length || gift) && !fixing ? group('What are you advertising?', seg('kind', [['event', 'An event'], ['place', 'A place']])) : '')
+      + group('Your ad', field('name', ev ? 'Name of the event' : 'Name of the place') + (ev ? when2() + field('venue', 'Where?', { w: 'h', more: ' placeholder="The name of the place"' }) + field('address', 'Address', { w: 'h', opt: 1 }) + field('category', 'What kind?', { w: 'h', pick: M.kinds }) + field('price', 'Price', { w: 'h', opt: 1, more: ' placeholder="$25, or Free"' }) : field('address', 'Address', { w: M.maps.length ? 'h' : '' }) + (inc && !M.maps.length ? '' : field('map', 'Which map?', { w: 'h', pick: M.maps, opt: inc })))
         + field('blurb', 'Forty words', { rows: 5, help: ' ' }) + field('link', 'Link for the button', { more: ' inputmode="url" autocapitalize="off"' }) + photo1('Photo'))
       + (fixing ? '' : group('Pick your email', slots(M.emails), 'Three classifieds to an email. When they’re gone, they’re gone.', 'slot'));
     if (P === 'photo') return group('Your place', field('name', 'What’s it called?') + field('address', 'Address', { w: 'h' }) + field('opened', 'Year it opened', { w: 's', opt: 1, more: ' inputmode="numeric"' }) + field('story', 'Tell us the good parts', { rows: 7, help: 'Old stories, loyal regulars, the strange thing on the wall. We’ll do the writing.' }))
@@ -181,7 +184,8 @@
     var r = [[WORD[P][2], h(V.name)]], s = picked();
     if (s) r.push(['Runs', h(s.label)]);
     if (P === 'classified') r.push(['Then', V.kind === 'place' ? 'A pin on the ' + h(mapName()) + ' for a month' : 'Pinned to the calendar, up to a month']);
-    if (P === 'feature') r.push(['First choice', long(V.d1) + ', ' + clock(V.t1)], ['Second choice', long(V.d2) + ', ' + clock(V.t2)], ['Photographer', V.photographer ? 'Yes, ' + usd(M.prices.photographer) : 'No']);
+    if (P === 'photo') r.push(['Also', 'A classified in our email']);
+    if (P === 'feature') r.push(['Also', 'A photo story and a classified'], ['First choice', long(V.d1) + ', ' + clock(V.t1)], ['Second choice', long(V.d2) + ', ' + clock(V.t2)], ['Photographer', V.photographer ? 'Yes, ' + usd(M.prices.photographer) : 'No']);
     return '<div class="sum"><h2>Your order</h2><dl>' + r.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '<div class="total"><dt>Total</dt><dd>' + usd(total()) + '</dd></div></dl></div><p style="margin-top:14px"><button type="button" class="btn line" data-go="details">Change something</button></p>';
   }
   function payStep() {
@@ -192,15 +196,15 @@
   }
   function titleBar(sub, withSteps) {
     var w = WORD[P], n = step === 'pay' ? 2 : 1;
-    return '<a class="back" href="' + to('') + '">Back to the menu</a><div class="title"><h1><span class="big ' + w[1] + '">' + w[0] + '</span> <span class="sub">' + sub + '</span></h1>' + (withSteps ? '<ol class="steps" aria-label="Steps">' + ['Details', 'Pay', 'Booked'].map(function (x, i) { return '<li' + (i + 1 === n ? ' aria-current="step"' : '') + '>' + (i + 1) + '. ' + x + '</li>'; }).join('') + '</ol>' : '') + '</div>';
+    return '<a class="back" href="' + (gift ? PRIVATE + 'order?o=' + h(query.get('o')) + '">Back to your order' : to('') + '">Back to the menu') + '</a><div class="title"><h1><span class="big ' + w[1] + '">' + w[0] + '</span> <span class="sub">' + sub + '</span></h1>' + (withSteps ? '<ol class="steps" aria-label="Steps">' + ['Details', 'Pay', 'Booked'].map(function (x, i) { return '<li' + (i + 1 === n ? ' aria-current="step"' : '') + '>' + (i + 1) + '. ' + x + '</li>'; }).join('') + '</ol>' : '') + '</div>';
   }
   var fix = null;                                                             // the order being fixed, when Saul asked for a change
   function top() { var y = host.getBoundingClientRect().top + window.scrollY - 12; if (window.scrollY > y || !atHome) window.scrollTo(0, atHome ? y : 0); }
   function draw(keep) {
-    var y = window.scrollY, free = P === 'listing', sub = WORD[P][2] + ', ' + (M.prices[P] ? usd(M.prices[P]) : 'free');
-    var cta = fix ? '<button type="button" class="btn ink" data-send>Send it back</button>' : free ? '<button type="button" class="btn ink" data-send>Send it in</button><p class="fine">We read every one before it goes up.</p>' : '<button type="button" class="btn ink" data-go="pay">Continue to payment' + (P === 'feature' ? ', ' + usd(total()) : '') + '</button>';
+    var y = window.scrollY, free = P === 'listing' || !!gift, sub = WORD[P][2] + ', ' + (gift ? 'included with your ' + BIG[gift.product] : M.prices[P] ? usd(M.prices[P]) : 'free');
+    var cta = fix ? '<button type="button" class="btn ink" data-send>Send it back</button>' : free ? '<button type="button" class="btn ink" data-send>Send it in</button><p class="fine">' + (gift ? 'There’s nothing to pay. We read every ad before it goes out.' : 'We read every one before it goes up.') + '</p>' : '<button type="button" class="btn ink" data-go="pay">Continue to payment' + (P === 'feature' ? ', ' + usd(total()) : '') + '</button>';
     flow.innerHTML = titleBar(fix ? 'Fix your ' + WORD[P][2].replace(/^An? /, '') : sub, !free && !fix) + (fix && fix.note ? '<p class="note"><b>Saul’s note</b>' + h(fix.note) + '</p>' : '') + '<p class="oops" id="oops" role="alert"></p>'
-      + (step === 'pay' ? '<div class="cols"><div>' + payStep() + '</div><aside>' + summary() + '</aside></div>' : '<form class="cols" novalidate><div>' + details(!!fix) + (fix ? '' : youGroup()) + cta + '</div><aside class="stick" id="preview">' + preview() + '</aside></form>');
+      + (step === 'pay' ? '<div class="cols"><div>' + payStep() + '</div><aside>' + summary() + '</aside></div>' : '<form class="cols" novalidate><div>' + details(!!fix) + (fix || gift ? '' : youGroup()) + cta + '</div><aside class="stick" id="preview">' + preview() + '</aside></form>');
     words(); buttons(); if (keep) window.scrollTo(0, y); else top();
   }
   function words() { var el = $('#h-blurb'); if (!el || P !== 'classified') return; var c = count(); el.textContent = c.over > 0 ? c.n + ' words. Cut ' + c.over + ' to continue.' : c.n + ' of 40 words'; el.classList.toggle('over', c.over > 0); }
@@ -213,10 +217,10 @@
   }
   function check() {                                                          // the store checks everything again; this just saves a trip
     var need = { listing: [['name', 'What’s it called?'], ['starts', 'When is it?'], ['venue', 'Where is it?'], ['category', 'What kind of event is it?'], ['blurb', 'Tell people what it is.'], ['photo', 'Add a photo.']],
-      classified: V.kind === 'place' ? [['name', 'What’s it called?'], ['address', 'What’s the address?'], ['map', 'Pick a map.'], ['blurb', 'Write your ad. You get forty words.'], ['link', 'Where should the button go?'], ['photo', 'Add a photo.'], ['slot', 'Pick an email.']]
+      classified: V.kind === 'place' ? [['name', 'What’s it called?'], ['address', 'What’s the address?']].concat(included() ? [] : [['map', 'Pick a map.']], [['blurb', 'Write your ad. You get forty words.'], ['link', 'Where should the button go?'], ['photo', 'Add a photo.'], ['slot', 'Pick an email.']])
         : [['name', 'What’s it called?'], ['starts', 'When is it?'], ['venue', 'Where is it?'], ['category', 'What kind of event is it?'], ['blurb', 'Write your ad. You get forty words.'], ['link', 'Where should the button go?'], ['photo', 'Add a photo.'], ['slot', 'Pick an email.']],
       photo: [['name', 'What’s it called?'], ['address', 'What’s the address?'], ['story', 'Tell us the good parts.'], ['photo', 'We need three photos.'], ['slot', 'Pick a week.']],
-      feature: [['name', 'What should we come see?'], ['where', 'Where is it?'], ['d1', 'Pick a date.'], ['t1', 'What time?'], ['d2', 'Pick a date.'], ['t2', 'What time?'], ['ask', 'Who should our writer ask for?']] }[P].concat(fix ? [] : [['you', 'What’s your name?'], ['email', 'We need an email address.']]);
+      feature: [['name', 'What should we come see?'], ['where', 'Where is it?'], ['d1', 'Pick a date.'], ['t1', 'What time?'], ['d2', 'Pick a date.'], ['t2', 'What time?'], ['ask', 'Who should our writer ask for?']] }[P].concat(fix || gift ? [] : [['you', 'What’s your name?'], ['email', 'We need an email address.']]);
     $$('.err').forEach(function (e) { e.textContent = ''; }); $$('.bad').forEach(function (e) { e.classList.remove('bad'); });
     for (var i = 0, bad = null; i < need.length; i++) {
       var k = need[i][0], miss = k === 'photo' ? (V.photos || []).filter(Boolean).length < (P === 'photo' ? 3 : 1) : k === 'slot' ? !fix && !picked() : !String(V[k] || '').trim();
@@ -229,7 +233,7 @@
   function send() {
     if (busy) return;
     var mine = turn; busy++; buttons(); var o = $('#oops'); if (o) o.textContent = '';
-    var body = Object.assign({}, V, { product: P, photos: (V.photos || []).filter(Boolean), o: fix ? query.get('o') : order });
+    var body = Object.assign({}, V, { product: P, photos: (V.photos || []).filter(Boolean), o: fix ? query.get('o') : gift ? undefined : order, with: gift ? query.get('o') : undefined });
     api(fix ? 'fix' : 'order', body).then(function (d) {
       if (mine !== turn) return;
       if (fix) { done('Thank you.', 'Saul will take another look. Your spot is still yours.', []); busy = 0; return; }
@@ -269,19 +273,21 @@
   }
   var lower = function (s) { return s.replace(/^Week/, 'the week'); };
   function orderPage(o) {
-    var t = h(o.title), e = h(o.email), paid = ['review', 'changes', 'approved', 'ran', 'done'].indexOf(o.status) >= 0, pl = o.kind === 'place', run = h(o.run), p = o.product, again = PRIVATE + SLUG[p] + '?o=' + h(query.get('o'));
+    var t = h(o.title), e = h(o.email), paid = ['review', 'changes', 'approved', 'ran', 'done'].indexOf(o.status) >= 0, pl = o.kind === 'place', run = h(o.run), p = o.product, mineKey = h(query.get('o')), adLine = o.ad === undefined ? null : ['Your classified', !o.ad ? 'A photo, forty words and a button in our email. It comes with this, so there’s nothing more to pay.' : (o.ad.status === 'changes' ? 'Saul has a note for you.' : 'It runs ' + h(o.ad.run) + '.') + ' <a href="' + PRIVATE + 'order?o=' + h(o.ad.key) + '">See it</a>'], adBtn = o.ad === false ? '<a class="btn ink" href="' + PRIVATE + 'ad?o=' + mineKey + '">Write your classified</a>' : '', again = PRIVATE + SLUG[p] + '?o=' + h(query.get('o'));
     if (o.status === 'changes') return done('One thing to fix.', 'Saul has a note about ' + t + ': ' + h(o.note), [], '<a class="btn ink" href="' + PRIVATE + 'fix?o=' + h(query.get('o')) + '">Fix it</a>');
     if (o.status === 'pending') return done('Almost.', 'We’re holding ' + (run ? lower(run) : 'your spot') + ' for a few minutes, but we haven’t seen a payment yet. If you just paid, give it a minute and reload this page.', [], '<a class="btn ink" href="' + again + '">Finish paying</a>');
     if (o.status === 'expired') return done('That one timed out.', 'We never got a payment for ' + t + ', so the spot went back on the shelf. Nothing was charged.', [], '<a class="btn ink" href="' + again + '">Try again</a>');
     if (o.status === 'refunded') return done('Refunded.', 'All ' + h(o.total) + ' for ' + t + ' went back to your card. It can take five to ten days to show up.', []);
+    if (o.status === 'declined' && o.from) return done('Not that one.', 'We’re not running this ad, but you still have a classified coming. Check your email for a note from us.', [], '<a class="btn ink" href="' + PRIVATE + 'ad?o=' + h(o.from.key) + '">Write another one</a>');
     if (o.status === 'declined') return done('Not this time.', 'We’re not running ' + t + '. Check your email for a note from us.', []);
     if (p === 'listing') return o.event ? done('You’re up.', t + ' is on the calendar.', [['Want more eyes on it?', 'The same event, near the top of our next email and pinned to the top of the calendar. We have more than ' + num(M.subscribers) + ' subscribers.']], '<a class="btn ink" href="' + h(o.event) + '">See your listing</a><a class="btn" href="' + to('classified') + '">Make it a classified, ' + usd(M.prices.classified) + '</a>')
       : done('Got it.', 'We’ll look over ' + t + ' and email ' + e + ' when it’s up.', [['Want more eyes on it?', 'The same event, near the top of our next email and pinned to the top of the calendar. We have more than ' + num(M.subscribers) + ' subscribers.']], '<a class="btn" href="' + to('classified') + '">Make it a classified, ' + usd(M.prices.classified) + '</a>');
     var first = ['Today', paid ? 'Your receipt is on its way to ' + e + '.' : 'Your invoice is on its way to ' + e + '. Pay it by ' + h(o.held) + ' and the date is yours.'], head = paid ? 'You’re booked.' : 'Your date is held.', btn = !paid && o.invoice ? '<a class="btn ink" href="' + h(o.invoice) + '">Pay the invoice</a>' : '';
-    if (o.status === 'ran' || o.status === 'done') return done('It’s out.', t + ' ran.' + (o.status === 'ran' ? ' We’ll send you the numbers in a week.' : ' Your numbers are in your inbox.'), [], o.url ? '<a class="btn ink" href="' + h(o.url) + '">See it</a>' : '');
+    if (o.status === 'ran' || o.status === 'done') return done('It’s out.', t + ' ran.' + (o.status === 'ran' ? ' We’ll send you the numbers in a week.' : ' Your numbers are in your inbox.'), adLine ? [adLine] : [], adBtn + (o.url ? '<a class="btn ink" href="' + h(o.url) + '">See it</a>' : ''));
+    if (o.from) return done('Got it.', 'Your classified runs ' + run + '.', [['Before then', 'We read it. If something needs fixing, we’ll write to ' + e + '.'], [run, 'It goes out in the email.' + (!pl ? ' It goes to the top of the calendar too, and stays there until it’s over or for a month.' : o.details.map_name ? ' Your pin goes on the ' + h(o.details.map_name) + ' the same day.' : '')], ['A week later', 'We send you the numbers.']], '<a class="btn" href="' + PRIVATE + 'order?o=' + h(o.from.key) + '">See your ' + BIG[o.from.product] + '</a>');
     if (p === 'classified') return done(head, 'Your classified runs ' + run + '.', [first, ['Two days before', 'We’ve read it by now. If something needs fixing, we’ve written to you.'], [run, 'It goes out in the email. ' + (pl ? 'Your pin goes on the ' + h(o.details.map_name) + ' the same day.' : 'It goes to the top of the calendar too, and stays there until it’s over or for a month.')], ['A week later', 'We send you the numbers.']], btn);
-    if (p === 'photo') return done(head, 'Your photo story runs ' + lower(run) + '.', [first, ['In a few days', 'We send you a draft so you can fix any facts.'], [run, 'It goes up on our Facebook page with you tagged.'], ['A week later', 'We send you the numbers.']], btn);
-    return done(head, 'A writer is coming to see ' + t + '.', [first, ['Within three business days', o.visit ? 'Done. It’s ' + h(o.visit) + '.' : 'We confirm one of your two dates and introduce you to your writer.'], ['The visit', 'They ask for ' + h(String(o.details.ask || '').replace(/,.*$/, '')) + '. You do what you normally do.'], ['About a week later', 'You get a draft so you can fix any facts. Then it runs, and goes out to the whole list.'], ['A week after that', 'We send you the numbers.']], btn);
+    if (p === 'photo') return done(head, 'Your photo story runs ' + lower(run) + '.', [first].concat(adLine ? [adLine] : [], [['In a few days', 'We send you a draft so you can fix any facts.'], [run, 'It goes up on Facebook with you tagged, and on X, Instagram and Threads.'], ['A week later', 'We send you the numbers.']]), btn + adBtn);
+    return done(head, 'A writer is coming to see ' + t + '.', [first].concat(adLine ? [adLine] : [], [['Within three business days', o.visit ? 'Done. It’s ' + h(o.visit) + '.' : 'We confirm one of your two dates and introduce you to your writer.'], ['The visit', 'They ask for ' + h(String(o.details.ask || '').replace(/,.*$/, '')) + '. You do what you normally do.'], ['About a week later', 'You get a draft so you can fix any facts. Then it runs, and goes out to the whole list.'], ['A week after that', 'We send you the numbers.']]), btn + adBtn);
   }
 
   /* ---------- Talk to Saul ---------- */
@@ -305,18 +311,18 @@
   function factList(o) {
     var d = o.details, r = [['From', o.buyer + ', ' + o.email]], add = function (k, v) { if (v) r.push([k, v]); };
     if (o.product === 'listing' || o.product === 'classified') { if (o.kind === 'place') { add('Address', d.address); add('Map', d.map_name); } else { add('When', span(d.starts, d.ends) + (d.time ? ', ' + clock(d.time) : '')); add('Where', [d.venue, d.address].filter(Boolean).join(', ')); add('Kind', d.category); add('Price', d.price); } add('Link', d.link); if (o.product === 'listing') add('Blurb', d.blurb); }
-    if (o.product === 'photo') { add('Address', d.address); add('Opened', d.opened); add('Facebook', d.page); add('The good parts', d.story); }
+    if (o.product === 'photo') { add('Address', d.address); add('Opened', d.opened); add('Facebook page', d.page); add('The good parts', d.story); }
     if (o.product === 'feature') { add('Where', d.where); add('First choice', d.d1_said); add('Second choice', d.d2_said); add('Ask for', d.ask); add('Notes', d.notes); add('Photographer', d.photographer ? 'Yes' : 'No'); }
     return '<dl class="facts">' + r.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + (/^https?:/.test(x[1]) ? '<a href="' + h(x[1]) + '" target="_blank" rel="noopener">' + h(x[1]) + '</a>' : h(x[1])) + '</dd>'; }).join('') + '</dl>';
   }
   function reviewPage(o, mode) {
     P = o.product; V = Object.assign({}, o.details, { name: o.title, kind: o.kind, photos: o.photos }); var k = query.get('k'), paid = o.cents > 0, name = h(String(o.buyer).split(' ')[0]);
     document.title = o.title + ' — The store';
-    var head = (paid ? h(WORD[P][2].replace(/^An? /, '')).replace(/^./, function (c) { return c.toUpperCase(); }) + ', ' + h(o.total) : 'Free listing'), body;
+    var head = (paid ? h(WORD[P][2].replace(/^An? /, '')).replace(/^./, function (c) { return c.toUpperCase(); }) + ', ' + h(o.total) : o.from ? 'Classified, included with their ' + BIG[o.from.product] : 'Free listing'), body;
     if (o.status === 'review' && mode === 'ask') body = '<div class="f" data-f="note"><label for="note">Your note to ' + name + '</label><textarea id="note" rows="4"></textarea><p class="err" id="e-note"></p></div><div class="stack"><button type="button" class="btn ink" data-act="ask">Send it to ' + name + '</button><button type="button" class="btn line" data-mode="">Never mind</button></div>';
     else if (o.status === 'review' && mode === 'refund') body = '<div class="f" data-f="note"><label for="note">A note to ' + name + ' <small>(optional)</small></label><textarea id="note" rows="3"></textarea><p class="err" id="e-note"></p></div>' + (paid ? '<p class="fine">' + name + ' gets all ' + h(o.total) + ' back. Stripe keeps its fee' + (o.fee ? ' of ' + h(o.fee) : '') + ', which comes out of your balance.</p>' : '') + '<div class="stack"><button type="button" class="btn ink" data-act="refund">' + (paid ? 'Refund ' + h(o.total) : 'Turn it down') + '</button><button type="button" class="btn line" data-mode="">Never mind</button></div>';
     else if (o.status === 'review') body = '<div class="stack"><button type="button" class="btn ink" data-act="approve">Approve it</button><button type="button" class="btn line" data-mode="ask">Ask for a change</button><button type="button" class="btn line" data-mode="refund">' + (paid ? 'Turn it down, refund ' + h(o.total) : 'Turn it down') + '</button></div><p class="fine">Nothing runs until you approve it.</p>';
-    else body = '<p class="note">' + ({ changes: '<b>Sent back</b>' + name + ' has a link to fix it, and the spot is held. You’ll get another email when it’s done.', approved: '<b>Approved. You’re done.</b>' + (P === 'classified' ? 'It goes in the email on ' + h(o.run) + ', and ' + name + ' has been told. The numbers go out a week after it runs.' : name + ' has been told. The next step is in the Orders tab.'), refunded: '<b>Refunded</b>' + name + ' gets all ' + h(o.total) + ' back, with a note.' + (o.run ? ' The spot is open again.' : ''), declined: '<b>Turned down</b>' + name + ' has been told.', ran: '<b>It ran</b>', done: '<b>' + (P === 'listing' ? 'It’s on the calendar' : 'All done') + '</b>' }[o.status] || '<b>Not paid</b>This order was never paid for.') + '</p><div class="btns">' + (o.event ? '<a class="btn" href="' + h(o.event) + '">See the listing</a>' : '') + '<a class="btn line" href="https://admin.thebolditalic.com/orders">Open Orders</a></div>';
+    else body = '<p class="note">' + ({ changes: '<b>Sent back</b>' + name + ' has a link to fix it, and the spot is held. You’ll get another email when it’s done.', approved: '<b>Approved. You’re done.</b>' + (P === 'classified' ? 'It goes in the email on ' + h(o.run) + ', and ' + name + ' has been told. The numbers go out a week after it runs.' : name + ' has been told. The next step is in the Orders tab.'), refunded: '<b>Refunded</b>' + name + ' gets all ' + h(o.total) + ' back, with a note.' + (o.run ? ' The spot is open again.' : ''), declined: '<b>Turned down</b>' + name + (o.from ? ' can send us another one.' : ' has been told.'), ran: '<b>It ran</b>', done: '<b>' + (P === 'listing' ? 'It’s on the calendar' : 'All done') + '</b>' }[o.status] || '<b>Not paid</b>This order was never paid for.') + '</p><div class="btns">' + (o.event ? '<a class="btn" href="' + h(o.event) + '">See the listing</a>' : '') + '<a class="btn line" href="https://admin.thebolditalic.com/orders">Open Orders</a></div>';
     flow.innerHTML = '<div class="narrow"><p class="fine" style="margin:14px 0 0!important">' + head + (o.run ? ', for ' + h(lower(o.run)) : '') + '</p><h1>' + h(o.title) + '</h1><p class="oops" id="oops" role="alert"></p>' + (P === 'classified' ? '<div style="margin:18px 0 0">' + adBox() + '</div>' : (o.photos.length ? '<div class="pics">' + o.photos.map(function (p) { return '<a href="' + h(p.url) + '" target="_blank" rel="noopener"><img src="' + h(p.url) + '" alt=""></a>'; }).join('') + '</div>' : '')) + (P === 'classified' ? body + '<div style="height:34px"></div>' + factList(o) : factList(o) + body) + '</div>';      // an ad speaks for itself, so its buttons come first
     $$('[data-mode]', flow).forEach(function (b) { b.onclick = function () { reviewPage(o, b.getAttribute('data-mode')); var n = $('#note'); if (n) n.focus(); }; });
     $$('[data-act]', flow).forEach(function (b) { b.onclick = function () {
@@ -350,7 +356,7 @@
   window.addEventListener('hashchange', function () { if (atHome && here() !== page) open(here(), true); });
   function open(next, back) {                                                 // shows the menu, or starts one of the other pages fresh
     if (back && !page) menuY = menuY || window.scrollY;
-    page = next; P = null; V = {}; step = 'details'; order = null; fix = null; busy = 0;
+    page = next; P = null; V = {}; step = 'details'; order = null; fix = null; gift = null; busy = 0;
     if (page) host.setAttribute('data-flow', ''); else host.removeAttribute('data-flow');
     document.title = TITLE; flow.innerHTML = page ? '<p class="wait">One second.</p>' : '';
     if (!page) { window.scrollTo(0, menuY); menuY = 0; } else top();
@@ -378,6 +384,15 @@
     }
     if (page === 'talk') { document.title = 'Talk to Saul — The Bold Italic'; V = { how: query.get('how') === 'call' || !query.get('how') ? 'call' : 'write' }; if (!M.calls.length) V.how = 'write'; return talkDraw(); }
     if (page === 'order') return api('mine', { o: query.get('o') }).then(function (o) { if (query.get('paid')) { try { sessionStorage.removeItem('tbi-store-' + o.product); } catch (e) {} } orderPage(o); });
+    if (page === 'ad') return api('mine', { o: query.get('o') }).then(function (o) {                         // writing the classified that came with something bigger
+      if (o.ad === undefined) return orderPage(o);
+      if (o.ad) return location.replace(PRIVATE + 'order?o=' + encodeURIComponent(o.ad.key));
+      P = 'classified'; gift = o; V = load(); document.title = 'Write your classified — The Bold Italic';
+      if (V.with !== query.get('o')) V = { with: query.get('o'), kind: o.product === 'photo' ? 'place' : 'event', name: o.title.slice(0, 90), address: o.details.address || '', venue: (o.details.where || '').slice(0, 120) };
+      if (!picked()) { var s = M.emails.filter(function (x) { return x.left; })[0]; V.slot = s ? String(s.id) : ''; }
+      save(); draw();
+      if (!pic(0) && o.photos[0]) fetch(o.photos[0].url).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b && !pic(0) && gift) choose(0, b); }, function () {});      // start with a photo they already gave us
+    });
     if (page === 'fix') return api('mine', { o: query.get('o') }).then(function (o) {
       if (o.status !== 'changes') return orderPage(o);
       P = o.product; fix = o; V = Object.assign({}, o.details, { name: o.title, kind: o.kind, photos: o.photos, slot: o.slot, you: o.name, email: o.email }); document.title = 'Fix your ad — The Bold Italic'; draw();

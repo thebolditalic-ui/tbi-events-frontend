@@ -1,7 +1,7 @@
 // What happens after the money: approvals, the calendar, map pins, Ghost drafts, reminders, results.
 // deno-lint-ignore-file no-explicit-any
 import { addDays, clockCal, daysTo, db, env, hourNow, insert, long, one, order, patch, q, rows, rpc, Say, SB, settings, short, SITE, slugify, span, SVC, today, usd } from "./lib.ts";
-import { adBox, approvedMail, askChange, first, flush, gotIt, lapsed, lastDay, matched, moved, numbers, offerMail, ranMail, resultsBlocks, resultsMail, runs, tellSaul, toldSaul, turnedDown, WHAT } from "./mail.ts";
+import { adBox, adNudge, approvedMail, askChange, first, flush, gotIt, lapsed, lastDay, matched, moved, numbers, offerMail, ranMail, resultsBlocks, resultsMail, runs, tellSaul, toldSaul, turnedDown, WHAT } from "./mail.ts";
 import { closeSession, connect, payReady, refund, settle, voidInvoice } from "./pay.ts";
 
 // ---------------------------------------------------------------- the calendar
@@ -72,6 +72,16 @@ export async function locate(address: string): Promise<{ lat: number; lng: numbe
   return null;
 }
 
+// ---------------------------------------------------------------- the classified that comes with a photo story or a feature
+export const includedAd = (o: any) => one(`store_orders?parent_id=eq.${o.id}&status=not.in.(declined,refunded,expired)`);
+async function dropAd(o: any) {                                          // the bigger order was refunded, so this comes out too
+  const a = await one(`store_orders?parent_id=eq.${o.id}&status=in.(review,changes,approved)`);
+  if (!a) return;
+  await pull(a);
+  await patch("store_orders", `id=eq.${a.id}`, { status: "declined", event_slug: null, link_slug: null });
+  if (a.status === "approved") await syncDraft(a.slot_id);
+}
+
 // ---------------------------------------------------------------- Saul's three answers
 export async function approve(o: any) {
   if (!["review", "changes"].includes(o.status)) throw new Say(`This one is already ${o.status}.`, 409);
@@ -79,7 +89,7 @@ export async function approve(o: any) {
   if (o.product === "classified") o.link_slug = up.link_slug = await shortLink(o);
   if (o.kind === "event" && (o.product === "listing" || o.product === "classified")) up.event_slug = await toCalendar(o);
   if (o.product === "classified" && o.kind === "event") await pinEvent(o, up.event_slug);
-  if (o.product === "classified" && o.kind === "place") {
+  if (o.product === "classified" && o.kind === "place" && o.details.map) {
     const at = o.details.lat ? o.details : await locate(o.details.address);
     if (!at) throw new Say("We can’t find that address on the map. Ask them for the street number and city.", 422);
     await db(`store_map_pins?order_id=eq.${o.id}`, "DELETE");
@@ -115,6 +125,7 @@ export async function pull(o: any) {
 export async function undo(o: any) {
   await pull(o);
   const u = await patch("store_orders", `id=eq.${o.id}`, { status: "refunded", refunded_at: new Date().toISOString(), event_slug: null, link_slug: null, banner_id: null });
+  await dropAd(o);
   if (o.product === "classified" && o.status === "approved") await syncDraft(o.slot_id);
   return u;
 }
@@ -316,7 +327,11 @@ export async function tick() {
   }));
   await step("sent", () => each(`store_slots?kind=eq.email&ran_at=is.null&run_on=gte.${addDays(today(), -10)}&run_on=lte.${addDays(today(), 1)}`, findSent));
   await step("photo_weeks", () => each(`store_orders?product=eq.photo&status=eq.approved&step=eq.write&run_on=gte.${today()}&run_on=lte.${addDays(today(), 5)}&limit=5`, (o) =>
-    tellSaul(`${o.id}:photo:${o.run_on}`, `Next up on Facebook: ${o.title}`, [{ p: `${o.buyer_name} paid ${usd(o.amount_cents)} for a photo story ${runs(o)}. Here’s what they sent.` }, { facts: [["Address", o.details.address], ["Opened", o.details.opened], ["Tag", o.details.page], ["The good parts", o.details.story]] }, { pics: o.photos }, { p: "When you post it, turn on Customize post, open the … menu under the text and pick Tag brand. That puts the paid partnership label on it." }, { btn: "Open Orders", url: "https://admin.thebolditalic.com/orders" }], { order: o.id, replyTo: o.buyer_email })));
+    tellSaul(`${o.id}:photo:${o.run_on}`, `Next up on social media: ${o.title}`, [{ p: `${o.buyer_name} paid ${usd(o.amount_cents)} for a photo story ${runs(o)}. Here’s what they sent.` }, { facts: [["Address", o.details.address], ["Opened", o.details.opened], ["Tag", o.details.page], ["The good parts", o.details.story]] }, { pics: o.photos }, { p: "When you post it, turn on Customize post, open the … menu under the text and pick Tag brand. That puts the paid partnership label on it. It goes on X, Instagram and Threads too. Say it’s sponsored right in the words there." }, { btn: "Open Orders", url: "https://admin.thebolditalic.com/orders" }], { order: o.id, replyTo: o.buyer_email })));
+  // Two days after paying, then a week after: the buyer still has a classified to write.
+  await step("nudges", () => each(`store_orders?product=in.(photo,feature)&status=in.(review,changes,approved,ran)&paid_at=lt.${q(new Date(Date.now() - 2 * 864e5).toISOString())}&paid_at=gt.${q(new Date(Date.now() - 30 * 864e5).toISOString())}&limit=40`, async (o) => {
+    if (!await includedAd(o)) await adNudge(o, Date.now() - +new Date(o.paid_at) > 7 * 864e5 ? 2 : 1);
+  }));
   const week = q(new Date(Date.now() - 7 * 864e5).toISOString()), day = q(new Date(Date.now() - 20 * 36e5).toISOString());
   await step("results", () => each(`store_orders?status=eq.ran&results_hold=is.false&ran_at=lt.${week}&or=(results_told_at.is.null,results_told_at.lt.${day})&limit=20`, (o) => results(o)));
   await step("followers", async () => {

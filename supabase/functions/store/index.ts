@@ -12,7 +12,7 @@
 import { addDays, ADMIN, clock, code, cors, day, daysTo, db, email, env, insert, isCron, isOwner, json, key, limit, link, long, moment, one, order, orderBy, patch, q, rows, rpc, Say, SAUL, SB, settings, short, SVC, text, time, today, usd, whenSaid, words } from "./lib.ts";
 import { adBox, adPlain, draftMail, mailReady, talkMail, tellSaul } from "./mail.ts";
 import { checkout, closeSession, connect, connected, heard, invoice, liveMode, payReady, settle } from "./pay.ts";
-import { answer, approve, ask, borrow, editor, eventUrl, ghost, gotIt, locate, move, offer, prep, ran, results, sent, tick, toldSaul, turnDown, undo } from "./run.ts";
+import { answer, approve, ask, borrow, editor, eventUrl, ghost, gotIt, includedAd, locate, move, offer, prep, ran, results, sent, tick, toldSaul, turnDown, undo } from "./run.ts";
 
 // The calendar's own categories, and what a buyer would call them.
 const KINDS = [
@@ -22,6 +22,8 @@ const KINDS = [
 // How many days before a date we stop selling it.
 const CLOSES: Record<string, number> = { classified: 3, photo: 7 };
 const VISIT_LEAD = 7;
+// A photo story and a feature each come with a classified. The buyer writes it after paying, so checkout stays short.
+const COMES_WITH_AD = ["photo", "feature"], PAID = ["review", "changes", "approved", "ran", "done"];
 
 // ---------------------------------------------------------------- what's for sale
 async function openSlots(kind: "email" | "photo") {
@@ -74,7 +76,7 @@ function eventBits(b: any, runOn = "") {
   if (!KINDS.some((k) => k.id === b.category)) throw new Say("What kind of event is it?", 400, "category");
   return { starts, ends: ends === starts ? "" : ends, time: time(b.time, "time"), venue: text(b.venue, "venue", 120, "Where is it?"), address: text(b.address, "address", 200), category: b.category, price: text(b.price, "price", 40) };
 }
-async function readOrder(b: any, fixing = false) {
+async function readOrder(b: any, fixing = false, included = false) {
   const product = String(b.product || ""), name = (max = 120, ask = "What’s it called?") => text(b.name, "name", max, ask);
   const slotOf = async (kind: string, ask: string) => {
     const s = /^\d+$/.test(String(b.slot || "")) ? await one(`store_slots?id=eq.${b.slot}&kind=eq.${kind}`) : null;
@@ -88,9 +90,10 @@ async function readOrder(b: any, fixing = false) {
     if (n > 40) throw new Say(`That’s ${n} words. Cut ${n - 40}.`, 400, "blurb");
     const base = { title: name(90), photos: pics(b.photos, 1, "Add a photo."), slot: s }, url = link(b.link, "link", "Where should the button go?");
     if (b.kind !== "place") return { product, kind: "event", ...base, details: { ...eventBits(b, s.run_on), link: url, blurb } };
-    const m = /^[a-z0-9-]+$/.test(String(b.map || "")) ? await one(`store_maps?id=eq.${b.map}&active=is.true`) : null;
+    const m = /^[a-z0-9-]+$/.test(String(b.map || "")) ? await one(`store_maps?id=eq.${b.map}&active=is.true`) : null, address = text(b.address, "address", 200, "What’s the address?");
+    if (!m && included) return { product, kind: "place", ...base, details: { address, link: url, blurb } };       // the email, with no map pin
     if (!m) throw new Say("Pick a map.", 400, "map");
-    const address = text(b.address, "address", 200, "What’s the address?"), at = await locate(address);
+    const at = await locate(address);
     if (!at) throw new Say("We can’t find that address. Try the street number and the city.", 400, "address");
     return { product, kind: "place", ...base, details: { address, ...at, map: m.id, map_name: m.name, map_path: m.path, link: url, blurb } };
   }
@@ -117,6 +120,11 @@ const mine = (o: any) => ({
   slot: o.slot_id, run_on: o.run_on, run: o.run_on ? (o.product === "photo" ? `Week of ${short(o.run_on)}` : long(o.run_on)) : "", pay: o.pay_by, total: usd(o.amount_cents), cents: o.amount_cents,
   held: o.hold_until ? long(today(new Date(o.hold_until))) : "", invoice: o.stripe_invoice_url, note: o.status === "changes" ? o.note : "", visit: o.visit, event: eventUrl(o), url: o.run_url, fb: o.fb_url,
 });
+// The same, plus how it's tied to its other half. ad: false means it's paid for and nobody has written it yet.
+async function whole(o: any) {
+  const from = o.parent_id ? await order(o.parent_id) : null, ad = COMES_WITH_AD.includes(o.product) && PAID.includes(o.status) ? await includedAd(o) || false : undefined;
+  return { ...mine(o), from: from ? { key: from.buyer_key, product: from.product } : undefined, ad: ad ? { key: ad.buyer_key, status: ad.status, run: long(ad.run_on) } : ad };
+}
 
 // ---------------------------------------------------------------- things anyone can do
 const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
@@ -136,12 +144,17 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
 
   async order(b, req) {
     if (b.website) return { ok: true };                                  // a hidden field only robots fill in
-    const c = await settings();
-    if (!c.is_open) throw new Say("The store is closed right now. Email Saul and he’ll sort you out.", 409);
-    const buyer_name = text(b.you, "you", 80, "What’s your name?"), buyer_email = email(b.email), o = await readOrder(b);
+    const c = await settings(), host = b.with ? await orderBy("buyer_key", b.with) : null;         // host: the bigger order this classified comes with
+    if (b.with) {
+      if (!host || !COMES_WITH_AD.includes(host.product) || b.product !== "classified") throw new Say("We can’t find that order.", 404);
+      if (!PAID.includes(host.status)) throw new Say(`That ${host.product === "photo" ? "photo story" : "feature"} isn’t paid for, so its classified can’t run yet.`, 409);
+      if (await includedAd(host)) throw new Say("You already sent this one in. Check your email.", 409);
+    }
+    if (!c.is_open && !host) throw new Say("The store is closed right now. Email Saul and he’ll sort you out.", 409);
+    const buyer_name = host ? host.buyer_name : text(b.you, "you", 80, "What’s your name?"), buyer_email = host ? host.buyer_email : email(b.email), o = await readOrder(b, false, !!host);
     const prices = Object.fromEntries((await rows("store_products")).map((p) => [p.id, p]));
-    if (!prices[o.product].active) throw new Say("We’re not selling that one right now. Email Saul.", 409);
-    const extra = (o.details as any).photographer ? prices.photographer.price_cents : 0, amount = prices[o.product].price_cents + extra, free = amount === 0;
+    if (!prices[o.product].active && !host) throw new Say("We’re not selling that one right now. Email Saul.", 409);
+    const extra = (o.details as any).photographer ? prices.photographer.price_cents : 0, amount = host ? 0 : prices[o.product].price_cents + extra, free = amount === 0;
     const pay_by = free ? "none" : b.pay === "invoice" ? "invoice" : "card";
     if (!free && !payReady()) throw new Say("Card payments aren’t switched on yet. Email Saul and he’ll take your order.", 409);
     if (o.slot && daysTo(o.slot.run_on) < CLOSES[o.product]) throw new Say("That date just closed. Pick a later one.", 409, "slot");
@@ -153,7 +166,7 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
       hold = new Date(Math.min(Date.now() + 7 * 864e5, +moment(by, "17:00")));
     }
     await limit(req, "order", 12);
-    if (free) {                                                          // the free listing has no price to slow spam down
+    if (free && !host) {                                                 // the free listing has no price to slow spam down
       const n = (await rows(`store_orders?select=id&product=eq.listing&buyer_email=eq.${q(buyer_email)}&status=eq.review&limit=6`)).length;
       if (n >= 6) throw new Say("You have six listings waiting for us already. Give us a day to catch up.", 429);
     }
@@ -163,8 +176,9 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
     for (let i = 0; !row; i++) {
       try {
         [row] = await rpc("store_place", { o: { code: code(), product: o.product, kind: o.kind, status: free ? "review" : pay_by === "card" ? "pending" : "invoiced", title: o.title, buyer_name, buyer_email, details: o.details, photos: o.photos,
-          slot_id: o.slot?.id ?? null, pay_by, amount_cents: amount, hold_until: hold?.toISOString() ?? null, buyer_key: key(), saul_key: key(), replaces: old?.status === "pending" ? old.id : null } });
+          slot_id: o.slot?.id ?? null, pay_by, amount_cents: amount, hold_until: hold?.toISOString() ?? null, parent_id: host?.id ?? null, buyer_key: key(), saul_key: key(), replaces: old?.status === "pending" ? old.id : null } });
       } catch (e) {
+        if (/store_orders_one_included/.test(String(e))) throw new Say("You already sent this one in. Check your email.", 409);
         if (/slot_full/.test(String(e))) throw new Say("Somebody just took the last spot on that date. Pick another one.", 409, "slot");
         if (/slot_gone/.test(String(e))) throw new Say("That date isn’t open anymore. Pick another one.", 409, "slot");
         if (i < 4 && /store_orders_code_key/.test(String(e))) continue;
@@ -172,7 +186,7 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
       }
     }
     if (old?.status === "pending" && old.stripe_session) await closeSession(old.stripe_session);      // so the first try can't be paid too
-    if (free) { await gotIt(row); await toldSaul(row, null); return { ok: true, o: row.buyer_key }; }
+    if (free) { await gotIt(row); await toldSaul(row, o.slot ? o.slot.capacity - await rpc("store_taken", { p_slot: o.slot.id }) : null); return { ok: true, o: row.buyer_key }; }
     try {
       if (pay_by === "card") return { ok: true, o: row.buyer_key, go: await checkout(row, extra) };
       await invoice(row, extra, hold!, long(today(hold!)));
@@ -188,7 +202,7 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
     let o = await orderBy("buyer_key", b.o);
     if (!o) throw new Say("We can’t find that order.", 404);
     if (["pending", "invoiced"].includes(o.status)) o = await settle(o).catch(() => o);
-    return mine(o);
+    return await whole(o);
   },
 
   // The buyer fixing what Saul asked about. The date, the price and the product can't change here.
@@ -197,7 +211,7 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
     if (!o) throw new Say("We can’t find that order.", 404);
     if (o.status !== "changes") throw new Say("There’s nothing to fix on this one right now.", 409);
     await limit(req, "fix", 20);
-    const n = await readOrder({ ...b, product: o.product, kind: o.kind, slot: o.slot_id, photographer: o.details.photographer }, true);
+    const n = await readOrder({ ...b, product: o.product, kind: o.kind, slot: o.slot_id, photographer: o.details.photographer }, true, !!o.parent_id);
     const u = await patch("store_orders", `id=eq.${o.id}&status=eq.changes`, { status: "review", title: n.title, photos: n.photos, details: { ...n.details, asked: o.details.asked } });
     if (u) await toldSaul(u, null, true);
     return { ok: true };
@@ -232,7 +246,7 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
   async review(b) {
     const o = await orderBy("saul_key", b.k);
     if (!o) throw new Say("We can’t find that order.", 404);
-    if (!b.act) return { ...mine(o), buyer: o.buyer_name, fee: o.fee_cents ? usd(o.fee_cents) : "" };
+    if (!b.act) return { ...await whole(o), buyer: o.buyer_name, fee: o.fee_cents ? usd(o.fee_cents) : "" };
     return { ...mine(await decide(o, b)), done: b.act };
   },
 };

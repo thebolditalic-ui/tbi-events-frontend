@@ -42,6 +42,12 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   a shadow root, so the Ghost theme can't restyle it and it can't restyle the theme.
   The envelope and the people with phones are drawn by `store/art/spots.py` (how to run it is in `kit.py`). Four
   storefront pictures that were on the page briefly are kept in `store/art/unused/`.
+- **The included classified:** a photo story or a feature comes with one. Once they've paid, the receipt and the
+  confirmation email send the buyer to `/advertise/ad?o=<their order key>` to write it, at no charge. It's an ordinary
+  classified order with `parent_id` set to the bigger one: it takes a real spot in an email, and Saul approves it the
+  same way. A place doesn't need a map for this one. If they forget, the store reminds them 2 and 7 days after paying.
+  Refunding the bigger order takes the classified down with it, and turning only the classified down lets them write
+  another.
 - **Numbers:** prices, open dates, subscribers and X followers are typed in on the Orders tab. Facebook, Instagram and
   Threads followers refresh themselves every week.
 - **Saul:** `/orders` (Site menu) is `orders.html`. It reads the `store_*` tables in Supabase.
