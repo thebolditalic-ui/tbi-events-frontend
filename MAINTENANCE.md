@@ -36,8 +36,6 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   code injection with `page-la-advertise` in place of `page-advertise`, and its card says `data-city="la"`, which is how
   the script knows. Words that differ sit side by side in `store/menu.html` as `data-in="sf"` and `data-in="la"`.
   A change to the Ghost copies of the card or code injection has to be made on both pages.
-  The About page serves both cities (`/about/#la` borrows the LA header). Its script, in that page's code injection, also
-  turns its "Advertise with us" link into the LA one when it's opened that way.
 - **Private pages stay here:** `events.thebolditalic.com/advertise/order`, `/fix`, `/review` and `/offer` (receipts,
   fixes, Saul's approve buttons, writers' offers) are `advertise.html`, which loads the same script. Their links carry
   private keys, so they stay off the main site, where ad and analytics scripts run. An LA order's links end in `&city=la`,
@@ -75,6 +73,19 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   second one, for the story. They come from `store_pins` (each has a `city`), which only hands out the ones running today,
   and they always say both "Editor's Pick" and "Sponsored". They don't touch the `editors_pick` checkbox in the admin,
   so Saul's own picks stay his.
+
+## Pages both cities share (since 2026-12-15)
+
+- About Us, staff, Pitch Please, How to Write, the privacy policy, the independent media statement and the ethics policy exist
+  once, with the San Francisco header. Opened with `#la` on the end they wear the Los Angeles header and menu, copied live
+  from `/la/`. Google ignores `#la`, so there are no duplicates.
+- `assets/la-header.js` does it. Ghost loads it from Settings, Code injection, Site header: the block marked
+  "Los Angeles header on shared pages" (copy in `ghost/site-header-la.html`). It also runs on every page that already has the
+  Los Angeles header, where it adds `#la` to links to shared pages and sends "Advertise with us" to `/la-advertise/`.
+  San Francisco pages never load it.
+- **To share another page:** add its address to `SHARED` in `assets/la-header.js` and push.
+- **To undo all of it:** delete that block from the site header. Until 2026-12-15 only About did this, with its own script,
+  kept in `ghost/old/about-la-header-2026-12-14.html`.
 
 ## Health checks
 

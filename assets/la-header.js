@@ -1,0 +1,77 @@
+/* The Los Angeles side of pages that both cities share: About Us, staff, pitching, policies.
+
+   Those pages exist once, with the San Francisco header. A link from the Los Angeles side ends in "#la", and a page opened
+   that way wears the Los Angeles header instead: logo, backdrop and menu. Google ignores "#la", so there's no duplicate page.
+   A few lines in Ghost (Settings, Code injection, Site header; copy in ghost/site-header-la.html) load this file when
+     1. the address ends in "#la", or
+     2. the page already has the Los Angeles header, like /la/, /la-maps/ and Los Angeles stories.
+   Either way, links to shared pages get their "#la" and "Advertise with us" goes to the Los Angeles version.
+   San Francisco pages never load it.
+
+   Nothing about the header is written down here. It's copied from /la/, so when that changes, this follows. If /la/ can't be
+   reached, the normal header stays.
+
+   To share another page: add its address to SHARED. */
+(function () {
+  'use strict';
+  if (window.tbiLosAngeles) return; window.tbiLosAngeles = true;
+  var SHARED = ['about', 'the-bold-italic-staff', 'pitch-please', 'how-to-write-for-the-bold-italic', 'privacy-policy-for-the-bold-italic', 'independent-media-statement', 'ethics-and-corrections-policy'];
+  var d = document, root = d.documentElement, MENUS = ['#header nav.main-nav', 'nav.mobile.main-nav'], KEEP = 'tbi-la-header';
+  var all = function (scope, sel) { return Array.prototype.slice.call(scope.querySelectorAll(sel)); };
+  var show = function () { if (!/(^| )tbi-la-on( |$)/.test(root.className)) root.className += ' tbi-la-on'; };
+
+  /* ---- links ---- */
+  function links() {
+    all(d, 'a[href]').forEach(function (a) {
+      var m = /^https?:\/\/(?:www\.)?thebolditalic\.com\/([a-z0-9-]+)\/?(#.*)?$/.exec(a.href);
+      if (!m) return;
+      if (m[1] === 'advertise') a.href = '/la-advertise/' + (m[2] || '');
+      else if (!m[2] && SHARED.indexOf(m[1]) >= 0) a.href = '/' + m[1] + '/#la';
+    });
+  }
+
+  /* ---- the header: read off /la/ once, then remembered for this visit so the next page doesn't wait ---- */
+  function read(la) {
+    var bg = function (el) { return el ? { cls: el.className, src: all(el, 'img').map(function (i) { return i.getAttribute('src'); }) } : null; };
+    var box = la.querySelector('#header .logo'), a = box && box.querySelector('a'), img = box && box.querySelector('img');
+    if (!a || !img) throw new Error('no header on /la/');
+    return {
+      home: a.getAttribute('href'), logo: img.getAttribute('src'), top: bg(la.querySelector('.body-background:not(.flip)')), foot: bg(la.querySelector('#footer .body-background')),
+      menus: MENUS.map(function (sel) {
+        var nav = la.querySelector(sel);
+        return nav ? all(nav, 'ul.menu > li[class*="nav-"]').map(function (li) { var l = li.querySelector('a'); return { cls: li.className.replace(/\s*current-menu-item/g, ''), href: l ? l.getAttribute('href') : '', html: l ? l.innerHTML : '' }; }) : [];
+      })
+    };
+  }
+  function wear(h) {
+    var dress = function (el, as) { all(el, 'img').forEach(function (img, i) { var s = as.src[Math.min(i, as.src.length - 1)]; if (s) { img.removeAttribute('srcset'); img.src = s; } }); el.className = as.cls; };
+    all(d, '.logo').forEach(function (box) {                                   // header, phone menu and footer
+      var a = box.querySelector('a'), img = box.querySelector('img');
+      if (a) a.href = h.home;
+      if (img) { img.removeAttribute('srcset'); img.src = h.logo; }
+    });
+    var top = d.querySelector('.body-background:not(.flip)'), foot = d.querySelector('#footer .body-background');
+    if (top && h.top) dress(top, h.top);
+    if (foot) { if (h.foot) dress(foot, h.foot); else foot.style.display = 'none'; }
+    MENUS.forEach(function (sel, n) {                                          // same items in the same order, with the Los Angeles names and links
+      var nav = d.querySelector(sel), mine = nav ? all(nav, 'ul.menu > li[class*="nav-"]') : [], theirs = h.menus[n] || [];
+      if (!mine.length || mine.length !== theirs.length) return;
+      mine.forEach(function (li, i) {
+        var l = li.querySelector('a'), t = theirs[i], here = /(^| )current-menu-item( |$)/.test(li.className);
+        if (!l || !t.href) return;
+        li.className = t.cls + (here ? ' current-menu-item' : ''); l.setAttribute('href', t.href); l.innerHTML = t.html;
+      });
+    });
+  }
+  function header() {
+    var kept = null;
+    try { kept = JSON.parse(sessionStorage.getItem(KEEP)); } catch (e) {}
+    if (kept && kept.h && Date.now() - kept.at < 36e5) { wear(kept.h); show(); return; }
+    fetch('/la/', { credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('/la/ ' + r.status); return r.text(); }).then(function (t) {
+      var h = read(new DOMParser().parseFromString(t, 'text/html')); wear(h);
+      try { sessionStorage.setItem(KEEP, JSON.stringify({ at: Date.now(), h: h })); } catch (e) {}
+    }).catch(function () {}).then(show);
+  }
+  function start() { links(); if (location.hash === '#la' || /(^| )tbi-la( |$)/.test(root.className)) header(); }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
+})();

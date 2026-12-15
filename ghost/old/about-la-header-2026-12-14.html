@@ -1,0 +1,71 @@
+<!-- Los Angeles header on About Us (added 2026-12-14). Lives only on this page.
+     The About Us link on Los Angeles pages ends in "#la". Opened that way, this page borrows the
+     header of the Los Angeles homepage (/la/): logo, backdrop and menu. Opened normally, nothing
+     here runs. Google ignores "#la", so this is still one page, with no duplicate.
+     Nothing is hardcoded: whatever the Los Angeles header is, this copies it. If /la/ ever goes
+     away, or anything fails, the normal header simply stays. -->
+<style>
+  html.tbi-la:not(.tbi-la-on) .logo img,
+  html.tbi-la:not(.tbi-la-on) .body-background img,
+  html.tbi-la:not(.tbi-la-on) nav.main-nav ul.menu { visibility: hidden; }
+</style>
+<script>
+(function () {
+  if (location.hash !== '#la') return;
+  var root = document.documentElement;
+  root.className += ' tbi-la';
+  var finished = false;
+  function show() { if (!finished) { finished = true; root.className += ' tbi-la-on'; } }
+  setTimeout(show, 4000);   /* never leave the header hidden, whatever happens */
+
+  var laPage = fetch('/la/', { credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('no LA page'); return r.text(); });
+
+  function list(scope, sel) { return Array.prototype.slice.call(scope.querySelectorAll(sel)); }
+  function copyImages(from, to) {
+    var a = list(from, 'img'), b = list(to, 'img');
+    b.forEach(function (img, i) { var src = a[Math.min(i, a.length - 1)]; if (src) { img.removeAttribute('srcset'); img.src = src.getAttribute('src'); } });
+  }
+  function swap(html) {
+    var la = new DOMParser().parseFromString(html, 'text/html');
+
+    /* logo, everywhere it appears (header, phone menu, footer) */
+    var laLogo = la.querySelector('#header .logo');
+    if (laLogo && laLogo.querySelector('a') && laLogo.querySelector('img')) {
+      list(document, '.logo').forEach(function (box) {
+        var a = box.querySelector('a'), img = box.querySelector('img');
+        if (a) a.href = laLogo.querySelector('a').getAttribute('href');
+        if (img) { img.removeAttribute('srcset'); img.src = laLogo.querySelector('img').getAttribute('src'); }
+      });
+    }
+
+    /* backdrop at the top; the footer backdrop follows whatever the Los Angeles page does */
+    var laTop = la.querySelector('.body-background:not(.flip)'), myTop = document.querySelector('.body-background:not(.flip)');
+    if (laTop && myTop) { copyImages(laTop, myTop); myTop.className = laTop.className; }
+    var laFoot = la.querySelector('#footer .body-background'), myFoot = document.querySelector('#footer .body-background');
+    if (myFoot) { if (laFoot) { copyImages(laFoot, myFoot); myFoot.className = laFoot.className; } else { myFoot.style.display = 'none'; } }
+
+    /* menus (desktop and phone): same items in the same order, with the Los Angeles links and labels */
+    [['#header nav.main-nav', '#header nav.main-nav'], ['nav.mobile.main-nav', 'nav.mobile.main-nav']].forEach(function (pair) {
+      var mine = document.querySelector(pair[0]), theirs = la.querySelector(pair[1]);
+      if (!mine || !theirs) return;
+      var a = list(mine, 'ul.menu > li[class*="nav-"]'), b = list(theirs, 'ul.menu > li[class*="nav-"]');
+      if (a.length !== b.length) return;
+      a.forEach(function (li, i) {
+        var link = li.querySelector('a'), laLink = b[i].querySelector('a');
+        if (!link || !laLink) return;
+        var current = /(^| )current-menu-item( |$)/.test(li.className);
+        li.className = b[i].className.replace(/\s*current-menu-item/g, '') + (current ? ' current-menu-item' : '');
+        link.setAttribute('href', laLink.getAttribute('href'));
+        link.innerHTML = laLink.innerHTML;
+      });
+    });
+
+    /* any other link to this page keeps the Los Angeles marker */
+    list(document, 'a[href]').forEach(function (a) {
+      if (/^https?:\/\/(www\.)?thebolditalic\.com\/about\/?$/.test(a.href)) a.href = a.href.replace(/\/?$/, '/') + '#la';
+    });
+  }
+  function start() { laPage.then(swap).catch(function () {}).then(show); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>

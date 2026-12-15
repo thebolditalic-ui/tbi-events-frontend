@@ -1,0 +1,15 @@
+<!-- TBI: Los Angeles header on shared pages (added 2026-12-15). About Us, staff, pitching and policies serve both cities.
+     Opened with "#la" on the end, which is how Los Angeles pages link to them, they wear the Los Angeles header. On pages
+     that already have it, this keeps those links tagged. San Francisco pages skip it. The work is done by
+     events.thebolditalic.com/assets/la-header.js (GitHub: tbi-events-frontend). -->
+<style>html.tbi-la:not(.tbi-la-on) .logo img, html.tbi-la:not(.tbi-la-on) .body-background img, html.tbi-la:not(.tbi-la-on) nav.main-nav ul.menu { visibility: hidden; }</style>
+<script>
+(function () {
+  var d = document, r = d.documentElement;
+  function show() { r.className += ' tbi-la-on'; }
+  function load() { var s = d.createElement('script'); s.src = 'https://events.thebolditalic.com/assets/la-header.js'; s.onerror = show; d.head.appendChild(s); }
+  if (location.hash === '#la') { r.className += ' tbi-la'; setTimeout(show, 4000); load(); }   /* never hidden for long, whatever happens */
+  else d.addEventListener('DOMContentLoaded', function () { if (d.querySelector('#header .logo a[href$="/la/"]')) load(); });
+})();
+</script>
+<!-- /TBI Los Angeles header -->
