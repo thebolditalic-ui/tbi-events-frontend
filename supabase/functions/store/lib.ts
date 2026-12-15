@@ -85,9 +85,13 @@ export async function limit(req: Request, what: string, max: number) {
 const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 export const key = () => b64(crypto.getRandomValues(new Uint8Array(32)));
 export const code = () => "TBI-" + [...crypto.getRandomValues(new Uint8Array(5))].map((x) => "23456789ABCDEFGHJKMNPQRSTUVWXYZ"[x % 31]).join("");
-export const slugify = (s: string, max = 60) =>
-  s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[’']/g, "").replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, max).replace(/-+$/, "") || "ad";
+// "Café Señor’s Ice & Crème" to "cafe-senors-ice-and-creme". A long one ends on a whole word.
+export const slugify = (s: string, max = 60) => {
+  const all = s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[’']/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  if (all.length <= max) return all || "ad";
+  const cut = all.slice(0, max + 1).replace(/-[^-]*$/, "");
+  return cut.length <= max ? cut : all.slice(0, max);
+};
 
 // ---------------------------------------------------------------- dates, always San Francisco's
 const PT = "America/Los_Angeles";
