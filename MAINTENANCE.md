@@ -36,6 +36,8 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   code injection with `page-la-advertise` in place of `page-advertise`, and its card says `data-city="la"`, which is how
   the script knows. Words that differ sit side by side in `store/menu.html` as `data-in="sf"` and `data-in="la"`.
   A change to the Ghost copies of the card or code injection has to be made on both pages.
+  The About page serves both cities (`/about/#la` borrows the LA header). Its script, in that page's code injection, also
+  turns its "Advertise with us" link into the LA one when it's opened that way.
 - **Private pages stay here:** `events.thebolditalic.com/advertise/order`, `/fix`, `/review` and `/offer` (receipts,
   fixes, Saul's approve buttons, writers' offers) are `advertise.html`, which loads the same script. Their links carry
   private keys, so they stay off the main site, where ad and analytics scripts run. An LA order's links end in `&city=la`,
