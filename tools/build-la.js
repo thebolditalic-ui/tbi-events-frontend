@@ -122,9 +122,9 @@ const SWAPS = [
   ['featured slots table', '/rest/v1/featured_slots?', '/rest/v1/la_featured_slots?', 1],
   /* Pinned editor's picks from the ad store: each calendar shows only its own city's. */
   ['pinned picks', "var PIN_CITY = 'sf';", "var PIN_CITY = 'la';", 1],
-  /* The two pills under the intro open the ad store already set to Los Angeles, so a listing lands on this calendar. */
-  ['pill: list an event', 'https://www.thebolditalic.com/advertise/#listing"', 'https://www.thebolditalic.com/advertise/?city=la#listing"', 1],
-  ['pill: advertise', 'https://www.thebolditalic.com/advertise/"', 'https://www.thebolditalic.com/advertise/?city=la"', 1],
+  /* The two pills under the intro open the ad store's Los Angeles page (a Ghost page tagged #la, like la-maps). */
+  ['pill: list an event', 'https://www.thebolditalic.com/advertise/#listing"', 'https://www.thebolditalic.com/la-advertise/#listing"', 1],
+  ['pill: advertise', 'https://www.thebolditalic.com/advertise/"', 'https://www.thebolditalic.com/la-advertise/"', 1],
   /* This one had been typed straight into la.html; it lives here now so a rebuild keeps it. */
   ['live reader address', "path: 'events.thebolditalic.com/' + slug + '/',",
     "path: 'events.thebolditalic.com/la/' + slug + '/', // LA listings live under /la/; the dashboard links to this path", 1],

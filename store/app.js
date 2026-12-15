@@ -1,5 +1,6 @@
-/* THE AD STORE. One script, two homes:
+/* THE AD STORE. One script, three homes:
      www.thebolditalic.com/advertise/         the menu, the order forms and Talk to Saul. It's a Ghost page that only loads this file.
+     www.thebolditalic.com/la-advertise/      the same under the Los Angeles header. Its card says data-city="la", and everything here follows from that.
      events.thebolditalic.com/advertise/...   receipts, fixes, Saul's approve buttons and writers' offers. Those links carry private
                                               keys, so they stay off the main site, where ad and analytics scripts run.
    Everything is drawn in a shadow root, a sealed box the main site's styles can't reach into.
@@ -8,7 +9,8 @@
   'use strict';
   var host = document.getElementById('tbi-store'); if (!host || host.shadowRoot) return;
   var FILES = new URL((document.currentScript && document.currentScript.src) || 'https://events.thebolditalic.com/').origin;      // pictures live next to this file
-  var HOME = host.getAttribute('data-home') || 'https://www.thebolditalic.com/advertise/', PRIVATE = host.getAttribute('data-private') || 'https://events.thebolditalic.com/advertise/';
+  var CITY = host.getAttribute('data-city') === 'la' ? 'la' : 'sf';          // which edition this page belongs to
+  var HOMES = { sf: host.getAttribute('data-home') || 'https://www.thebolditalic.com/advertise/', la: host.getAttribute('data-home-la') || 'https://www.thebolditalic.com/la-advertise/' }, PRIVATE = host.getAttribute('data-private') || 'https://events.thebolditalic.com/advertise/';
   var API = 'https://scawgrjcjgcmvsimvash.supabase.co/functions/v1/store', IMG = FILES + '/assets/store/', TITLE = document.title;
   if (!document.querySelector('link[data-tbi-store]')) {                     // the italics and the heaviest weight, which the main site doesn't load
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-tbi-store', ''); l.href = 'https://fonts.bunny.net/css?family=playfair-display:400,400i,700,800,800i,900,900i&display=swap'; document.head.appendChild(l);
@@ -20,15 +22,13 @@
 
   /* ---------- addresses. At home the pages are #classified, #feature and so on; the private ones are real paths. ---------- */
   var OPEN = { listing: 1, classified: 1, 'photo-story': 1, feature: 1, talk: 1 }, atHome = !/^\/advertise\/+[a-z]/.test(location.pathname), query = new URLSearchParams(location.search);
+  if (atHome && CITY === 'sf' && query.get('city') === 'la') return location.replace(HOMES.la + location.hash);       // how the Los Angeles calendar linked here for its first hour
   function here() { if (!atHome) return location.pathname.replace(/^\/advertise\/+|\/+$/g, ''); var x = location.hash.replace(/^#\/?/, ''); return OPEN[x] ? x : ''; }
-  var to = function (p, la) { return (atHome ? '' : HOME + (la ? '?city=la' : '')) + (p || atHome ? '#' + (p || '') : ''); }, page = here(), menuY = 0, turn = 0;
-  /* Which calendar? The Los Angeles calendar links here with ?city=la, and the address keeps up when somebody switches, so a reload lands in the same place. */
-  var cityHere = function () { return query.get('city') === 'la' ? 'la' : 'sf'; };
-  function setCity(c) {
-    V.city = c; if (!atHome) return;
-    if (c === 'la') query.set('city', 'la'); else query.delete('city');
-    var s = query.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash);
-  }
+  var to = function (p) { return (atHome ? '' : HOMES[CITY]) + (p || atHome ? '#' + (p || '') : ''); }, page = here(), menuY = 0, turn = 0;
+  /* A private page: receipt, fix, the included classified. city=la puts it under the Los Angeles header. */
+  var priv = function (p, key, la) { return PRIVATE + p + '?o=' + encodeURIComponent(key || '') + ((la === undefined ? CITY === 'la' : la) ? '&city=la' : ''); };
+  /* Somebody who just followed a link starts in this page's city, whatever an old draft says. A reload keeps what they picked. */
+  var landed = atHome && ((window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type || 'navigate') === 'navigate';
   var h = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var usd = function (c) { return '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 }); };
   var num = function (n) { return Number(n).toLocaleString('en-US'); };
@@ -53,8 +53,8 @@
     return !some && n < round && n >= round * 0.985 ? 'nearly ' + num(round) : 'more than ' + num(Math.floor(n / 1000) * 1000);
   }
   function fillMenu() {
-    var k = function (n) { return num(Math.floor(n / 1000) * 1000); }, f = M.crowd || {};
-    var x = { subscribers: num(M.subscribers), x: k(f.x), facebook: k(f.facebook), instagram: k(f.instagram), threads: k(f.threads), crowd: crowd(), Crowd: crowd().replace(/^./, function (c) { return c.toUpperCase(); }), views: num(M.views), classified: usd(M.prices.classified), photo: usd(M.prices.photo), feature: usd(M.prices.feature), events: M.events >= 100 ? num(Math.floor(M.events / 50) * 50) : '' };
+    var k = function (n) { return num(Math.floor(n / 1000) * 1000); }, f = M.crowd || {}, up = CITY === 'la' ? M.events_la : M.events;      // each edition counts its own calendar
+    var x = { subscribers: num(M.subscribers), x: k(f.x), facebook: k(f.facebook), instagram: k(f.instagram), threads: k(f.threads), crowd: crowd(), Crowd: crowd().replace(/^./, function (c) { return c.toUpperCase(); }), views: num(M.views), classified: usd(M.prices.classified), photo: usd(M.prices.photo), feature: usd(M.prices.feature), events: up >= 100 ? num(Math.floor(up / 50) * 50) : '' };
     $$('[data-x]').forEach(function (el) { var v = x[el.getAttribute('data-x')]; if (v) el.textContent = v; });
     $$('[data-if="maps"]').forEach(function (el) { el.hidden = !M.maps.length; });
   }
@@ -62,7 +62,7 @@
   /* ---------- form pieces ---------- */
   var V = {}, P = null, step = 'details', order = null, busy = 0;            // V: what's been typed. P: which product. order: the buyer's key
   var gift = null;                                                           // the paid order this classified comes with, when there is one
-  var KEY = function () { return 'tbi-store-' + (gift ? 'ad' : P); };
+  var DRAFT = 'tbi-store-' + (CITY === 'la' ? 'la-' : ''), KEY = function () { return DRAFT + (gift ? 'ad' : P); };
   function save() { try { sessionStorage.setItem(KEY(), JSON.stringify(V)); } catch (e) {} }
   function load() { try { return JSON.parse(sessionStorage.getItem(KEY())) || {}; } catch (e) { return {}; } }
   function field(id, label, o) {
@@ -204,7 +204,7 @@
   }
   function titleBar(sub, withSteps) {
     var w = WORD[P], n = step === 'pay' ? 2 : 1;
-    return '<a class="back" href="' + (gift ? PRIVATE + 'order?o=' + h(query.get('o')) + '">Back to your order' : to('') + '">Back to the menu') + '</a><div class="title"><h1><span class="big ' + w[1] + '">' + w[0] + '</span> <span class="sub">' + sub + '</span></h1>' + (withSteps ? '<ol class="steps" aria-label="Steps">' + ['Details', 'Pay', 'Booked'].map(function (x, i) { return '<li' + (i + 1 === n ? ' aria-current="step"' : '') + '>' + (i + 1) + '. ' + x + '</li>'; }).join('') + '</ol>' : '') + '</div>';
+    return '<a class="back" href="' + (gift ? h(priv('order', query.get('o'))) + '">Back to your order' : to('') + '">Back to the menu') + '</a><div class="title"><h1><span class="big ' + w[1] + '">' + w[0] + '</span> <span class="sub">' + sub + '</span></h1>' + (withSteps ? '<ol class="steps" aria-label="Steps">' + ['Details', 'Pay', 'Booked'].map(function (x, i) { return '<li' + (i + 1 === n ? ' aria-current="step"' : '') + '>' + (i + 1) + '. ' + x + '</li>'; }).join('') + '</ol>' : '') + '</div>';
   }
   var fix = null;                                                             // the order being fixed, when Saul asked for a change
   function top() { var y = host.getBoundingClientRect().top + window.scrollY - 12; if (window.scrollY > y || !atHome) window.scrollTo(0, atHome ? y : 0); }
@@ -247,7 +247,7 @@
       if (fix) { done('Thank you.', 'Saul will take another look. Your spot is still yours.', []); busy = 0; return; }
       if (d.go) { order = d.o; V.o = d.o; save(); location.href = d.go; return; }
       try { sessionStorage.removeItem(KEY()); } catch (e) {}
-      location.href = PRIVATE + 'order?o=' + encodeURIComponent(d.o || '');
+      location.href = priv('order', d.o, V.city === 'la');
     }).catch(function (e) {
       if (mine !== turn) return;
       busy--; buttons();
@@ -267,7 +267,7 @@
   flow.addEventListener('submit', function (e) { e.preventDefault(); });
   flow.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !flow.contains(b)) return;
-    if (b.hasAttribute('data-seg')) { var sk = b.getAttribute('data-seg'), sv = b.getAttribute('data-v'); if (sk === 'city') setCity(sv); else V[sk] = sv; if (P) { save(); draw(true); } else talkDraw(true); return; }
+    if (b.hasAttribute('data-seg')) { V[b.getAttribute('data-seg')] = b.getAttribute('data-v'); if (P) { save(); draw(true); } else talkDraw(true); return; }
     var go = b.getAttribute('data-go'); if (go === 'pay') { if (check()) { step = 'pay'; V.pay = V.pay || 'card'; draw(); history.pushState({ step: 'pay' }, ''); } return; }
     if (go === 'details') { if (history.state && history.state.step === 'pay') history.back(); else { step = 'details'; draw(); } return; }
     if (b.hasAttribute('data-send') && P) { if (step === 'pay' || check()) send(); }
@@ -282,18 +282,18 @@
   var lower = function (s) { return s.replace(/^Week/, 'the week'); };
   var pinLine = function (o) { return ' It goes to the top of ' + ourCal(o) + ' too, as a pinned editor’s pick, and stays there ' + (o.kind === 'place' ? 'for a month.' : 'until it’s over or for a month.') + (o.details.map_name ? ' Your pin goes on our ' + h(o.details.map_name) + ' the same day.' : ''); };
   function orderPage(o) {
-    var t = h(o.title), e = h(o.email), paid = ['review', 'changes', 'approved', 'ran', 'done'].indexOf(o.status) >= 0, run = h(o.run), p = o.product, mineKey = h(query.get('o')), adLine = o.ad === undefined ? null : ['Your classified', !o.ad ? 'A photo, forty words and a button in our email, then pinned to the top of our calendar. It comes with this, so there’s nothing more to pay.' : (o.ad.status === 'changes' ? 'Saul has a note for you.' : 'It runs ' + h(o.ad.run) + '.') + ' <a href="' + PRIVATE + 'order?o=' + h(o.ad.key) + '">See it</a>'], adBtn = o.ad === false ? '<a class="btn ink" href="' + PRIVATE + 'ad?o=' + mineKey + '">Write your classified</a>' : '', again = PRIVATE + SLUG[p] + '?o=' + h(query.get('o'));
-    if (o.status === 'changes') return done('One thing to fix.', 'Saul has a note about ' + t + ': ' + h(o.note), [], '<a class="btn ink" href="' + PRIVATE + 'fix?o=' + h(query.get('o')) + '">Fix it</a>');
+    var t = h(o.title), e = h(o.email), paid = ['review', 'changes', 'approved', 'ran', 'done'].indexOf(o.status) >= 0, run = h(o.run), p = o.product, adLine = o.ad === undefined ? null : ['Your classified', !o.ad ? 'A photo, forty words and a button in our email, then pinned to the top of our calendar. It comes with this, so there’s nothing more to pay.' : (o.ad.status === 'changes' ? 'Saul has a note for you.' : 'It runs ' + h(o.ad.run) + '.') + ' <a href="' + h(priv('order', o.ad.key)) + '">See it</a>'], adBtn = o.ad === false ? '<a class="btn ink" href="' + h(priv('ad', query.get('o'))) + '">Write your classified</a>' : '', again = h(priv(SLUG[p], query.get('o')));
+    if (o.status === 'changes') return done('One thing to fix.', 'Saul has a note about ' + t + ': ' + h(o.note), [], '<a class="btn ink" href="' + h(priv('fix', query.get('o'))) + '">Fix it</a>');
     if (o.status === 'pending') return done('Almost.', 'We’re holding ' + (run ? lower(run) : 'your spot') + ' for a few minutes, but we haven’t seen a payment yet. If you just paid, give it a minute and reload this page.', [], '<a class="btn ink" href="' + again + '">Finish paying</a>');
     if (o.status === 'expired') return done('That one timed out.', 'We never got a payment for ' + t + ', so the spot went back on the shelf. Nothing was charged.', [], '<a class="btn ink" href="' + again + '">Try again</a>');
     if (o.status === 'refunded') return done('Refunded.', 'All ' + h(o.total) + ' for ' + t + ' went back to your card. It can take five to ten days to show up.', []);
-    if (o.status === 'declined' && o.from) return done('Not that one.', 'We’re not running this ad, but you still have a classified coming. Check your email for a note from us.', [], '<a class="btn ink" href="' + PRIVATE + 'ad?o=' + h(o.from.key) + '">Write another one</a>');
+    if (o.status === 'declined' && o.from) return done('Not that one.', 'We’re not running this ad, but you still have a classified coming. Check your email for a note from us.', [], '<a class="btn ink" href="' + h(priv('ad', o.from.key)) + '">Write another one</a>');
     if (o.status === 'declined') return done('Not this time.', 'We’re not running ' + t + '. Check your email for a note from us.', []);
-    if (p === 'listing') return o.event ? done('You’re up.', t + ' is on ' + ourCal(o) + '.', [['Want more eyes on it?', 'The same event, near the top of our next email and pinned to the top of the calendar. We have more than ' + num(M.subscribers) + ' subscribers.']], '<a class="btn ink" href="' + h(o.event) + '">See your listing</a><a class="btn" href="' + to('classified', o.details.city === 'la') + '">Make it a classified, ' + usd(M.prices.classified) + '</a>')
-      : done('Got it.', 'We’ll look over ' + t + ' and email ' + e + ' when it’s up.', [['Want more eyes on it?', 'The same event, near the top of our next email and pinned to the top of the calendar. We have more than ' + num(M.subscribers) + ' subscribers.']], '<a class="btn" href="' + to('classified', o.details.city === 'la') + '">Make it a classified, ' + usd(M.prices.classified) + '</a>');
+    if (p === 'listing') return o.event ? done('You’re up.', t + ' is on ' + ourCal(o) + '.', [['Want more eyes on it?', 'The same event, near the top of our next email and pinned to the top of the calendar. We have more than ' + num(M.subscribers) + ' subscribers.']], '<a class="btn ink" href="' + h(o.event) + '">See your listing</a><a class="btn" href="' + to('classified') + '">Make it a classified, ' + usd(M.prices.classified) + '</a>')
+      : done('Got it.', 'We’ll look over ' + t + ' and email ' + e + ' when it’s up.', [['Want more eyes on it?', 'The same event, near the top of our next email and pinned to the top of the calendar. We have more than ' + num(M.subscribers) + ' subscribers.']], '<a class="btn" href="' + to('classified') + '">Make it a classified, ' + usd(M.prices.classified) + '</a>');
     var first = ['Today', paid ? 'Your receipt is on its way to ' + e + '.' : 'Your invoice is on its way to ' + e + '. Pay it by ' + h(o.held) + ' and the date is yours.'], head = paid ? 'You’re booked.' : 'Your date is held.', btn = !paid && o.invoice ? '<a class="btn ink" href="' + h(o.invoice) + '">Pay the invoice</a>' : '';
     if (o.status === 'ran' || o.status === 'done') return done('It’s out.', t + ' ran.' + (o.status === 'ran' ? ' We’ll send you the numbers in a week.' : ' Your numbers are in your inbox.'), adLine ? [adLine] : [], adBtn + (o.url ? '<a class="btn ink" href="' + h(o.url) + '">See it</a>' : ''));
-    if (o.from) return done('Got it.', 'Your classified runs ' + run + '.', [['Before then', 'We read it. If something needs fixing, we’ll write to ' + e + '.'], [run, 'It goes out in the email.' + pinLine(o)], ['A week later', 'We send you the numbers.']], '<a class="btn" href="' + PRIVATE + 'order?o=' + h(o.from.key) + '">See your ' + BIG[o.from.product] + '</a>');
+    if (o.from) return done('Got it.', 'Your classified runs ' + run + '.', [['Before then', 'We read it. If something needs fixing, we’ll write to ' + e + '.'], [run, 'It goes out in the email.' + pinLine(o)], ['A week later', 'We send you the numbers.']], '<a class="btn" href="' + h(priv('order', o.from.key)) + '">See your ' + BIG[o.from.product] + '</a>');
     if (p === 'classified') return done(head, 'Your classified runs ' + run + '.', [first, ['Two days before', 'We’ve read it by now. If something needs fixing, we’ve written to you.'], [run, 'It goes out in the email.' + pinLine(o)], ['A week later', 'We send you the numbers.']], btn);
     if (p === 'photo') return done(head, 'Your photo story runs ' + lower(run) + '.', [first].concat(adLine ? [adLine] : [], [['In a few days', 'We send you a draft so you can fix any facts.'], [run, 'It goes up on Facebook with you tagged, and on X, Instagram and Threads.'], ['A week later', 'We send you the numbers.']]), btn + adBtn);
     return done(head, 'A writer is coming to see ' + t + '.', [first].concat(adLine ? [adLine] : [], [['Within three business days', o.visit ? 'Done. It’s ' + h(o.visit) + '.' : 'We confirm one of your two dates and introduce you to your writer.'], ['The visit', 'They ask for ' + h(String(o.details.ask || '').replace(/,.*$/, '')) + '. You do what you normally do.'], ['About a week later', 'You get a draft so you can fix any facts. Then it runs, and goes out to the whole list.'], ['A week after that', 'We send you the numbers.']]), btn + adBtn);
@@ -304,14 +304,14 @@
     var y = window.scrollY, call = V.how === 'call';
     flow.innerHTML = '<a class="back" href="' + to('') + '">Back to the menu</a><div class="title"><h1 class="plain">Talk to Saul</h1><p class="say">Bigger idea, odd idea, or a question about any of this. He answers these himself.</p></div><p class="oops" id="oops" role="alert"></p><form style="max-width:640px" novalidate>'
       + group('How do you want to talk?', seg('how', [['write', 'Write to him'], ['call', 'Get a call']])) + group('What have you got?', field('idea', 'The short version', { rows: 5 }))
-      + (call ? group('Pick a time', '<div class="choices">' + M.calls.map(function (c) { return radio('at', c.at, h(c.label), '15 minutes'); }).join('') + '</div><p class="help" style="margin:0;font:14px/1.45 var(--ui);color:var(--mute)">San Francisco time.</p>' + field('phone', 'Your phone number', { type: 'tel', more: ' autocomplete="tel"' }), '', 'at') : '')
+      + (call ? group('Pick a time', '<div class="choices">' + M.calls.map(function (c) { return radio('at', c.at, h(c.label), '15 minutes'); }).join('') + '</div><p class="help" style="margin:0;font:14px/1.45 var(--ui);color:var(--mute)">' + (CITY === 'la' ? 'Los Angeles' : 'San Francisco') + ' time.</p>' + field('phone', 'Your phone number', { type: 'tel', more: ' autocomplete="tel"' }), '', 'at') : '')
       + youGroup() + '<button type="submit" class="btn ink" data-talk>' + (call ? 'Book the call' : 'Send it') + '</button></form>';
     if (keep) window.scrollTo(0, y); else top();
     $('form', flow).onsubmit = function (e) {
       e.preventDefault(); if (busy) return; $$('.err').forEach(function (x) { x.textContent = ''; });
       if (call && !V.at) return show('at', 'Pick a time.');
       var b = $('[data-talk]'); busy++; b.disabled = true;
-      api('talk', V).then(function (d) { busy = 0; done(d.when ? 'It’s a date.' : 'Got it.', d.when ? 'Saul will call you at ' + h(V.phone) + ' on ' + h(d.when.replace(/, ([^,]+)$/, ' at $1')) + (/\.$/.test(d.when) ? '' : '.') + ' The invite is on its way to ' + h(V.email) + '.' : 'Saul will write back to ' + h(V.email) + ' himself.', []); })
+      api('talk', Object.assign({ city: CITY }, V)).then(function (d) { busy = 0; done(d.when ? 'It’s a date.' : 'Got it.', d.when ? 'Saul will call you at ' + h(V.phone) + ' on ' + h(d.when.replace(/, ([^,]+)$/, ' at $1')) + (/\.$/.test(d.when) ? '' : '.') + ' The invite is on its way to ' + h(V.email) + '.' : 'Saul will write back to ' + h(V.email) + ' himself.', []); })
         .catch(function (x) { busy = 0; b.disabled = false; if (x.field === 'at') menu(true).then(function () { V.at = ''; talkDraw(true); show('at', x.message); }); else show(x.field, x.message); });
     };
   }
@@ -322,6 +322,7 @@
     if (o.product === 'listing' || o.product === 'classified') { if (o.kind === 'place') { add('Address', d.address); add('Map', d.map_name); } else { add('When', span(d.starts, d.ends) + (d.time ? ', ' + clock(d.time) : '')); add('Where', [d.venue, d.address].filter(Boolean).join(', ')); add('Kind', d.category); add('Price', d.price); } add('Link', d.link); if (o.product === 'listing') add('Blurb', d.blurb); if (d.city === 'la') add('Calendar', 'Los Angeles'); }
     if (o.product === 'photo') { add('Address', d.address); add('Opened', d.opened); add('Facebook page', d.page); add('The good parts', d.story); }
     if (o.product === 'feature') { add('Where', d.where); add('First choice', d.d1_said); add('Second choice', d.d2_said); add('Ask for', d.ask); add('Notes', d.notes); add('Photographer', d.photographer ? 'Yes' : 'No'); }
+    if ((o.product === 'photo' || o.product === 'feature') && d.city === 'la') add('City', 'Los Angeles');
     return '<dl class="facts">' + r.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + (/^https?:/.test(x[1]) ? '<a href="' + h(x[1]) + '" target="_blank" rel="noopener">' + h(x[1]) + '</a>' : h(x[1])) + '</dd>'; }).join('') + '</dl>';
   }
   function reviewPage(o, mode) {
@@ -372,15 +373,20 @@
     run();
   }
   function run() { var mine = ++turn; menu(page !== '').then(function () { if (mine !== turn) return; fillMenu(); if (page) return show1(); }).catch(function (e) { if (mine === turn && page) lost(e); }); }
+  function astray(o) {                                                        // an LA order opened without city=la on the link: same page again, under the right header
+    if (atHome || CITY === 'la' || query.get('city') || !o.details || o.details.city !== 'la') return false;
+    location.replace(location.pathname + location.search + '&city=la' + location.hash); return true;
+  }
   function show1() {
     var prod = Object.keys(SLUG).filter(function (k) { return SLUG[k] === page; })[0];
     if (prod) {
-      P = prod; V = load(); order = query.get('o') || V.o || null; V.kind = V.kind === 'place' && P === 'classified' ? 'place' : 'event'; V.city = atHome ? cityHere() : V.city || 'sf';
+      P = prod; V = load(); order = query.get('o') || V.o || null; V.kind = V.kind === 'place' && P === 'classified' ? 'place' : 'event'; V.city = atHome && (landed || P === 'photo' || P === 'feature') ? CITY : V.city || CITY; landed = false;
       if (!picked()) { var s = (P === 'photo' ? M.weeks : P === 'classified' ? M.emails : []).filter(function (x) { return x.left; })[0]; V.slot = s ? String(s.id) : ''; }
       document.title = { listing: 'List an event', classified: 'Book a classified', photo: 'Book a photo story', feature: 'Book a feature' }[P] + ' — The Bold Italic';
       if (!M.open || M.off.indexOf(P) >= 0) return stop('Not right now.', 'We’re not taking these at the moment. <a href="' + to('talk') + '">Talk to Saul</a> and he’ll sort you out.');
       if (M.prices[P] && !M.card) return stop('Almost open.', 'We’re setting up card payments. <a href="' + to('talk') + '">Talk to Saul</a> and he’ll book you in himself.');
       if (order && query.get('o')) return api('mine', { o: order }).then(function (o) {                    // back from Stripe without paying
+        if (astray(o)) return;
         if (['pending', 'expired'].indexOf(o.status) < 0) return orderPage(o);
         if (!V.name) V = Object.assign({}, o.details, { name: o.title, kind: o.kind, photos: o.photos, slot: String(o.slot || ''), you: o.name, email: o.email, pay: 'card' });
         if (picked() || P === 'feature') { V.pay = V.pay || 'card'; step = 'pay'; }
@@ -392,17 +398,19 @@
       return draw();
     }
     if (page === 'talk') { document.title = 'Talk to Saul — The Bold Italic'; V = { how: query.get('how') === 'call' || !query.get('how') ? 'call' : 'write' }; if (!M.calls.length) V.how = 'write'; return talkDraw(); }
-    if (page === 'order') return api('mine', { o: query.get('o') }).then(function (o) { if (query.get('paid')) { try { sessionStorage.removeItem('tbi-store-' + o.product); } catch (e) {} } orderPage(o); });
+    if (page === 'order') return api('mine', { o: query.get('o') }).then(function (o) { if (query.get('paid')) { try { sessionStorage.removeItem(DRAFT + o.product); } catch (e) {} } if (!astray(o)) orderPage(o); });
     if (page === 'ad') return api('mine', { o: query.get('o') }).then(function (o) {                         // writing the classified that came with something bigger
+      if (astray(o)) return;
       if (o.ad === undefined) return orderPage(o);
-      if (o.ad) return location.replace(PRIVATE + 'order?o=' + encodeURIComponent(o.ad.key));
+      if (o.ad) return location.replace(priv('order', o.ad.key));
       P = 'classified'; gift = o; V = load(); document.title = 'Write your classified — The Bold Italic';
-      if (V.with !== query.get('o')) V = { with: query.get('o'), kind: o.product === 'photo' ? 'place' : 'event', name: o.title.slice(0, 90), address: o.details.address || '', venue: (o.details.where || '').slice(0, 120), city: /los angeles|hollywood|santa monica|pasadena|long beach|\b9[01]\d{3}\b/i.test((o.details.address || '') + (o.details.where || '')) ? 'la' : 'sf' };
+      if (V.with !== query.get('o')) V = { with: query.get('o'), kind: o.product === 'photo' ? 'place' : 'event', name: o.title.slice(0, 90), address: o.details.address || '', venue: (o.details.where || '').slice(0, 120), city: o.details.city === 'la' || /los angeles|hollywood|santa monica|pasadena|long beach|\b9[01]\d{3}\b/i.test((o.details.address || '') + (o.details.where || '')) ? 'la' : 'sf' };
       if (!picked()) { var s = M.emails.filter(function (x) { return x.left; })[0]; V.slot = s ? String(s.id) : ''; }
       save(); draw();
       if (!pic(0) && o.photos[0]) fetch(o.photos[0].url).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b && !pic(0) && gift) choose(0, b); }, function () {});      // start with a photo they already gave us
     });
     if (page === 'fix') return api('mine', { o: query.get('o') }).then(function (o) {
+      if (astray(o)) return;
       if (o.status !== 'changes') return orderPage(o);
       P = o.product; fix = o; V = Object.assign({}, o.details, { name: o.title, kind: o.kind, photos: o.photos, slot: o.slot, you: o.name, email: o.email }); V.city = V.city || 'sf'; document.title = 'Fix your ad — The Bold Italic'; draw();
     });
@@ -410,6 +418,7 @@
     if (page === 'offer') return api('offer', { w: query.get('w') }).then(offerPage);
     stop('Nothing here.', 'That page doesn’t exist. The menu does.');
   }
+  $$('[data-in]').forEach(function (el) { if (el.getAttribute('data-in') === CITY) el.hidden = false; else el.remove(); });      // the few words that differ by city
   if (page || !atHome) host.setAttribute('data-flow', '');
   run();
 })();

@@ -199,6 +199,17 @@
     },
     {
       "source": "/advertise/(.*)",
+      "has": [
+        {
+          "type": "query",
+          "key": "city",
+          "value": "la"
+        }
+      ],
+      "destination": "/la-advertise.html"
+    },
+    {
+      "source": "/advertise/(.*)",
       "destination": "/advertise.html"
     },
     {

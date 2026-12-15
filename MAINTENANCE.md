@@ -31,14 +31,20 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   `#feature` and `#talk`. A push here updates the page; nothing in Ghost needs touching. Copies of what's in Ghost:
   `store/ghost-card.html` (the HTML card) and `store/ghost-head.html` (the page's own code injection, which clears room
   for it, turns Mediavine off there, and holds the `noindex` line to delete once the store should be on Google).
+- **Los Angeles has its own copy:** https://www.thebolditalic.com/la-advertise/. It's a second Ghost page (slug
+  `la-advertise`) tagged `#la`, like `la-maps`, so the theme gives it the Los Angeles header and menu. Same script, same
+  code injection with `page-la-advertise` in place of `page-advertise`, and its card says `data-city="la"`, which is how
+  the script knows. Words that differ sit side by side in `store/menu.html` as `data-in="sf"` and `data-in="la"`.
+  A change to the Ghost copies of the card or code injection has to be made on both pages.
 - **Private pages stay here:** `events.thebolditalic.com/advertise/order`, `/fix`, `/review` and `/offer` (receipts,
   fixes, Saul's approve buttons, writers' offers) are `advertise.html`, which loads the same script. Their links carry
-  private keys, so they stay off the main site, where ad and analytics scripts run.
+  private keys, so they stay off the main site, where ad and analytics scripts run. An LA order's links end in `&city=la`,
+  and `vercel.json` serves those from `la-advertise.html`: the same shell under the Los Angeles header.
   `/advertise` itself, and the form addresses without an order key (`?o=`), redirect to the main site (`vercel.json`).
 - **Redirects on the main site:** `/advertising` and `/sponsor` lead to `/advertise/`. Until 2026-12-14 the Ghost
   redirects file sent all three to the homepage: `^/advertise/?$: /`, `^/advertising/?$: /`, `^/sponsor/?$: /`.
 - **To change words, looks or forms:** edit `store/menu.html`, `store/style.css` or `store/app.js`, run
-  `node tools/build-store.js`, push. Never edit `assets/store/store.js` or `advertise.html` by hand. It all draws inside
+  `node tools/build-store.js`, push. Never edit `assets/store/store.js`, `advertise.html` or `la-advertise.html` by hand. It all draws inside
   a shadow root, so the Ghost theme can't restyle it and it can't restyle the theme.
   The envelope and the people with phones are drawn by `store/art/spots.py` (how to run it is in `kit.py`). Four
   storefront pictures that were on the page briefly are kept in `store/art/unused/`.
@@ -60,7 +66,8 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 - **Two calendars:** the listing and classified forms ask "Which calendar?" and save it as `details.city` (`sf` or `la`).
   The engine files an approved Los Angeles event in `la_events`, under its part of town, and a San Francisco one in
   `events`. They never cross. Both calendars have two pills under the intro (`HEADER_PILLS` in `index.html`): the free
-  listing form and the store. `tools/build-la.js` points Los Angeles's at `/advertise/?city=la`, which presets the form.
+  listing form and the store. `tools/build-la.js` points Los Angeles's at `/la-advertise/`, where the form starts on
+  Los Angeles.
 - **Pinned editor's picks:** every paid ad gets one at the top of its own city's calendar, from the day its email goes out
   until the event is over, for a month at most. A place gets the month and links to its own site. A finished feature gets a
   second one, for the story. They come from `store_pins` (each has a `city`), which only hands out the ones running today,

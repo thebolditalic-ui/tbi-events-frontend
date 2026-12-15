@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by tools/build-store.js. These are the store's private pages: receipts, fixes, Saul's approve buttons and
+     writers' offers, under the Los Angeles header. The store itself lives at https://www.thebolditalic.com/la-advertise/ -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your order — The Bold Italic</title>
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="icon" href="https://www.thebolditalic.com/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link data-tbi-store href="https://fonts.bunny.net/css?family=playfair-display:400,400i,700,800,800i,900,900i&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --epcl-title-font-family: 'Playfair Display', 'Times New Roman', serif;
+      --epcl-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: Georgia, 'Times New Roman', serif;
+      --epcl-titles-color: #1E1B1B;
+      --bg-primary: #fff6e6;
+      --bg-card: rgb(237, 231, 223);
+      --bg-alt-row: rgb(237, 227, 213);
+      --bg-hover: rgba(255,214,130,0.18);
+      --epcl-text-color: #3B3A3A;
+      --epcl-secondary-color: #FFD682;
+      --epcl-border-color: #707070;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg-primary); color: var(--epcl-text-color); font-family: var(--epcl-font-family); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+    body.embedded { background: transparent; }
+    a { color: inherit; }
+
+    /* =============================================
+       Site Header — pixel-exact clone from thebolditalic.com
+       All CSS extracted directly from live page source
+       ============================================= */
+    body.embedded .site-header { display: none; }
+    body.embedded .body-background { display: none; }
+
+    /* ---- Banner background (absolute, behind everything) ---- */
+    .body-background {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      overflow: hidden;
+      z-index: -2;
+    }
+    .body-background::before {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(rgba(255,255,255,0) 0%, rgb(255,246,230) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .body-background img.fullwidth {
+      display: block;
+      width: calc(100% + 200px);
+      margin-left: -100px;
+      height: auto;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 65%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 65%);
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+    }
+
+    /* ---- Header wrapper ---- */
+    .site-header {
+      position: relative;
+      padding-top: 5px !important;
+      padding-bottom: 0 !important;
+    }
+    .site-header .menu-wrapper { text-align: center; padding: 70px 0 0; }
+    .site-header .grid-container {
+      box-sizing: content-box;
+      max-width: 1290px;
+      margin: 0 auto;
+      padding: 0 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    /* ---- Logo: centered, scale(2) on desktop ---- */
+    .site-header .logo { text-align: center; }
+    .site-header .logo a {
+      display: inline-block;
+      color: var(--epcl-titles-color);
+      vertical-align: middle;
+    }
+    .site-header .logo a:hover { transform: translateY(-2px); }
+    .site-header .logo a img {
+      display: block;
+      max-width: none !important;
+      height: auto !important;
+      margin: 0 auto;
+      transform-origin: center top;
+    }
+    @media (min-width: 992px) {
+      .site-header .logo a img { transform: scale(2) !important; }
+      .site-header .logo {
+        padding-bottom: 20px !important;
+        margin-top: -20px !important;
+      }
+    }
+    @media (max-width: 991px) {
+      .site-header .logo a img { transform: scale(1.25) !important; }
+    }
+
+    /* ---- Nav bar: white strip with black hairline borders ---- */
+    .site-header .main-nav {
+      margin-top: 70px !important;
+      padding: 2px 0 !important;
+      min-height: auto !important;
+      position: relative;
+      display: inline-block;
+      text-align: center;
+    }
+    /* Full-bleed white bar behind the nav */
+    .site-header .main-nav::before {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100vw;
+      background: #fff;
+      border-top: 1px solid #000;
+      border-bottom: 1px solid #000;
+      z-index: -1;
+    }
+    .site-header .main-nav ul.menu {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 0;
+      align-items: center;
+      justify-content: center;
+    }
+    .site-header .main-nav ul.menu > li {
+      padding: 10px 15px;
+    }
+    .site-header .main-nav ul.menu > li > a {
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: .06em;
+      font-size: 0.95rem;
+      line-height: 1;
+      color: #111 !important;
+      padding: 8px 8px;
+      position: relative;
+      text-decoration: none !important;
+      display: block;
+      white-space: nowrap;
+    }
+    /* Animated underline via ::after */
+    .site-header .main-nav ul.menu > li > a::after {
+      content: "";
+      position: absolute;
+      left: 8px; right: 8px; bottom: 4px;
+      height: 2px;
+      background: #111;
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform .18s ease-out;
+    }
+    .site-header .main-nav ul.menu > li > a:hover::after,
+    .site-header .main-nav ul.menu > li > a:focus::after {
+      transform: scaleX(1);
+    }
+    .site-header .main-nav ul.menu > li.current > a { color: #000 !important; }
+
+    /* ---- Sign In: hide anchor but keep li in flow (matches live site) ---- */
+    .epcl-nav-login a { display: none !important; }
+
+    /* ---- Search button: hidden on events page ---- */
+    .site-header .epcl-search-button {
+      display: none !important;
+    }
+
+    /* ---- Hamburger: hidden on desktop ---- */
+    .site-header .menu-mobile {
+      display: none;
+      background: none; border: none;
+      cursor: pointer; padding: 8px;
+    }
+    .site-header .menu-mobile svg { width: 28px; height: 28px; color: #3B3A3A; }
+
+    /* ---- Mobile (≤991px): hamburger left, logo center, search right ---- */
+    /* ---- Mobile slide-out nav (matches live site architecture) ---- */
+    /* The #wrapper pushes right when menu opens; banner stays fixed */
+    #wrapper {
+      transition: all 300ms ease;
+    }
+    nav.mobile-main-nav {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      height: 100%;
+      margin: 0;
+      width: 400px;
+      max-width: 85vw;
+      z-index: 100;
+      background: var(--bg-primary, #FFF6E6);
+      text-align: center;
+      padding: 60px 40px 40px;
+      box-sizing: border-box;
+      transform: translateX(-400px);
+      box-shadow: 0 3px 12px -1px rgba(7,10,25,.1), 0 22px 27px -20px rgba(7,10,25,.1);
+      transition: all 300ms ease;
+      opacity: 0;
+      visibility: hidden;
+      overflow: auto;
+    }
+    nav.mobile-main-nav .logo {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    nav.mobile-main-nav .logo img {
+      max-width: 170px;
+      height: auto;
+    }
+    nav.mobile-main-nav ul.menu {
+      list-style: none;
+      float: none;
+      padding: 50px 0;
+      margin: 0;
+      text-align: left;
+    }
+    nav.mobile-main-nav ul.menu > li {
+      display: block;
+      padding: 13px 0;
+    }
+    nav.mobile-main-nav ul.menu > li > a {
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      font-size: 17px;
+      line-height: 1.25;
+      font-weight: 400;
+      color: #1E1B1B;
+      text-decoration: none;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    nav.mobile-main-nav ul.menu > li > a:hover {
+      color: #000;
+    }
+    nav.mobile-main-nav li.epcl-nav-login { display: none; }
+    nav.mobile-main-nav .nav-login {
+      text-align: center;
+      margin-top: 20px;
+    }
+    nav.mobile-main-nav .nav-login a {
+      margin: 0 10px;
+      font-size: 16px;
+      text-decoration: none;
+      color: #1E1B1B;
+    }
+    nav.mobile-main-nav .nav-login .link-button {
+      display: none; /* Sign In hidden — same as live site */
+    }
+    nav.mobile-main-nav .nav-login .epcl-button {
+      display: inline-block;
+      padding: 7px 25px;
+      background: #e5ce9e;
+      color: #1E1B1B;
+      border-radius: 100px;
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: 0.1px;
+      text-decoration: none;
+      position: relative;
+      z-index: 2;
+      border: none;
+      transition: all 300ms ease;
+    }
+    nav.mobile-main-nav .nav-login .epcl-button::after {
+      content: '';
+      position: absolute;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      box-sizing: border-box;
+      border-radius: 100px;
+      border: 1px solid #707070;
+      z-index: -1;
+      pointer-events: none;
+      transform: translate(2px, 3px);
+      transition: all 0.2s ease-out;
+    }
+
+    /* Open state — triggered by epcl-menu-open on <html> */
+    .epcl-menu-open nav.mobile-main-nav {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+    .epcl-menu-open #wrapper {
+      transform: translateX(400px);
+    }
+    .epcl-menu-open body {
+      overflow: hidden;
+    }
+    /* Dark overlay */
+    div.menu-overlay {
+      position: fixed;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      z-index: 90;
+      background: #000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 300ms ease;
+    }
+    .epcl-menu-open div.menu-overlay {
+      opacity: 0.15;
+      visibility: visible;
+    }
+
+    @media (max-width: 991px) {
+      .site-header .menu-wrapper { padding: 11px 0 0; }
+      .site-header .logo { padding-bottom: 0 !important; margin-top: 0 !important; margin-left: 20px; }
+      .site-header .grid-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        padding: 14px 60px;
+        min-height: 56px;
+      }
+      /* Hamburger — pinned left */
+      .site-header .menu-mobile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        left: 15px;
+        top: 52%;
+        transform: translateY(-50%);
+        width: 48px; height: 48px;
+        z-index: 10;
+        cursor: pointer;
+      }
+      .site-header .menu-mobile svg { width: 34px; height: 34px; }
+      /* Search — hidden on events page */
+      .site-header .epcl-search-button { display: none; }
+      /* Desktop nav hidden on mobile */
+      .site-header .main-nav { display: none !important; }
+      /* Logo — centered, smaller scale */
+      .site-header .logo a img {
+        transform: scale(1.25) !important;
+      }
+      /* Banner: fade starts lower with more gradient on mobile */
+      .body-background img.fullwidth {
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 65%, transparent 145%) !important;
+        mask-image: linear-gradient(to bottom, #000 0%, #000 65%, transparent 145%) !important;
+      }
+    }
+    /* Hide mobile nav panel and hamburger on desktop */
+    @media (min-width: 992px) {
+      nav.mobile-main-nav { display: none; }
+      .site-header .menu-mobile { display: none; }
+    }
+    /* ---- 992 to 1200px wide: menu button instead of the menu bar (added 2026-12-13) ----
+       thebolditalic.com only shows the full menu from 1201px up. With MAPS the bar is about
+       1130px wide, so below that it ran off the right edge here. These values are the main
+       site's own for this range: 50px above the logo row, button 40px from the left and
+       centred on the logo row, 32px icon. */
+    @media (min-width: 992px) and (max-width: 1200px) {
+      .site-header .menu-wrapper { padding-top: 50px; }
+      .site-header .main-nav { display: none !important; }
+      nav.mobile-main-nav { display: block; }
+      .site-header .menu-mobile {
+        display: block;
+        position: absolute;
+        left: 40px;
+        top: calc(50% + 10px);   /* the logo row starts 20px higher here than on the main site; half of that */
+        transform: translateY(-50%);
+        margin-top: 2px;
+        padding: 0;
+        width: 32px; height: 30px;
+        line-height: 0;
+        z-index: 200;
+        cursor: pointer;
+      }
+      .site-header .menu-mobile svg { display: block; width: 32px; height: 32px; margin-top: -2px; color: #000; }
+    }
+    #tbi-store { min-height: 70vh; }
+    @media (max-width: 991px) { #tbi-store { padding-top: 18px; } }
+  </style>
+<style>
+    /* LA edition: header details matched to thebolditalic.com/la (see tools/build-la.js) */
+    .body-background.tbi-edition-cover img.fullwidth { aspect-ratio: 2000 / 463; height: auto; object-fit: cover; object-position: center top; }
+    .site-header .logo a { -webkit-transition: all 300ms ease; transition: all 300ms ease; }
+    .site-header .logo a img { -webkit-backface-visibility: hidden; backface-visibility: hidden; -webkit-transition: all 300ms ease; transition: all 300ms ease; }
+  </style>
+</head>
+<body>
+  <!-- Mobile slide-out nav (separate element, same as live site — outside #wrapper) -->
+  <nav class="mobile-main-nav" id="mobile-nav">
+    <div class="logo">
+      <a href="https://www.thebolditalic.com/la/">
+        <img src="https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2026/12/TheBoldItalic_LA_matched_v2.png" alt="The Bold Italic" width="170" height="60" decoding="async">
+      </a>
+    </div>
+    <ul class="menu">
+      <li class="nav-about-us"><a href="https://www.thebolditalic.com/about/#la">About Us</a></li>
+      <li class="nav-i-la"><a href="https://www.thebolditalic.com/tag/i-love-los-angeles/">I ❤️ LA</a></li>
+      <li class="nav-going-out current"><a href="https://events.thebolditalic.com/la/">Going Out</a></li>
+      <li class="nav-food-drink"><a href="https://www.thebolditalic.com/la-food-and-drink/">Food &amp; Drink</a></li>
+      <li class="nav-lgbtq"><a href="https://www.thebolditalic.com/la-lgbtq/">LGBTQ+</a></li>
+      <li class="nav-games"><a href="https://games.thebolditalic.com/la/">Games</a></li>
+      <li class="nav-maps"><a href="https://www.thebolditalic.com/la-maps/">Maps</a></li>
+      <li class="nav-get-our-newsletter"><a href="https://www.thebolditalic.com/#/portal/signup">Get Our Newsletter</a></li>
+      <li class="epcl-nav-login"><a href="https://www.thebolditalic.com/signin">Sign In</a></li>
+    </ul>
+    <div class="nav-login">
+      <a href="https://www.thebolditalic.com/signin" class="link-button">Sign In</a>
+      <a href="https://www.thebolditalic.com/subscribe" class="epcl-button">Subscribe</a>
+    </div>
+  </nav>
+  <!-- Dark overlay behind mobile nav -->
+  <div class="menu-overlay" id="menu-overlay"></div>
+
+  <!-- Banner background (absolute, behind everything — outside wrapper so it stays fixed) -->
+  <div class="body-background tbi-edition-cover">
+    <img loading="eager" fetchpriority="high" decoding="async" src="https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2026/12/LAcropped.png" alt="" class="fullwidth" width="1920" height="600">
+  </div>
+
+  <!-- start: #wrapper (pushes right when mobile menu opens) -->
+  <div id="wrapper">
+
+  <!-- Header: logo over banner + nav bar (exact structure from thebolditalic.com) -->
+  <header id="header" class="site-header classic">
+    <div class="menu-wrapper">
+      <div class="grid-container">
+
+        <div class="logo">
+          <a href="https://www.thebolditalic.com/la/">
+            <img src="https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2026/12/TheBoldItalic_LA_matched_v2.png" alt="The Bold Italic" width="170" height="60" decoding="async">
+          </a>
+        </div>
+
+        <nav class="main-nav" id="main-nav">
+          <ul class="menu">
+            <li class="nav-about-us"><a href="https://www.thebolditalic.com/about/#la">About Us</a></li>
+            <li class="nav-i-la"><a href="https://www.thebolditalic.com/tag/i-love-los-angeles/">I ❤️ LA</a></li>
+            <li class="nav-going-out current"><a href="https://events.thebolditalic.com/la/">Going Out</a></li>
+            <li class="nav-food-drink"><a href="https://www.thebolditalic.com/la-food-and-drink/">Food &amp; Drink</a></li>
+            <li class="nav-lgbtq"><a href="https://www.thebolditalic.com/la-lgbtq/">LGBTQ+</a></li>
+            <li class="nav-games"><a href="https://games.thebolditalic.com/la/">Games</a></li>
+            <li class="nav-maps"><a href="https://www.thebolditalic.com/la-maps/">Maps</a></li>
+            <li class="nav-get-our-newsletter"><a href="https://www.thebolditalic.com/#/portal/signup">Get Our Newsletter</a></li>
+            <li class="epcl-nav-login"><a href="https://www.thebolditalic.com/signin" class="epcl-login epcl-button">Sign In</a></li>
+          </ul>
+        </nav>
+
+        <!-- search button removed — not functional on events page -->
+
+        <div class="menu-mobile" id="menu-toggle" aria-label="Menu">
+          <svg class="icon ularge" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div style="clear:both"></div>
+      </div>
+    </div>
+  </header>
+
+  <main><div id="tbi-store" data-city="la"></div></main>
+  <noscript><p style="max-width:640px;margin:0 auto;padding:30px 20px;font:17px/1.6 Georgia,serif">This page needs JavaScript. Email <a href="mailto:saul@thebolditalic.com">saul@thebolditalic.com</a> and he’ll help you out.</p></noscript>
+  </div><!-- /#wrapper -->
+
+<script>
+// --- Mobile menu toggle (matches live site: epcl-menu-open on <html>) ---
+(function() {
+  var toggle = document.getElementById('menu-toggle');
+  var overlay = document.getElementById('menu-overlay');
+  var mobileNav = document.getElementById('mobile-nav');
+  function openMenu() { document.documentElement.classList.add('epcl-menu-open'); }
+  function closeMenu() { document.documentElement.classList.remove('epcl-menu-open'); }
+  function isOpen() { return document.documentElement.classList.contains('epcl-menu-open'); }
+  if (toggle) {
+    toggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (isOpen()) closeMenu(); else openMenu();
+    });
+  }
+  if (overlay) overlay.addEventListener('click', closeMenu);
+  if (mobileNav) {
+    mobileNav.querySelectorAll('a').forEach(function(a) {
+      a.addEventListener('click', closeMenu);
+    });
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeMenu();
+  });
+})();
+</script>
+<script src="/assets/store/store.js"></script>
+</body>
+</html>

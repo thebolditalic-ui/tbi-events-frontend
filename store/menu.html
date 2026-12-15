@@ -1,9 +1,11 @@
 <!-- THE MENU at thebolditalic.com/advertise. Change the words right here, then run: node tools/build-store.js
      Prices, dates and audience numbers marked data-x are filled in from the store's database when the page loads.
-     The words in this file are what shows if that ever fails, so keep them true. -->
+     The words in this file are what shows if that ever fails, so keep them true.
+     Los Angeles has its own copy of this page, at thebolditalic.com/la-advertise. Where the words differ, data-in="sf"
+     and data-in="la" sit side by side, and each page shows its own. -->
 <div class="hero">
   <h1>Advertise with The&nbsp;Bold&nbsp;Italic&nbsp;<svg class="star" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M12 1.5C12.8 8 16 11.2 22.5 12 16 12.8 12.8 16 12 22.5 11.2 16 8 12.8 1.5 12 8 11.2 11.2 8 12 1.5Z" fill="#f4b8a4" stroke="#1e1b1b" stroke-width="1.6" stroke-linejoin="round"/></svg></h1>
-  <p class="lede">Got a show, a shop, a bar or a strange idea? Pick how loud you want to be, pay here, and we’ll put it in front of San Francisco and the Bay&nbsp;Area. <span class="nb">(And also <a href="https://www.thebolditalic.com/la/">Los Angeles</a>.)</span></p>
+  <p class="lede">Got a show, a shop, a bar or a strange idea? Pick how loud you want to be, pay here, and we’ll put it in front of <span data-in="sf">San Francisco and the Bay&nbsp;Area. <span class="nb">(And also <a href="https://www.thebolditalic.com/la/">Los Angeles</a>.)</span></span><span data-in="la" hidden>Los Angeles and Southern&nbsp;California. <span class="nb">(And also <a href="https://www.thebolditalic.com/">San Francisco</a>.)</span></span></p>
 </div>
 
 <!-- Who you reach. The pictures are drawn by store/art/spots.py. -->
@@ -37,14 +39,14 @@
     <div class="name regular"><span>Regular</span><span>Free</span></div>
     <h2>A listing on our calendar</h2>
     <p>Your event, with a photo and a link to your tickets, next to everything else happening that day. We look it over, then it goes up.</p>
-    <p class="proof regular">More than <span data-x="events">400</span> events are on it right now.</p>
+    <p class="proof regular">More than <span data-in="sf" data-x="events">400</span><span data-in="la" data-x="events" hidden>200</span> events are on it right now.</p>
     <a class="btn" href="#listing">List an event</a>
   </div>
   <figure aria-label="A sample day on the calendar">
     <p class="dayhead">Saturday, January 9</p>
     <div class="row"><img src="/assets/store/accordion.webp" alt="" width="70" height="70" loading="lazy"><div><span class="pill" style="background:#cba6f7">Music</span><p class="t">Accordion Night</p><p class="m">7 p.m. at the Legion hall</p></div><span class="r">Free</span></div>
     <div class="row alt"><img src="/assets/store/show.webp" alt="" width="70" height="70" loading="lazy" style="object-position:60% 50%"><div><span class="pill" style="background:#cdd6f4">Theater</span><p class="t">Street Cleaning: The Musical</p><p class="m">8 p.m. at the Taraval Playhouse</p></div><span class="r">$25</span></div>
-    <div class="row"><img src="/assets/store/chili.webp" alt="" width="70" height="70" loading="lazy"><div><span class="pill" style="background:#fab387">Food &amp; Drink</span><p class="t">Chili Cook-Off for People Who Can’t Cook</p><p class="m">Noon at Ocean Beach</p></div><span class="r">$10</span></div>
+    <div class="row"><img src="/assets/store/chili.webp" alt="" width="70" height="70" loading="lazy"><div><span class="pill" style="background:#fab387">Food &amp; Drink</span><p class="t">Chili Cook-Off for People Who Can’t Cook</p><p class="m">Noon at <span data-in="sf">Ocean Beach</span><span data-in="la" hidden>Echo Park Lake</span></p></div><span class="r">$10</span></div>
   </figure>
 </section>
 
@@ -59,11 +61,11 @@
   <figure aria-label="A sample classified in the email">
     <div class="card mailbox">
       <p class="from"><b>The Bold Italic</b> to everyone on the list</p>
-      <p class="subj">What to do in San Francisco this week</p>
+      <p class="subj">What to do <span data-in="sf">in San Francisco </span>this week</p>
       <p class="txt">It’s January. Everyone has quit something. Here’s what’s worth putting on pants for.</p>
       <div class="ad"><span class="lab">Classified, sponsored</span><div class="in"><img src="/assets/store/show.webp" alt="" width="148" height="148" loading="lazy" style="object-position:60% 50%"><div><p class="t">Street Cleaning: The Musical</p><p class="m">Jan. 9 to 31 at the Taraval Playhouse</p><p class="b">One woman, one hatchback and a block that gets swept Tuesdays from 8 to 10 a.m. A new musical about love, debt and the tow yard. Drag matinee Sundays. Seats from $25, which is cheaper than the ticket.</p><span class="go">Get tickets</span></div></div></div>
       <p class="sub2">If you only do one thing</p>
-      <p class="txt" style="margin:0">Go stand in Golden Gate Park while it’s foggy and tell nobody where you are. It’s free. It takes an hour. You will come home nicer.</p>
+      <p class="txt" style="margin:0">Go <span data-in="sf">stand in Golden Gate Park while it’s foggy</span><span data-in="la" hidden>walk around the Silver Lake Reservoir while it’s hazy</span> and tell nobody where you are. It’s free. It takes an hour. You will come home nicer.</p>
     </div>
   </figure>
 </section>
