@@ -42,7 +42,7 @@ type Block =
   | { h: string } | { p: string } | { quote: string } | { ad: any } | { pics: any[] }
   | { btn: string; url: string; line?: boolean } | { facts: [string, string][] } | { num: number; of: string } | { small: string };
 // Text may hold [words](https://link). Everything else is escaped.
-const rich = (s: string) => esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+|mailto:[^)\s]+)\)/g, `<a href="$2" style="color:${INK};text-decoration:underline;text-decoration-color:#e07b5f">$1</a>`).replace(/\n/g, "<br>");
+const rich = (s: string) => esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+|mailto:[^)\s]+)\)/g, `<a href="$2" style="color:${INK};text-decoration:underline">$1</a>`).replace(/\n/g, "<br>");
 const bare = (s: string) => s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, "$1 ($2)");
 function html(title: string, blocks: Block[]) {
   const out = blocks.map((b) => {

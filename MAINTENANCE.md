@@ -40,6 +40,8 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 - **To change words, looks or forms:** edit `store/menu.html`, `store/style.css` or `store/app.js`, run
   `node tools/build-store.js`, push. Never edit `assets/store/store.js` or `advertise.html` by hand. It all draws inside
   a shadow root, so the Ghost theme can't restyle it and it can't restyle the theme.
+  The comic at the top is seven pictures drawn by the scripts in `store/art/` (how to run them is in `kit.py`). The four
+  tier names are painted into the art; the prices under them are live.
 - **Numbers:** prices, open dates, subscribers and X followers are typed in on the Orders tab. Facebook, Instagram and
   Threads followers refresh themselves every week.
 - **Saul:** `/orders` (Site menu) is `orders.html`. It reads the `store_*` tables in Supabase.
