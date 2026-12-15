@@ -76,17 +76,18 @@
     .rung > figure { flex: 1 1 min(500px, 100%); min-width: 0; margin: 0; }
     .name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; font-family: var(--serif); font-size: 28px; line-height: 1.2; }
     .name span:last-child { font-size: 21px; }
-    .rung h2 { margin: 6px 0 5px; font-size: 18px; line-height: 1.35; }
+    .rung h2, .loud h2 { margin: 6px 0 14px; padding-bottom: 11px; background: repeating-linear-gradient(to right, #707070 0 4px, transparent 4px 7px) left bottom / 100% 1px no-repeat; font-size: 18px; line-height: 1.35; }      /* the dashes under a story’s byline: 4 on, 3 off */
     .rung p { color: var(--text); } .rung .also { margin-top: 8px; }
-    .rung .proof { margin: 10px 0 18px; font-family: var(--serif); font-size: 17px; line-height: 1.4; color: var(--ink); text-wrap: balance; }
+    .rung .proof { margin: 10px 0 18px; font-family: var(--serif); font-size: 17px; line-height: 1.4; color: var(--ink); text-wrap: balance; } .rung .proof.regular { text-wrap: wrap; }
+    @media (min-width: 1060px) { .rung .proof.regular { font-size: 15.5px; } }      /* so the calendar link stays on the same line */
     .loud { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); background: var(--sun); scroll-margin-top: 10px; }
     .loud .wrap { padding: 38px 0 42px; }
     .loud .two { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px 60px; }
     .loud .two > div { flex: 1 1 min(380px, 100%); min-width: 0; }
     .loud .two > figure { flex: 1 1 min(460px, 100%); min-width: 0; margin: 0; }
-    .loud h2 { margin: 6px 0 5px; font-size: 18px; line-height: 1.35; }
     .loud p { margin: 0 0 12px; }
     .loud .proof { margin: 16px 0 20px; font-family: var(--serif); font-size: 17.5px; line-height: 1.45; }
+    .eg { margin: -9px 0 20px; padding: 0 0 0 19px; font-family: var(--serif); font-size: 16px; line-height: 1.4; color: var(--ink); } .eg li { padding: 3px 0; text-wrap: balance; } .loud .eg { margin: -10px 0 22px; }
     .loud .ln { display: block; } .loud .ln + .ln { margin-top: 5px; }
     .loud .small { margin: 14px 0 0; font-size: 15px; line-height: 1.5; }
     .loud b { font-family: var(--serif); font-weight: 900; }

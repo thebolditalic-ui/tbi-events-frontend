@@ -48,6 +48,10 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   a shadow root, so the Ghost theme can't restyle it and it can't restyle the theme.
   The envelope and the people with phones are drawn by `store/art/spots.py` (how to run it is in `kit.py`). Four
   storefront pictures that were on the page briefly are kept in `store/art/unused/`.
+- **The example links are typed in by hand** in `store/menu.html` (the two `ul class="eg"` lists). View counts are the
+  ones in `analytics_posts` on 2026-12-15, rounded down. Facebook links must be `facebook.com/TheBoldItalic/posts/<id>`:
+  the numeric page address we store can come up as "content isn't available". LA has no photo stories yet, so its third
+  one is Tartine, which has bakeries there. The three reviews are Saul's picks and the page doesn't call them sponsored.
 - **The included classified:** a photo story or a feature comes with one. Once they've paid, the receipt and the
   confirmation email send the buyer to `/advertise/ad?o=<their order key>` to write it, at no charge. It's an ordinary
   classified order with `parent_id` set to the bigger one: it takes a real spot in an email, and Saul approves it the
