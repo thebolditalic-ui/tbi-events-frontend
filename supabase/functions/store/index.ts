@@ -48,14 +48,16 @@ async function callTimes() {
   return out;
 }
 async function menu() {
-  const [c, p, emails, weeks, maps, calls, count] = await Promise.all([
+  const upcoming = (view: string) =>
+    fetch(`${SB}/rest/v1/${view}?select=slug&sold_out=eq.false&or=(event_date.gte.${today()},end_date.gte.${today()})`, { method: "HEAD", headers: { apikey: SVC, Authorization: `Bearer ${SVC}`, Prefer: "count=exact" } })
+      .then((r) => Number((r.headers.get("content-range") || "").split("/")[1]) || 0).catch(() => 0);
+  const [c, p, emails, weeks, maps, calls, events, events_la] = await Promise.all([
     settings(), rows("store_products?order=sort"), openSlots("email"), openSlots("photo"), rows("store_maps?select=id,name&active=is.true&order=sort"), callTimes(),
-    fetch(`${SB}/rest/v1/events_public?select=slug&sold_out=eq.false&or=(event_date.gte.${today()},end_date.gte.${today()})`, { method: "HEAD", headers: { apikey: SVC, Authorization: `Bearer ${SVC}`, Prefer: "count=exact" } })
-      .then((r) => Number((r.headers.get("content-range") || "").split("/")[1]) || 0).catch(() => 0),
+    upcoming("events_public"), upcoming("la_events_public"),
   ]);
   return {
     open: c.is_open, prices: Object.fromEntries(p.map((x) => [x.id, x.price_cents])), off: p.filter((x) => !x.active).map((x) => x.id),
-    subscribers: c.subscribers, crowd: { x: c.x_followers, facebook: c.fb_followers, instagram: c.ig_followers, threads: c.threads_followers }, views: c.fb_typical_views, events: count,
+    subscribers: c.subscribers, crowd: { x: c.x_followers, facebook: c.fb_followers, instagram: c.ig_followers, threads: c.threads_followers }, views: c.fb_typical_views, events, events_la,
     emails, weeks, maps, calls, kinds: KINDS, today: today(), visitFrom: addDays(today(), VISIT_LEAD), card: payReady(),
   };
 }
@@ -78,7 +80,7 @@ function eventBits(b: any, runOn = "") {
 }
 async function readOrder(b: any, fixing = false) {
   const product = String(b.product || ""), name = (max = 120, ask = "What’s it called?") => text(b.name, "name", max, ask);
-  const city = b.city === "la" ? "la" : "sf";                             // which calendar it belongs on
+  const city = b.city === "la" ? "la" : "sf";                             // which calendar it belongs on, or which city's page a bigger order came from
   const slotOf = async (kind: string, ask: string) => {
     const s = /^\d+$/.test(String(b.slot || "")) ? await one(`store_slots?id=eq.${b.slot}&kind=eq.${kind}`) : null;
     if (!s) throw new Say(ask, 400, "slot");
@@ -99,7 +101,7 @@ async function readOrder(b: any, fixing = false) {
     return { product, kind: "place", ...base, details: { city, address, ...at, map: m.id, map_name: m.name, map_path: m.path, link: url, blurb } };
   }
   if (product === "photo") return { product, kind: "place", title: name(), photos: pics(b.photos, 3, "We need three photos."), slot: await slotOf("photo", "Pick a week."),
-    details: { address: text(b.address, "address", 200, "What’s the address?"), opened: text(b.opened, "opened", 40), story: text(b.story, "story", 5000, "Tell us the good parts."), page: text(b.page, "page", 300) } };
+    details: { city, address: text(b.address, "address", 200, "What’s the address?"), opened: text(b.opened, "opened", 40), story: text(b.story, "story", 5000, "Tell us the good parts."), page: text(b.page, "page", 300) } };
   if (product === "feature") {
     const visit = (n: 1 | 2) => {
       const d = day(b[`d${n}`], `d${n}`, "Pick a date."), t = time(b[`t${n}`], `t${n}`, "What time?");
@@ -111,7 +113,7 @@ async function readOrder(b: any, fixing = false) {
     if (a.d1 === c.d2 && a.t1 === c.t2) throw new Say("Those are the same date. Give us two to choose from.", 400, "d2");
     const what = text(b.name, "name", 140, "What should we come see?"), where = text(b.where, "where", 200, "Where is it?");
     return { product, kind: "event", title: what, photos: pics(b.photos, 0, ""), slot: null,
-      details: { what, where, ...a, ...c, ask: text(b.ask, "ask", 160, "Who should our writer ask for?"), notes: text(b.notes, "notes", 3000), photographer: !!b.photographer } };
+      details: { city, what, where, ...a, ...c, ask: text(b.ask, "ask", 160, "Who should our writer ask for?"), notes: text(b.notes, "notes", 3000), photographer: !!b.photographer } };
   }
   throw new Say("Pick something from the menu first.");
 }
@@ -223,6 +225,7 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
   async talk(b, req) {
     if (b.website) return { ok: true };
     const how = b.how === "call" ? "call" : "write", t: any = { how, name: text(b.you, "you", 80, "What’s your name?"), email: email(b.email), idea: text(b.idea, "idea", 4000, "Tell him a little about it.") };
+    if (b.city === "la") t.idea += "\n\n(From the Los Angeles page.)";
     if (how === "call") {
       t.phone = text(b.phone, "phone", 40, "What number should he call?");
       if ((t.phone.match(/\d/g) || []).length < 10) throw new Say("That phone number looks short.", 400, "phone");

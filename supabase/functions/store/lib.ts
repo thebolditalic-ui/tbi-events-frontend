@@ -10,6 +10,9 @@ export const SHOP = env("STORE_SHOP") || "https://www.thebolditalic.com/advertis
 // Two calendars that share nothing: San Francisco's at the root, Los Angeles's under /la. An order's details.city says which one it's for.
 export const isLA = (o: any) => o?.details?.city === "la";
 export const calendar = (o: any) => `${SITE}/${isLA(o) ? "la/" : ""}`;
+export const shop = (o: any) => isLA(o) ? env("STORE_SHOP_LA") || "https://www.thebolditalic.com/la-advertise/" : SHOP;       // the store page with that city's header
+// A buyer's own pages: order, fix, ad, or a form to finish. city=la puts them under the Los Angeles header.
+export const pageFor = (page: string, key: string, o: any) => `${SITE}/advertise/${page}?o=${key}${isLA(o) ? "&city=la" : ""}`;
 export const ADMIN = env("STORE_ADMIN") || "https://admin.thebolditalic.com";
 export const SAUL = "saul@thebolditalic.com";
 

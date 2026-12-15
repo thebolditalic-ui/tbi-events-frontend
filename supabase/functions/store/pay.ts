@@ -1,7 +1,7 @@
 // Stripe: checkout, invoices, refunds, and the messages Stripe sends back.
 // The key is entered by Saul in Supabase as STRIPE_SECRET_KEY. Card numbers never touch this code.
 // deno-lint-ignore-file no-explicit-any
-import { db, env, hmac, insert, one, order, patch, rpc, Say, SB, SITE, usd } from "./lib.ts";
+import { db, env, hmac, insert, one, order, pageFor, patch, rpc, Say, SB, usd } from "./lib.ts";
 import { gotIt, invoiced, PAGE, runs, toldSaul } from "./mail.ts";
 
 const API = env("STRIPE_API_BASE") || "https://api.stripe.com";
@@ -46,7 +46,7 @@ export async function checkout(o: any, extra: number): Promise<string> {
     line_items: lines(o, extra).map((l) => ({ quantity: 1, price_data: { currency: "usd", unit_amount: l.cents, product_data: { name: l.name, description: l.about } } })),
     payment_intent_data: { description: `${o.code}: ${o.title}`.slice(0, 400), receipt_email: o.buyer_email, metadata: { order: o.id, code: o.code } },
     metadata: { order: o.id, code: o.code }, expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
-    success_url: `${SITE}/advertise/order?o=${o.buyer_key}&paid=1`, cancel_url: `${SITE}/advertise/${PAGE[o.product]}?o=${o.buyer_key}`,
+    success_url: `${pageFor("order", o.buyer_key, o)}&paid=1`, cancel_url: pageFor(PAGE[o.product], o.buyer_key, o),
   }, `checkout-${o.id}`);
   await patch("store_orders", `id=eq.${o.id}`, { stripe_session: s.id });
   return s.url;

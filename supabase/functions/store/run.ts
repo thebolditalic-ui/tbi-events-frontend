@@ -261,7 +261,7 @@ export async function ran(o: any, url: string, more: any = {}) {
   if (o.status !== "approved") throw new Say(`This one is already ${o.status}.`, 409);
   const { pin, ...rest } = more;
   const u = await patch("store_orders", `id=eq.${o.id}&status=eq.approved`, { status: "ran", step: null, ran_at: new Date().toISOString(), run_url: url || null, ...rest });
-  if (u && pin) await insert("store_pins", { order_id: u.id, ...pin, url, pin_from: today(), pin_until: addDays(today(), 14) });   // features: the story itself, for two weeks
+  if (u && pin) await insert("store_pins", { order_id: u.id, city: isLA(u) ? "la" : "sf", ...pin, url, pin_from: today(), pin_until: addDays(today(), 14) });   // features: the story itself, for two weeks
   if (u) await ranMail(u, eventUrl(u));
   return u;
 }
