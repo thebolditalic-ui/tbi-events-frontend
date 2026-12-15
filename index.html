@@ -52,6 +52,14 @@
     #tbi-events .ev-header h1 { font-family: var(--epcl-title-font-family, 'Playfair Display', serif); font-weight: 800; font-size: 38px; line-height: 1.2; color: var(--epcl-titles-color, #1E1B1B); margin: 0 0 10px; }
     #tbi-events a.ev-header-link { color: #1E1B1B; text-decoration: underline; font-size: 15px; font-style: italic; }
     #tbi-events a.ev-header-link:hover { color: #e07b5f; }
+    /* Two pills under the intro: the free listing form, and the ad store */
+    #tbi-events .ev-header-pills { display: flex; justify-content: center; gap: 10px; margin: 16px -8px 0; }
+    #tbi-events .ev-header-pills a { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 38px; padding: 6px 20px; border: 1px solid #1E1B1B; border-radius: 100px; background: #fff; font-family: var(--epcl-title-font-family, 'Playfair Display', serif); font-size: 15px; font-weight: 700; line-height: 1.2; color: #1E1B1B; text-decoration: none; white-space: nowrap; transition: background-color 200ms ease; }
+    #tbi-events .ev-header-pills a:hover { background: #FFD682; }
+    @media (max-width: 600px) {
+      #tbi-events .ev-header-pills { gap: 6px; }
+      #tbi-events .ev-header-pills a { padding: 6px clamp(8px, 2.9vw, 16px); font-size: clamp(11.5px, 3.35vw, 14px); }
+    }
     #tbi-events .ev-star { display: inline-block; }
     #tbi-events .ev-star-lg { font-size: 18px; color: #f4b8a4; -webkit-text-stroke: 0.5px #1E1B1B; vertical-align: super; margin-left: 2px; position: relative; top: -4px; }
     #tbi-events .ev-star-sm { font-size: 12px; color: #d4c0a8; -webkit-text-stroke: 0.5px #1E1B1B; vertical-align: middle; margin-right: 3px; }
@@ -133,7 +141,7 @@
     #tbi-events .ev-editors-picks { max-width: 1050px; margin: 20px auto 0; padding: 0 20px; }
     #tbi-events .ev-picks-label { font-family: var(--epcl-title-font-family, 'Playfair Display', serif); font-size: 16px; font-weight: 700; color: var(--epcl-titles-color, #1E1B1B); margin-bottom: 8px; padding-left: 4px; }
     #tbi-events .ev-pick-row { border-left: 3px solid #FFD682; }
-    /* Sponsored pins, sold at /advertise: always at the top, always labeled */
+    /* Pinned editor's picks, sold at /advertise: always at the top, always labeled sponsored */
     #tbi-events .ev-pins { max-width: 1050px; margin: 20px auto 0; }
     #tbi-events .ev-pin-row { border-left: 3px solid #FFD682; background: #fffdf8; margin-bottom: 8px; }
     #tbi-events .ev-picks-badge { display: inline-block; font-family: var(--epcl-font-family, sans-serif); font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 10px; border-radius: 12px; background: #FFD682; color: #1E1B1B; }
@@ -1742,15 +1750,15 @@
     }
   }
 
-  /* ---------- sponsored pins (added 2026-12-14) ----------
+  /* ---------- pinned editor's picks (added 2026-12-14) ----------
      Paid rows at the top of the calendar. The ad store writes them to store_pins when Saul approves an
-     order, and the table only hands out the ones running today, so they come and go by themselves. */
-  var PINS_ON = true;
+     order, and the table only hands out the ones running today, so they come and go by themselves.
+     They're paid for, so they always say Sponsored as well. Each calendar shows only its own city's. */
+  var PIN_CITY = 'sf';
   var pinView = { cat: 'all', searching: false };
   async function fetchPins() {
-    if (!PINS_ON) return [];
     try {
-      var resp = await fetch(SUPABASE_URL + '/rest/v1/store_pins?select=title,meta,price,category,image_url,url&order=pin_from.desc&limit=8', {
+      var resp = await fetch(SUPABASE_URL + '/rest/v1/store_pins?select=title,meta,price,category,image_url,url&city=eq.' + PIN_CITY + '&order=pin_from.desc&limit=8', {
         headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON }
       });
       return resp.ok ? await resp.json() : [];
@@ -1761,21 +1769,22 @@
     if (!host || !pins.length) return;
     host.className = 'ev-pins';
     host.innerHTML = pins.map(function(p) {
-      var own = /^\/([a-z0-9-]+)\/$/.exec(p.url || ''); /* an event page here, or a story on the main site */
+      var own = /^\/(?:la\/)?([a-z0-9-]+)\/$/.exec(p.url || ''); /* an event page here, a story on the main site, or a place's own site */
+      var opens = own ? ' data-slug="' + own[1] + '"' : /^https:\/\/www\.thebolditalic\.com\//.test(p.url || '') ? ' target="_top"' : ' target="_blank" rel="noopener sponsored"';
       var fallbackImg = CATEGORY_IMAGES[p.category] || CATEGORY_IMAGES['Events'];
       var pill = p.category && p.category !== 'Events' ? '<span class="ev-catpill" style="background:' + (CATEGORY_COLORS[p.category] || CATEGORY_COLORS['Events']) + '">' + esc(p.category) + '</span>' : '';
-      return '<a href="' + esc(p.url) + '" class="ev-row ev-pin-row" data-pincat="' + esc(p.category || '') + '"' + (own ? ' data-slug="' + own[1] + '"' : ' target="_top"') + '>'
+      return '<a href="' + esc(p.url) + '" class="ev-row ev-pin-row" data-pincat="' + esc(p.category || '') + '"' + opens + '>'
         + '<div class="ev-thumb"><img src="' + esc(p.image_url || fallbackImg) + '" alt="" onerror="this.onerror=null;this.src=\'' + esc(fallbackImg) + '\';"></div>'
-        + '<div class="ev-info">' + pill + '<h3>' + esc(p.title) + '</h3><div class="ev-meta">' + esc(p.meta || '') + (p.price ? (p.meta ? ' \u00b7 ' : '') + esc(p.price) : '') + '</div></div>'
+        + '<div class="ev-info">' + pill + '<span class="ev-catpill" style="background:#f9e2af; color:#1E1B1B;">\u2726 Editor\u2019s Pick</span><h3>' + esc(p.title) + '</h3><div class="ev-meta">' + esc(p.meta || '') + (p.price ? (p.meta ? ' \u00b7 ' : '') + esc(p.price) : '') + '</div></div>'
         + '<div class="ev-right"><span class="ev-picks-badge">Sponsored</span></div></a>';
     }).join('');
     showPins();
   }
-  /* Searching hides them; a category shows only the ones that belong in it. */
+  /* Searching hides them; a category shows only the ones that belong in it. Editor's Pick shows them all. */
   function showPins() {
     document.querySelectorAll('.ev-pin-row').forEach(function(el) {
       var cat = el.getAttribute('data-pincat');
-      var off = pinView.searching || (pinView.cat && pinView.cat !== 'all' && cat !== pinView.cat);
+      var off = pinView.searching || (pinView.cat && pinView.cat !== 'all' && pinView.cat !== 'editors-pick' && cat !== pinView.cat);
       el.style.display = off ? 'none' : '';
     });
   }
@@ -2076,6 +2085,8 @@
     if (pendingCat) { fetchCategoryFeatured(pendingCat).then(function(items) { paintFeatured(items, featuredLabel(pendingCat)); }); }
     else { paintFeatured(defaultFeatured, featuredLabel(null)); }
   }
+  /* Under the intro: the free listing form, and the ad store */
+  var HEADER_PILLS = '<div class="ev-header-pills"><a href="https://www.thebolditalic.com/advertise/#listing" target="_top">List an event on our calendar</a><a href="https://www.thebolditalic.com/advertise/" target="_top">Advertise with us</a></div>';
   function renderPageStructure(featured, editorsPicks, categoryCounts, monthData) {
     var root = document.getElementById('tbi-events');
     if (!root) return;
@@ -2083,7 +2094,7 @@
 
     var headerHtml = '<div class="ev-header">';
     headerHtml += '<h1>' + esc(catHeadline(pendingCat)) + ' <span class="ev-star ev-star-lg">\u2726</span></h1>';
-    headerHtml += '<p><span class="ev-star ev-star-sm">\u2726</span> <em>The Bold Italic</em>\u2019s guide to the greatest events in San Francisco and the Bay Area. <a class="ev-header-link" href="https://www.thebolditalic.com/tag/events/">Read our latest event reviews</a></p>';
+    headerHtml += '<p><span class="ev-star ev-star-sm">\u2726</span> <em>The Bold Italic</em>\u2019s guide to the greatest events in San Francisco and the Bay Area. <a class="ev-header-link" href="https://www.thebolditalic.com/tag/events/">Read our latest event reviews</a></p>' + HEADER_PILLS;
     headerHtml += '</div>';
     root.insertAdjacentHTML('beforeend', headerHtml);
 
@@ -2969,7 +2980,7 @@
     var html = '';
     html += '<div class="ev-header">';
     html += '<h1>What\u2019s Happening in SF <span class="ev-star ev-star-lg">\u2726</span></h1>';
-    html += '<p><span class="ev-star ev-star-sm">\u2726</span> <em>The Bold Italic</em>\u2019s guide to the greatest events in San Francisco and the Bay Area. <a class="ev-header-link" href="https://www.thebolditalic.com/tag/events/">Read our latest event reviews</a></p>';
+    html += '<p><span class="ev-star ev-star-sm">\u2726</span> <em>The Bold Italic</em>\u2019s guide to the greatest events in San Francisco and the Bay Area. <a class="ev-header-link" href="https://www.thebolditalic.com/tag/events/">Read our latest event reviews</a></p>' + HEADER_PILLS;
     html += '</div>';
     html += '<div class="ev-skeleton-featured" style="padding:36px 60px 32px;max-width:1050px;margin:0 auto 12px;background:#ede3d5;border:1px solid #1E1B1B;border-radius:16px;box-sizing:border-box;position:relative;">';
     html += '<span class="ev-featured-label" style="grid-column:1/-1;">Featured Bay Area Events, Reviews & Guides</span>';

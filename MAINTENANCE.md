@@ -45,7 +45,7 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 - **The included classified:** a photo story or a feature comes with one. Once they've paid, the receipt and the
   confirmation email send the buyer to `/advertise/ad?o=<their order key>` to write it, at no charge. It's an ordinary
   classified order with `parent_id` set to the bigger one: it takes a real spot in an email, and Saul approves it the
-  same way. A place doesn't need a map for this one. If they forget, the store reminds them 2 and 7 days after paying.
+  same way. If they forget, the store reminds them 2 and 7 days after paying.
   Refunding the bigger order takes the classified down with it, and turning only the classified down lets them write
   another.
 - **Numbers:** prices, open dates, subscribers and X followers are typed in on the Orders tab. Facebook, Instagram and
@@ -57,8 +57,15 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   It runs its own housekeeping every ten minutes (cron job `store-tick`). Nothing here uses Vercel functions.
 - **Keys:** `STRIPE_SECRET_KEY` and `RESEND_API_KEY` are Supabase function secrets. Once the Stripe key is there, the
   store registers itself with Stripe on the next ten-minute run.
-- **Calendar pins:** `index.html` reads `store_pins`, which only hands out the ones running today. They are off for
-  Los Angeles on purpose (a swap in `tools/build-la.js`).
+- **Two calendars:** the listing and classified forms ask "Which calendar?" and save it as `details.city` (`sf` or `la`).
+  The engine files an approved Los Angeles event in `la_events`, under its part of town, and a San Francisco one in
+  `events`. They never cross. Both calendars have two pills under the intro (`HEADER_PILLS` in `index.html`): the free
+  listing form and the store. `tools/build-la.js` points Los Angeles's at `/advertise/?city=la`, which presets the form.
+- **Pinned editor's picks:** every paid ad gets one at the top of its own city's calendar, from the day its email goes out
+  until the event is over, for a month at most. A place gets the month and links to its own site. A finished feature gets a
+  second one, for the story. They come from `store_pins` (each has a `city`), which only hands out the ones running today,
+  and they always say both "Editor's Pick" and "Sponsored". They don't touch the `editors_pick` checkbox in the admin,
+  so Saul's own picks stay his.
 
 ## Health checks
 

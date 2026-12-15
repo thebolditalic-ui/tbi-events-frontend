@@ -22,7 +22,8 @@
    names the swap, and la.html is left as it was. Nothing is ever half-applied.
 
    The two cities share no data. LA reads la_events / la_events_public /
-   la_featured_slots and Ghost posts tagged #la-featuredevent / #la-editorspick.
+   la_featured_slots, the rows marked "la" in store_pins, and Ghost posts tagged
+   #la-featuredevent / #la-editorspick.
    ============================================================ */
 'use strict';
 const fs = require('fs');
@@ -119,8 +120,11 @@ const SWAPS = [
     "query += '&order=event_date.asc&limit=' + (limit || 3);",
     "query += '&source_name=not.in.(Meetup,Partiful)';\n      query += '&order=event_date.asc&limit=' + (limit || 3);", 1],
   ['featured slots table', '/rest/v1/featured_slots?', '/rest/v1/la_featured_slots?', 1],
-  /* The ad store sells San Francisco only, so its sponsored rows never show on the LA calendar. */
-  ['sponsored pins (SF only)', 'var PINS_ON = true;', 'var PINS_ON = false;', 1],
+  /* Pinned editor's picks from the ad store: each calendar shows only its own city's. */
+  ['pinned picks', "var PIN_CITY = 'sf';", "var PIN_CITY = 'la';", 1],
+  /* The two pills under the intro open the ad store already set to Los Angeles, so a listing lands on this calendar. */
+  ['pill: list an event', 'https://www.thebolditalic.com/advertise/#listing"', 'https://www.thebolditalic.com/advertise/?city=la#listing"', 1],
+  ['pill: advertise', 'https://www.thebolditalic.com/advertise/"', 'https://www.thebolditalic.com/advertise/?city=la"', 1],
   /* This one had been typed straight into la.html; it lives here now so a rebuild keeps it. */
   ['live reader address', "path: 'events.thebolditalic.com/' + slug + '/',",
     "path: 'events.thebolditalic.com/la/' + slug + '/', // LA listings live under /la/; the dashboard links to this path", 1],
