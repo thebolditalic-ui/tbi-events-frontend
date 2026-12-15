@@ -37,7 +37,8 @@
   /* ---------- dates, written the way the rest of the site writes them ---------- */
   var MON = ['Jan.', 'Feb.', 'March', 'April', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'], DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var noon = function (d) { return new Date(d + 'T12:00:00Z'); }, short = function (d) { var x = noon(d); return MON[x.getUTCMonth()] + ' ' + x.getUTCDate(); }, long = function (d) { return DAY[noon(d).getUTCDay()] + ', ' + short(d); };
-  function span(a, b) { if (!a) return ''; if (!b || b === a) return short(a); var x = noon(a), y = noon(b); return short(a) + ' to ' + (x.getUTCMonth() === y.getUTCMonth() ? y.getUTCDate() : short(b)); }
+  var year = function (d) { return noon(d) - Date.now() > 270 * 864e5 ? ', ' + d.slice(0, 4) : ''; };      // most of a year away: say which year
+  function span(a, b) { if (!a) return ''; if (!b || b === a) return short(a) + year(a); var x = noon(a), y = noon(b); return short(a) + ' to ' + (x.getUTCMonth() === y.getUTCMonth() && x.getUTCFullYear() === y.getUTCFullYear() ? y.getUTCDate() : short(b)) + year(b); }
   function clock(t) { if (!t) return ''; var p = t.split(':').map(Number); if (p[0] === 12 && !p[1]) return 'noon'; return (p[0] % 12 || 12) + (p[1] ? ':' + String(p[1]).padStart(2, '0') : '') + (p[0] < 12 ? ' a.m.' : ' p.m.'); }
 
   /* ---------- the menu: live prices and numbers ---------- */

@@ -106,10 +106,12 @@ export const addDays = (d: string, n: number) => { const x = noon(d); x.setUTCDa
 export const daysTo = (d: string) => Math.round((+noon(d) - +noon(today())) / 864e5);
 export const short = (d: string) => { const x = noon(d); return `${MON[x.getUTCMonth()]} ${x.getUTCDate()}`; };
 export const long = (d: string) => `${DAY[noon(d).getUTCDay()]}, ${short(d)}`;
+// A date most of a year away says which year, so a mistyped one can't slip past anybody.
+const year = (d: string) => daysTo(d) > 270 ? `, ${d.slice(0, 4)}` : "";
 export const span = (a: string, b?: string | null) => {
-  if (!b || b === a) return short(a);
+  if (!b || b === a) return short(a) + year(a);
   const x = noon(a), y = noon(b);
-  return x.getUTCMonth() === y.getUTCMonth() && x.getUTCFullYear() === y.getUTCFullYear() ? `${short(a)} to ${y.getUTCDate()}` : `${short(a)} to ${short(b)}`;
+  return (x.getUTCMonth() === y.getUTCMonth() && x.getUTCFullYear() === y.getUTCFullYear() ? `${short(a)} to ${y.getUTCDate()}` : `${short(a)} to ${short(b)}`) + year(b);
 };
 // "20:00" to "8 p.m."
 export const clock = (t: string) => {

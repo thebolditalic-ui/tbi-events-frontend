@@ -278,7 +278,8 @@ canvas.bn { display: block; width: 100%; height: auto; margin: 12px 0 0; border:
   var iso = function (d) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }, today = function () { return iso(new Date()); };
   var noon = function (d) { return new Date(d + 'T12:00:00Z'); }, add = function (d, n) { var x = noon(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
   var short = function (d) { var x = noon(d); return MON[x.getUTCMonth()] + ' ' + x.getUTCDate(); }, long = function (d) { return DAY[noon(d).getUTCDay()] + ', ' + short(d); };
-  var span = function (a, b) { if (!a) return ''; if (!b || a === b) return short(a); var x = noon(a), y = noon(b); return short(a) + ' to ' + (x.getUTCMonth() === y.getUTCMonth() ? y.getUTCDate() : short(b)); };
+  var year = function (d) { return noon(d) - Date.now() > 270 * 864e5 ? ', ' + d.slice(0, 4) : ''; };      // most of a year away: say which year
+  var span = function (a, b) { if (!a) return ''; if (!b || b === a) return short(a) + year(a); var x = noon(a), y = noon(b); return short(a) + ' to ' + (x.getUTCMonth() === y.getUTCMonth() && x.getUTCFullYear() === y.getUTCFullYear() ? y.getUTCDate() : short(b)) + year(b); };
   var clock = function (t) { if (!t) return ''; var p = t.split(':').map(Number); return p[0] === 12 && !p[1] ? 'noon' : (p[0] % 12 || 12) + (p[1] ? ':' + String(p[1]).padStart(2, '0') : '') + (p[0] < 12 ? ' a.m.' : ' p.m.'); };
 
   /* ---------- what each order is, and what it needs ---------- */
