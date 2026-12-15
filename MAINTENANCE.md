@@ -41,6 +41,9 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   private keys, so they stay off the main site, where ad and analytics scripts run. An LA order's links end in `&city=la`,
   and `vercel.json` serves those from `la-advertise.html`: the same shell under the Los Angeles header.
   `/advertise` itself, and the form addresses without an order key (`?o=`), redirect to the main site (`vercel.json`).
+- **The footer's Quick Links** are Ghost's secondary menu (Settings, Navigation). "Advertise With Us" was added under About Us
+  on 2026-12-15 and points to `/advertise/`; `assets/la-header.js` turns that into `/la-advertise/` on Los Angeles pages.
+  The theme only shows Quick Links on screens wider than 1200 pixels, and never on stories.
 - **Redirects on the main site:** `/advertising` and `/sponsor` lead to `/advertise/`. Until 2026-12-14 the Ghost
   redirects file sent all three to the homepage: `^/advertise/?$: /`, `^/advertising/?$: /`, `^/sponsor/?$: /`.
 - **To change words, looks or forms:** edit `store/menu.html`, `store/style.css` or `store/app.js`, run
