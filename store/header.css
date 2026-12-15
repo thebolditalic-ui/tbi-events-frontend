@@ -1,0 +1,353 @@
+    /* =============================================
+       Site Header — pixel-exact clone from thebolditalic.com
+       All CSS extracted directly from live page source
+       ============================================= */
+    body.embedded .site-header { display: none; }
+    body.embedded .body-background { display: none; }
+
+    /* ---- Banner background (absolute, behind everything) ---- */
+    .body-background {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      overflow: hidden;
+      z-index: -2;
+    }
+    .body-background::before {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(rgba(255,255,255,0) 0%, rgb(255,246,230) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .body-background img.fullwidth {
+      display: block;
+      width: calc(100% + 200px);
+      margin-left: -100px;
+      height: auto;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 65%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 65%);
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+    }
+
+    /* ---- Header wrapper ---- */
+    .site-header {
+      position: relative;
+      padding-top: 5px !important;
+      padding-bottom: 0 !important;
+    }
+    .site-header .menu-wrapper { text-align: center; padding: 70px 0 0; }
+    .site-header .grid-container {
+      box-sizing: content-box;
+      max-width: 1290px;
+      margin: 0 auto;
+      padding: 0 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    /* ---- Logo: centered, scale(2) on desktop ---- */
+    .site-header .logo { text-align: center; }
+    .site-header .logo a {
+      display: inline-block;
+      color: var(--epcl-titles-color);
+      vertical-align: middle;
+    }
+    .site-header .logo a:hover { transform: translateY(-2px); }
+    .site-header .logo a img {
+      display: block;
+      max-width: none !important;
+      height: auto !important;
+      margin: 0 auto;
+      transform-origin: center top;
+    }
+    @media (min-width: 992px) {
+      .site-header .logo a img { transform: scale(2) !important; }
+      .site-header .logo {
+        padding-bottom: 20px !important;
+        margin-top: -20px !important;
+      }
+    }
+    @media (max-width: 991px) {
+      .site-header .logo a img { transform: scale(1.25) !important; }
+    }
+
+    /* ---- Nav bar: white strip with black hairline borders ---- */
+    .site-header .main-nav {
+      margin-top: 70px !important;
+      padding: 2px 0 !important;
+      min-height: auto !important;
+      position: relative;
+      display: inline-block;
+      text-align: center;
+    }
+    /* Full-bleed white bar behind the nav */
+    .site-header .main-nav::before {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100vw;
+      background: #fff;
+      border-top: 1px solid #000;
+      border-bottom: 1px solid #000;
+      z-index: -1;
+    }
+    .site-header .main-nav ul.menu {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 0;
+      align-items: center;
+      justify-content: center;
+    }
+    .site-header .main-nav ul.menu > li {
+      padding: 10px 15px;
+    }
+    .site-header .main-nav ul.menu > li > a {
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: .06em;
+      font-size: 0.95rem;
+      line-height: 1;
+      color: #111 !important;
+      padding: 8px 8px;
+      position: relative;
+      text-decoration: none !important;
+      display: block;
+      white-space: nowrap;
+    }
+    /* Animated underline via ::after */
+    .site-header .main-nav ul.menu > li > a::after {
+      content: "";
+      position: absolute;
+      left: 8px; right: 8px; bottom: 4px;
+      height: 2px;
+      background: #111;
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform .18s ease-out;
+    }
+    .site-header .main-nav ul.menu > li > a:hover::after,
+    .site-header .main-nav ul.menu > li > a:focus::after {
+      transform: scaleX(1);
+    }
+    .site-header .main-nav ul.menu > li.current > a { color: #000 !important; }
+
+    /* ---- Sign In: hide anchor but keep li in flow (matches live site) ---- */
+    .epcl-nav-login a { display: none !important; }
+
+    /* ---- Search button: hidden on events page ---- */
+    .site-header .epcl-search-button {
+      display: none !important;
+    }
+
+    /* ---- Hamburger: hidden on desktop ---- */
+    .site-header .menu-mobile {
+      display: none;
+      background: none; border: none;
+      cursor: pointer; padding: 8px;
+    }
+    .site-header .menu-mobile svg { width: 28px; height: 28px; color: #3B3A3A; }
+
+    /* ---- Mobile (≤991px): hamburger left, logo center, search right ---- */
+    /* ---- Mobile slide-out nav (matches live site architecture) ---- */
+    /* The #wrapper pushes right when menu opens; banner stays fixed */
+    #wrapper {
+      transition: all 300ms ease;
+    }
+    nav.mobile-main-nav {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      height: 100%;
+      margin: 0;
+      width: 400px;
+      max-width: 85vw;
+      z-index: 100;
+      background: var(--bg-primary, #FFF6E6);
+      text-align: center;
+      padding: 60px 40px 40px;
+      box-sizing: border-box;
+      transform: translateX(-400px);
+      box-shadow: 0 3px 12px -1px rgba(7,10,25,.1), 0 22px 27px -20px rgba(7,10,25,.1);
+      transition: all 300ms ease;
+      opacity: 0;
+      visibility: hidden;
+      overflow: auto;
+    }
+    nav.mobile-main-nav .logo {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    nav.mobile-main-nav .logo img {
+      max-width: 170px;
+      height: auto;
+    }
+    nav.mobile-main-nav ul.menu {
+      list-style: none;
+      float: none;
+      padding: 50px 0;
+      margin: 0;
+      text-align: left;
+    }
+    nav.mobile-main-nav ul.menu > li {
+      display: block;
+      padding: 13px 0;
+    }
+    nav.mobile-main-nav ul.menu > li > a {
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      font-size: 17px;
+      line-height: 1.25;
+      font-weight: 400;
+      color: #1E1B1B;
+      text-decoration: none;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    nav.mobile-main-nav ul.menu > li > a:hover {
+      color: #000;
+    }
+    nav.mobile-main-nav li.epcl-nav-login { display: none; }
+    nav.mobile-main-nav .nav-login {
+      text-align: center;
+      margin-top: 20px;
+    }
+    nav.mobile-main-nav .nav-login a {
+      margin: 0 10px;
+      font-size: 16px;
+      text-decoration: none;
+      color: #1E1B1B;
+    }
+    nav.mobile-main-nav .nav-login .link-button {
+      display: none; /* Sign In hidden — same as live site */
+    }
+    nav.mobile-main-nav .nav-login .epcl-button {
+      display: inline-block;
+      padding: 7px 25px;
+      background: #e5ce9e;
+      color: #1E1B1B;
+      border-radius: 100px;
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: 0.1px;
+      text-decoration: none;
+      position: relative;
+      z-index: 2;
+      border: none;
+      transition: all 300ms ease;
+    }
+    nav.mobile-main-nav .nav-login .epcl-button::after {
+      content: '';
+      position: absolute;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      box-sizing: border-box;
+      border-radius: 100px;
+      border: 1px solid #707070;
+      z-index: -1;
+      pointer-events: none;
+      transform: translate(2px, 3px);
+      transition: all 0.2s ease-out;
+    }
+
+    /* Open state — triggered by epcl-menu-open on <html> */
+    .epcl-menu-open nav.mobile-main-nav {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+    .epcl-menu-open #wrapper {
+      transform: translateX(400px);
+    }
+    .epcl-menu-open body {
+      overflow: hidden;
+    }
+    /* Dark overlay */
+    div.menu-overlay {
+      position: fixed;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      z-index: 90;
+      background: #000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 300ms ease;
+    }
+    .epcl-menu-open div.menu-overlay {
+      opacity: 0.15;
+      visibility: visible;
+    }
+
+    @media (max-width: 991px) {
+      .site-header .menu-wrapper { padding: 11px 0 0; }
+      .site-header .logo { padding-bottom: 0 !important; margin-top: 0 !important; margin-left: 20px; }
+      .site-header .grid-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        padding: 14px 60px;
+        min-height: 56px;
+      }
+      /* Hamburger — pinned left */
+      .site-header .menu-mobile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        left: 15px;
+        top: 52%;
+        transform: translateY(-50%);
+        width: 48px; height: 48px;
+        z-index: 10;
+        cursor: pointer;
+      }
+      .site-header .menu-mobile svg { width: 34px; height: 34px; }
+      /* Search — hidden on events page */
+      .site-header .epcl-search-button { display: none; }
+      /* Desktop nav hidden on mobile */
+      .site-header .main-nav { display: none !important; }
+      /* Logo — centered, smaller scale */
+      .site-header .logo a img {
+        transform: scale(1.25) !important;
+      }
+      /* Banner: fade starts lower with more gradient on mobile */
+      .body-background img.fullwidth {
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 65%, transparent 145%) !important;
+        mask-image: linear-gradient(to bottom, #000 0%, #000 65%, transparent 145%) !important;
+      }
+    }
+    /* Hide mobile nav panel and hamburger on desktop */
+    @media (min-width: 992px) {
+      nav.mobile-main-nav { display: none; }
+      .site-header .menu-mobile { display: none; }
+    }
+    /* ---- 992 to 1200px wide: menu button instead of the menu bar (added 2026-12-13) ----
+       thebolditalic.com only shows the full menu from 1201px up. With MAPS the bar is about
+       1130px wide, so below that it ran off the right edge here. These values are the main
+       site's own for this range: 50px above the logo row, button 40px from the left and
+       centred on the logo row, 32px icon. */
+    @media (min-width: 992px) and (max-width: 1200px) {
+      .site-header .menu-wrapper { padding-top: 50px; }
+      .site-header .main-nav { display: none !important; }
+      nav.mobile-main-nav { display: block; }
+      .site-header .menu-mobile {
+        display: block;
+        position: absolute;
+        left: 40px;
+        top: calc(50% + 10px);   /* the logo row starts 20px higher here than on the main site; half of that */
+        transform: translateY(-50%);
+        margin-top: 2px;
+        padding: 0;
+        width: 32px; height: 30px;
+        line-height: 0;
+        z-index: 200;
+        cursor: pointer;
+      }
+      .site-header .menu-mobile svg { display: block; width: 32px; height: 32px; margin-top: -2px; color: #000; }
+    }

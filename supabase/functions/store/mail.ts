@@ -1,6 +1,6 @@
 // Every email the store sends, and the ad box that goes in the newsletter.
 // deno-lint-ignore-file no-explicit-any
-import { addDays, clock, env, esc, insert, long, patch, rows, SAUL, settings, short, SITE, span, today, usd, whenSaid } from "./lib.ts";
+import { addDays, clock, env, esc, insert, long, patch, rows, SAUL, settings, SHOP, short, SITE, span, today, usd, whenSaid } from "./lib.ts";
 
 const SERIF = "'Playfair Display',Georgia,'Times New Roman',serif";
 const BODY = "Georgia,'Times New Roman',serif";
@@ -31,7 +31,7 @@ export function adBox(o: any) {
   return `<!-- tbi-ad:${o.code} --><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 24px;border:1px solid ${INK};border-radius:14px;border-collapse:separate;background:${CREAM};box-shadow:none;text-align:left"><tr style="border:0"><td style="${BARE}padding:16px 18px 18px">`
     + `<div style="margin:0 0 14px;font-family:${UI};font-size:12px;line-height:1.35"><span style="display:inline-block;padding:4px 12px;border:1px solid ${INK};border-radius:20px;background:#f9e2af;font-weight:700;color:${INK}">Classified, sponsored</span></div>`
     + `<div style="display:inline-block;width:148px;margin:0 16px 12px 0;vertical-align:top"><a href="${url}" style="display:block;padding:0;background-image:none;text-decoration:none"><img src="${img}" width="148" alt="${esc(o.title)}" style="display:block;width:148px;max-width:148px;height:auto;margin:0;border:0;border-radius:10px;box-shadow:none"></a></div>`
-    + `<div style="display:inline-block;width:calc((440px - 100%) * 999);min-width:calc(100% - 172px);max-width:100%;vertical-align:top"><div style="margin:0;font-family:${SERIF};font-size:21px;font-weight:800;line-height:1.2;color:${INK}">${esc(o.title)}</div><div style="margin:4px 0 8px;font-family:${UI};font-size:13px;line-height:1.4;color:${MUTE}">${esc(adMeta(o))}</div><div style="margin:0 0 12px;font-family:${BODY};font-size:15px;line-height:1.5;color:${TEXT}">${esc(o.details.blurb)}</div><a href="${url}" style="display:inline-block;padding:9px 22px;border-radius:30px;background-color:#a6e3a1;background-image:none;font-family:${UI};font-size:14px;font-weight:600;line-height:1.3;color:${INK};text-decoration:none">${adButton(o)}</a></div>`
+    + `<div style="display:inline-block;width:calc((440px - 100%) * 999);min-width:calc(100% - 172px);max-width:100%;vertical-align:top"><div style="margin:0;font-family:${SERIF};font-size:18px;font-weight:800;line-height:1.25;color:${INK}">${esc(o.title)}</div><div style="margin:4px 0 8px;font-family:${UI};font-size:13px;line-height:1.4;color:${MUTE}">${esc(adMeta(o))}</div><div style="margin:0 0 12px;font-family:${BODY};font-size:15px;line-height:1.5;color:${TEXT}">${esc(o.details.blurb)}</div><a href="${url}" style="display:inline-block;padding:9px 22px;border-radius:30px;background-color:#a6e3a1;background-image:none;font-family:${UI};font-size:14px;font-weight:600;line-height:1.3;color:${INK};text-decoration:none">${adButton(o)}</a></div>`
     + `</td></tr></table>`;
 }
 // Plain headings, text and links, for pasting into Substack.
@@ -46,14 +46,14 @@ const rich = (s: string) => esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+|mailto
 const bare = (s: string) => s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, "$1 ($2)");
 function html(title: string, blocks: Block[]) {
   const out = blocks.map((b) => {
-    if ("h" in b) return `<h1 style="margin:0 0 12px;font-family:${SERIF};font-size:30px;font-weight:800;line-height:1.15;color:${INK}">${rich(b.h)}</h1>`;
+    if ("h" in b) return `<h1 style="margin:0 0 12px;font-family:${SERIF};font-size:23px;font-weight:800;line-height:1.25;color:${INK}">${rich(b.h)}</h1>`;
     if ("p" in b) return `<p style="margin:0 0 16px;font-family:${BODY};font-size:17px;line-height:1.55;color:${TEXT}">${rich(b.p)}</p>`;
     if ("small" in b) return `<p style="margin:0 0 12px;font-family:${BODY};font-size:15px;line-height:1.5;color:${MUTE}">${rich(b.small)}</p>`;
     if ("quote" in b) return `<p style="margin:0 0 18px;padding:14px 18px;border:1px solid ${LINE};border-radius:10px;background:#ffffff;font-family:${BODY};font-size:17px;line-height:1.55;color:${INK}">${rich(b.quote)}</p>`;
     if ("ad" in b) return adBox(b.ad);
     if ("pics" in b) return `<p style="margin:0 0 16px">${b.pics.map((x) => `<a href="${esc(x.url)}"><img src="${esc(x.url)}" width="150" alt="" style="display:inline-block;width:150px;height:auto;margin:0 6px 6px 0;border:0;border-radius:8px"></a>`).join("")}</p>`;
-    if ("btn" in b) return `<p style="margin:0 0 12px"><a href="${esc(b.url)}" style="display:inline-block;padding:13px 28px;border:1px solid ${INK};border-radius:100px;background:${b.line ? CREAM : INK};font-family:${SERIF};font-size:17px;font-weight:700;line-height:1.2;color:${b.line ? INK : CREAM};text-decoration:none">${esc(b.btn)}</a></p>`;
-    if ("num" in b) return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid ${LINE}"><tr><td width="130" style="width:130px;padding:12px 0;font-family:${SERIF};font-size:40px;font-weight:900;line-height:1;color:${INK}">${b.num.toLocaleString("en-US")}</td><td style="padding:12px 0;font-family:${BODY};font-size:17px;line-height:1.45;color:${TEXT}">${esc(b.of)}</td></tr></table>`;
+    if ("btn" in b) return `<p style="margin:0 0 12px"><a href="${esc(b.url)}" style="display:inline-block;padding:11px 24px;border:1px solid ${INK};border-radius:100px;background:${b.line ? CREAM : INK};font-family:${SERIF};font-size:16px;font-weight:700;line-height:1.2;color:${b.line ? INK : CREAM};text-decoration:none">${esc(b.btn)}</a></p>`;
+    if ("num" in b) return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid ${LINE}"><tr><td width="130" style="width:130px;padding:12px 0;font-family:${SERIF};font-size:24px;font-weight:800;line-height:1.2;color:${INK}">${b.num.toLocaleString("en-US")}</td><td style="padding:12px 0;font-family:${BODY};font-size:17px;line-height:1.45;color:${TEXT}">${esc(b.of)}</td></tr></table>`;
     return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;border-bottom:1px solid ${LINE}">${b.facts.filter((f) => f[1]).map(([k, v]) => `<tr><td valign="top" width="130" style="width:130px;padding:9px 12px 9px 0;border-top:1px solid ${LINE};font-family:${UI};font-size:14px;line-height:1.45;color:${MUTE}">${esc(k)}</td><td valign="top" style="padding:9px 0;border-top:1px solid ${LINE};font-family:${UI};font-size:15px;line-height:1.45;color:${INK}">${rich(v)}</td></tr>`).join("")}</table>`;
   }).join("\n");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title></head><body style="margin:0;padding:0;background:${CREAM}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${CREAM}"><tr><td align="center" style="padding:26px 18px 40px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px"><tr><td align="center" style="padding:0 0 22px"><a href="https://www.thebolditalic.com/"><img src="${LOGO}" width="200" alt="The Bold Italic" style="display:block;width:200px;height:auto;border:0"></a></td></tr><tr><td>${out}</td></tr></table></td></tr></table></body></html>`;
@@ -166,12 +166,12 @@ export const invoiced = (o: any, by: string) => toBuyer(o, "invoice", `Your invo
 export const lapsed = (o: any) => toBuyer(o, "lapsed", `We let your date go: ${o.title}`, [
   { h: "We let your date go." },
   { p: `Hi, ${first(o)}. The ${usd(o.amount_cents)} invoice wasn’t paid in time, so ${runs(o) || "the spot"} is open again and you don’t owe anything. Still want in? Pick another date.` },
-  { btn: "Pick another date", url: `${SITE}/advertise/${PAGE[o.product]}` },
+  { btn: "Pick another date", url: `${SHOP}#${PAGE[o.product]}` },
 ]);
 export const approvedMail = (o: any, eventUrl: string) => toBuyer(o, "approved", o.product === "listing" ? `You’re on the calendar: ${o.title}` : `Approved: ${o.title}`, o.product === "listing" ? [
   { h: "You’re on the calendar." }, { p: `Hi, ${first(o)}. [${o.title}](${eventUrl}) is up.` }, { btn: "See your listing", url: eventUrl },
   { p: "Want more people to see it? A classified puts the same event in our email and pins it to the top of the calendar." },
-  { btn: "Book a classified", url: `${SITE}/advertise/classified`, line: true },
+  { btn: "Book a classified", url: `${SHOP}#classified`, line: true },
 ] : o.product === "classified" ? [
   { h: "You’re in." },
   { p: `Hi, ${first(o)}. ${o.title} goes out in our email on ${runs(o)}.` },
@@ -221,7 +221,7 @@ export const resultsBlocks = (o: any): Block[] => [
   { h: `Your ${WHAT[o.product]} ran. Here’s how it did.` },
   { p: `Hi, ${first(o)}. ${o.title} ran ${long(today(new Date(o.ran_at)))}.${o.product === "classified" && o.kind === "event" && o.pin_until_said ? ` It’s still pinned to the top of the calendar until ${o.pin_until_said}.` : ""}` },
   ...numbers(o),
-  { p: " " }, { btn: "Book another", url: `${SITE}/advertise` },
+  { p: " " }, { btn: "Book another", url: SHOP },
   { small: "Questions? Reply to this and you’ll get Saul." },
 ];
 export const resultsMail = (o: any) => toBuyer(o, "results", `Your numbers: ${o.title}`, resultsBlocks(o));

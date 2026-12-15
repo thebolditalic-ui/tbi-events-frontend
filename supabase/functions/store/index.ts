@@ -1,4 +1,4 @@
-// store: the ad store at events.thebolditalic.com/advertise, and the Orders tab in the admin.
+// store: the ad store at thebolditalic.com/advertise, and the Orders tab in the admin.
 //
 //   GET  /store         what's for sale: prices, open dates, maps, call times
 //   POST /store         everything a buyer, a writer or Saul does: { a: "order", ... }
@@ -53,7 +53,7 @@ async function menu() {
   ]);
   return {
     open: c.is_open, prices: Object.fromEntries(p.map((x) => [x.id, x.price_cents])), off: p.filter((x) => !x.active).map((x) => x.id),
-    subscribers: c.subscribers, followers: Math.floor(c.fb_followers / 1000) * 1000, views: c.fb_typical_views, events: count,
+    subscribers: c.subscribers, crowd: { x: c.x_followers, facebook: c.fb_followers, instagram: c.ig_followers, threads: c.threads_followers }, views: c.fb_typical_views, events: count,
     emails, weeks, maps, calls, kinds: KINDS, today: today(), visitFrom: addDays(today(), VISIT_LEAD), card: payReady(),
   };
 }

@@ -1,0 +1,117 @@
+<!-- THE MENU at thebolditalic.com/advertise. Change the words right here, then run: node tools/build-store.js
+     Prices, dates and audience numbers marked data-x are filled in from the store's database when the page loads.
+     The words in this file are what shows if that ever fails, so keep them true. -->
+<div class="hero">
+  <h1>Say it in The Bold&nbsp;Italic&nbsp;<svg class="star" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M12 1.5C12.8 8 16 11.2 22.5 12 16 12.8 12.8 16 12 22.5 11.2 16 8 12.8 1.5 12 8 11.2 11.2 8 12 1.5Z" fill="#f4b8a4" stroke="#1e1b1b" stroke-width="1.6" stroke-linejoin="round"/></svg></h1>
+  <p class="lede">Got a show, a shop, a bar or a strange idea? Pick how loud you want to be, pay here, and we’ll put it in front of San Francisco.</p>
+  <p class="reach">More than <span data-x="subscribers">34,000</span> subscribers and <span data-x="crowd">nearly 200,000</span> followers.</p>
+  <p class="where"><span class="nb"><span data-x="x">83,000</span> on X,</span> <span class="nb"><span data-x="facebook">77,000</span> on Facebook,</span> <span class="nb"><span data-x="instagram">30,000</span> on Instagram</span> <span class="nb">and <span data-x="threads">8,000</span> on Threads.</span></p>
+  <nav class="weights" aria-label="Prices">
+    <a href="#regular" class="regular"><span class="w">Regular</span><span class="c">Free</span></a>
+    <a href="#italic" class="italic"><span class="w">Italic</span><span class="c" data-x="classified">$100</span></a>
+    <a href="#bold" class="bold"><span class="w">Bold</span><span class="c" data-x="photo">$500</span></a>
+    <a href="#bold-italic" class="bolditalic"><span class="w">Bold Italic</span><span class="c" data-x="feature">$1,500</span></a>
+  </nav>
+  <p class="talk">Rather talk to a person? <a href="mailto:saul@thebolditalic.com">Email Saul</a> or <a href="#talk" class="nb">book a call</a>.</p>
+</div>
+
+<section id="regular" class="wrap rung">
+  <div>
+    <div class="name regular"><span>Regular</span><span>Free</span></div>
+    <h2>A listing on our calendar</h2>
+    <p>Your event, with a photo and a link to your tickets, next to everything else happening that day. We look it over, then it goes up.</p>
+    <p class="proof regular">More than <span data-x="events">400</span> events are on it right now.</p>
+    <a class="btn" href="#listing">List an event</a>
+  </div>
+  <figure aria-label="A sample day on the calendar">
+    <p class="dayhead">Saturday, January 9</p>
+    <div class="row"><img src="/assets/store/accordion.webp" alt="" width="70" height="70" loading="lazy"><div><span class="pill" style="background:#cba6f7">Music</span><p class="t">Accordion Night</p><p class="m">7 p.m. at the Legion hall</p></div><span class="r">Free</span></div>
+    <div class="row alt"><img src="/assets/store/show.webp" alt="" width="70" height="70" loading="lazy" style="object-position:60% 50%"><div><span class="pill" style="background:#cdd6f4">Theater</span><p class="t">Street Cleaning: The Musical</p><p class="m">8 p.m. at the Taraval Playhouse</p></div><span class="r">$25</span></div>
+    <div class="row"><img src="/assets/store/chili.webp" alt="" width="70" height="70" loading="lazy"><div><span class="pill" style="background:#fab387">Food &amp; Drink</span><p class="t">Chili Cook-Off for People Who Can’t Cook</p><p class="m">Noon at Ocean Beach</p></div><span class="r">$10</span></div>
+  </figure>
+</section>
+
+<section id="italic" class="wrap rung">
+  <div>
+    <div class="name italic"><span>Italic</span><span data-x="classified">$100</span></div>
+    <h2>A classified in our email</h2>
+    <p>A photo, forty words and a button near the top of the email, then a pin at the top of the calendar until your event is over, for up to a month. <span data-if="maps" hidden>Have a place and not an event? You get a pin on one of our maps for a month. </span>Three to an email, never more.</p>
+    <p class="proof italic">More than <span data-x="subscribers">34,000</span> subscribers.</p>
+    <a class="btn" href="#classified">Book a classified</a>
+  </div>
+  <figure aria-label="A sample classified in the email">
+    <div class="card mailbox">
+      <p class="from"><b>The Bold Italic</b> to everyone on the list</p>
+      <p class="subj">What to do in San Francisco this week</p>
+      <p class="txt">It’s January. Everyone has quit something. Here’s what’s worth putting on pants for.</p>
+      <div class="ad"><span class="lab">Classified, sponsored</span><div class="in"><img src="/assets/store/show.webp" alt="" width="148" height="148" loading="lazy" style="object-position:60% 50%"><div><p class="t">Street Cleaning: The Musical</p><p class="m">Jan. 9 to 31 at the Taraval Playhouse</p><p class="b">One woman, one hatchback and a block that gets swept Tuesdays from 8 to 10 a.m. A new musical about love, debt and the tow yard. Drag matinee Sundays. Seats from $25, which is cheaper than the ticket.</p><span class="go">Get tickets</span></div></div></div>
+      <p class="sub2">If you only do one thing</p>
+      <p class="txt" style="margin:0">Go stand in Golden Gate Park while it’s foggy and tell nobody where you are. It’s free. It takes an hour. You will come home nicer.</p>
+    </div>
+  </figure>
+</section>
+
+<section id="bold" class="wrap rung">
+  <div>
+    <div class="name bold"><span>Bold</span><span data-x="photo">$500</span></div>
+    <h2>A photo story on Facebook</h2>
+    <p>Three photos and the story of your place, told the way we tell the stories of the city’s old bars and bakeries. More people see us on Facebook than anywhere else.</p>
+    <p class="proof bold">A typical photo story gets about <span data-x="views">90,000</span> views.</p>
+    <a class="btn" href="#photo-story">Book a photo story</a>
+  </div>
+  <figure aria-label="A sample photo story on Facebook">
+    <div class="card fb">
+      <div class="top"><img src="/assets/tbi-mark.png" alt="" width="44" height="44" loading="lazy"><p><b>The Bold Italic</b>Paid partnership with the Taraval Playhouse</p></div>
+      <p class="say">The Taraval Playhouse was a mattress showroom until 1974, and for the whole first season the audience watched from the floor models. Dot Kessler has run the box office since 1981 and will not let you in late. She did not let the mayor in late.</p>
+      <div class="trio"><img src="/assets/store/front.webp" alt="The front of the theater at night" loading="lazy"><img src="/assets/store/y1974.webp" alt="Opening night in 1974, with the audience in bed" loading="lazy" style="object-position:50% 30%"><img src="/assets/store/show.webp" alt="The set of the new show" loading="lazy" style="object-position:56% 50%"></div>
+    </div>
+  </figure>
+</section>
+
+<section id="bold-italic" class="loud"><div class="wrap">
+  <div class="two">
+    <div>
+      <div class="name bolditalic"><span>Bold Italic</span><span data-x="feature">$1,500</span></div>
+      <h2>We send a writer</h2>
+      <p>They see your show, eat your food or take your tour, and then they write about it like a person. The story runs on our site, goes out as its own email to everyone on our list, and gets shared on X, Facebook, Instagram and Threads.</p>
+      <p>You also get the <b>Bold</b> photo story, a pin at the top of the calendar, and two weeks of banners on every story we publish.</p>
+      <p class="proof bolditalic"><span class="ln">More than <span data-x="subscribers">34,000</span> subscribers.</span> <span class="ln"><span data-x="Crowd">Nearly 200,000</span> followers on X, Facebook, Instagram and Threads.</span> <span class="ln">And a writer who delivers a polished review of your work.</span></p>
+      <div class="btns"><a class="btn ink" href="#feature">Book a feature</a><a class="btn line" href="#talk">Talk to Saul first</a></div>
+      <p class="small">Every feature pays a local freelancer.</p>
+    </div>
+    <figure class="story" aria-label="A sample feature">
+      <div class="pic"><img src="/assets/store/show.webp" alt="A yellow hatchback with a ticket on its windshield, on stage beside a giant street cleaning sign" loading="lazy"></div>
+      <div class="box"><p class="paid">Sponsored by the Taraval Playhouse</p><p class="t">I Went to a Musical About Street Cleaning and Cried Twice</p><p class="by">Written by a local freelancer</p></div>
+      <p class="lead">I have paid this city a lot of money for leaving my car on the wrong side of a Tuesday, so I walked into the Taraval Playhouse with some baggage.</p>
+    </figure>
+  </div>
+</div></section>
+
+<section class="wrap how">
+  <h2>How it goes</h2>
+  <ol>
+    <li><h3><span class="n" aria-hidden="true">1</span> You order</h3><p>Fill in the details and pay by card. If you need an invoice, pick that at checkout.</p></li>
+    <li><h3><span class="n" aria-hidden="true">2</span> We read it</h3><p>Nothing runs until Saul has looked at it. If it’s not for us, you get all of your money back.</p></li>
+    <li><h3><span class="n" aria-hidden="true">3</span> It runs</h3><p>On the date you picked. We’ll send you the link.</p></li>
+    <li><h3><span class="n" aria-hidden="true">4</span> You get the numbers</h3><p>Clicks and views, in your inbox a week later.</p></li>
+  </ol>
+</section>
+
+<section class="wrap rules">
+  <h2>House rules</h2>
+  <dl>
+    <div><dt>Ads say they’re ads</dt><dd>Classifieds and calendar pins are marked sponsored, photo stories are marked as paid partnerships, and every feature says who paid for it at the top.</dd></div>
+    <div><dt>You’re buying the space</dt><dd>Our opinions stay ours. A writer on a feature says what they saw. You get to fix facts before it runs.</dd></div>
+    <div><dt>We promise the spot, not the crowd</dt><dd>We can’t guarantee ticket sales or turnout.</dd></div>
+    <div><dt>Plans change</dt><dd>Tell us two business days ahead and we’ll move your date for free.</dd></div>
+  </dl>
+</section>
+
+<section class="wrap odd">
+  <div>
+    <h2>Got something bigger? Something weirder?</h2>
+    <p>That’s my favorite kind of email. Write to me, or pick fifteen minutes and we’ll work it out on the phone.</p>
+    <p class="sig">Saul Sugarman, editor and owner</p>
+  </div>
+  <div class="btns"><a class="btn ink" href="mailto:saul@thebolditalic.com">Email Saul</a><a class="btn line" href="#talk">Book a call</a></div>
+</section>

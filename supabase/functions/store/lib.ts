@@ -5,6 +5,8 @@ export const env = (k: string) => Deno.env.get(k) || "";
 export const SB = env("SUPABASE_URL") || "https://scawgrjcjgcmvsimvash.supabase.co";
 export const SVC = env("SERVICE_JWT") || env("SUPABASE_SERVICE_ROLE_KEY");
 export const SITE = env("STORE_SITE") || "https://events.thebolditalic.com";
+// Where people shop. SITE keeps the calendar and the private pages (receipts, approve buttons, offers).
+export const SHOP = env("STORE_SHOP") || "https://www.thebolditalic.com/advertise/";
 export const ADMIN = env("STORE_ADMIN") || "https://admin.thebolditalic.com";
 export const SAUL = "saul@thebolditalic.com";
 

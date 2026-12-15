@@ -26,8 +26,17 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 
 ## The ad store (since 2026-12-14)
 
-- **Buyers:** `/advertise` and everything under it is `advertise.html`. The menu is plain HTML, so words are edited
-  right there. Prices, open dates and audience numbers load from the store and are changed in the Orders tab.
+- **Where buyers go:** https://www.thebolditalic.com/advertise/. That's a page in Ghost (slug `advertise`) holding one
+  HTML card, which loads `assets/store/store.js` from here. Its forms are `#listing`, `#classified`, `#photo-story`,
+  `#feature` and `#talk`. A push here updates the page; nothing in Ghost needs touching.
+- **Private pages stay here:** `events.thebolditalic.com/advertise/order`, `/fix`, `/review` and `/offer` (receipts,
+  fixes, Saul's approve buttons, writers' offers) are `advertise.html`, which loads the same script. Their links carry
+  private keys, so they stay off the main site, where ad and analytics scripts run.
+- **To change words, looks or forms:** edit `store/menu.html`, `store/style.css` or `store/app.js`, run
+  `node tools/build-store.js`, push. Never edit `assets/store/store.js` or `advertise.html` by hand. It all draws inside
+  a shadow root, so the Ghost theme can't restyle it and it can't restyle the theme.
+- **Numbers:** prices, open dates, subscribers and X followers are typed in on the Orders tab. Facebook, Instagram and
+  Threads followers refresh themselves every week.
 - **Saul:** `/orders` (Site menu) is `orders.html`. It reads the `store_*` tables in Supabase.
 - **Engine:** `supabase/functions/store/` does orders, Stripe, emails, approvals, Ghost drafts and results. The live
   Supabase function named `store` is a short loader pinned to one commit of that folder. To change it: edit, push, then

@@ -322,10 +322,17 @@ export async function tick() {
   await step("followers", async () => {
     const c = await settings();
     if (c.fb_checked_on && daysTo(c.fb_checked_on) > -7) return;
-    const t = (await one("social_secrets?select=fb_page_access_token&id=eq.1"))?.fb_page_access_token;
-    const f = t ? (await (await fetch(`https://graph.facebook.com/v21.0/153350119897?fields=followers_count&access_token=${t}`)).json()).followers_count : 0;
-    await patch("store_settings", "id=eq.1", { fb_checked_on: today(), ...(f > 1000 ? { fb_followers: f } : {}) });
-    return f;
+    // Each network reports its own count. If one doesn't answer, last week's number stands. X charges for this, so X is typed in by hand.
+    const k = (await one("social_secrets?select=fb_page_access_token,ig_access_token,threads_access_token&id=eq.1")) || {}, up: Record<string, unknown> = { fb_checked_on: today() };
+    const ask = async (col: string, token: string, url: string, read: (d: any) => unknown) => {
+      if (!token) return;
+      try { const n = Number(read(await (await fetch(`${url}&access_token=${token}`, { signal: AbortSignal.timeout(9000) })).json())); if (n > 500) up[col] = n; else console.error("followers", col, "no number"); } catch (e) { console.error("followers", col, (e as Error).name); }
+    };
+    await ask("fb_followers", k.fb_page_access_token, "https://graph.facebook.com/v21.0/153350119897?fields=followers_count", (d) => d.followers_count);
+    await ask("ig_followers", k.ig_access_token, "https://graph.instagram.com/v21.0/me?fields=followers_count", (d) => d.followers_count);
+    await ask("threads_followers", k.threads_access_token, "https://graph.threads.net/v1.0/me/threads_insights?metric=followers_count", (d) => d.data?.[0]?.total_value?.value);
+    await patch("store_settings", "id=eq.1", up);
+    return up;
   });
   await step("tidy", async () => { await db(`store_hits?at=lt.${q(new Date(Date.now() - 2 * 864e5).toISOString())}`, "DELETE", undefined, "return=minimal"); });
   await step("mail", flush);
