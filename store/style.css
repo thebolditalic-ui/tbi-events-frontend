@@ -76,7 +76,8 @@
     .rung > figure { flex: 1 1 min(500px, 100%); min-width: 0; margin: 0; }
     .name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; font-family: var(--serif); font-size: 28px; line-height: 1.2; }
     .name span:last-child { font-size: 21px; }
-    .rung h2, .loud h2 { margin: 6px 0 14px; padding-bottom: 11px; background: repeating-linear-gradient(to right, #707070 0 4px, transparent 4px 7px) left bottom / 100% 1px no-repeat; font-size: 18px; line-height: 1.35; }      /* the dashes under a story’s byline: 4 on, 3 off */
+    .what { margin: 6px 0 14px; padding-bottom: 12px; background: repeating-linear-gradient(to right, #707070 0 4px, transparent 4px 7px) left bottom / 100% 1px no-repeat; }      /* the dashes under a story’s byline: 4 on, 3 off */
+    .what h2 { font-size: 18px; line-height: 1.35; } .what .plus { margin: 3px 0 0; padding-left: 14px; text-indent: -14px; text-wrap: balance; font-size: 16px; line-height: 1.45; }
     .rung p { color: var(--text); } .rung .also { margin-top: 8px; }
     .rung .proof { margin: 10px 0 18px; font-family: var(--serif); font-size: 17px; line-height: 1.4; color: var(--ink); text-wrap: balance; } .rung .proof.regular { text-wrap: wrap; }
     @media (min-width: 1060px) { .rung .proof.regular { font-size: 15.5px; } }      /* so the calendar link stays on the same line */
