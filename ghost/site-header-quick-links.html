@@ -1,0 +1,19 @@
+<!-- TBI: Quick Links in the footer on phones and tablets (added 2026-12-15). The theme only shows them on screens wider than
+     1200 pixels. This brings the same list into the small-screen footer. Story pages hide the footer and are left alone. -->
+<style>
+@media screen and (max-width: 1200px) {
+  body:not(.post-template) #footer .widgets { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto 1fr; gap: 14px 60px; }
+  body:not(.post-template) #footer .widgets > .desktop-footer, body:not(.post-template) #footer .widgets > .mobile-footer { display: contents !important; }
+  body:not(.post-template) #footer .desktop-footer > :not(.widget_menu), body:not(.post-template) #footer .widget_menu .arrow { display: none; }
+  body:not(.post-template) #footer .widgets .widget { width: auto !important; margin: 0; padding: 0; }
+  body:not(.post-template) #footer .widgets .mobile-footer .widget_text { grid-area: 1 / 1; }
+  body:not(.post-template) #footer .widgets .widget_menu { grid-area: 2 / 1; }
+  body:not(.post-template) #footer .widgets .mobile-footer .widget_epcl_subscribe { grid-area: 1 / 2 / 3 / 3; }
+}
+@media screen and (max-width: 767px) {
+  body:not(.post-template) #footer .widgets { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 56px; }
+  body:not(.post-template) #footer .widgets .mobile-footer .widget_epcl_subscribe { grid-area: 1 / 1; }
+  body:not(.post-template) #footer .widgets .mobile-footer .widget_text { grid-area: 3 / 1; justify-self: center; text-align: center; }
+}
+</style>
+<!-- /TBI Quick Links -->

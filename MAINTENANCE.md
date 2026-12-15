@@ -43,7 +43,9 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   `/advertise` itself, and the form addresses without an order key (`?o=`), redirect to the main site (`vercel.json`).
 - **The footer's Quick Links** are Ghost's secondary menu (Settings, Navigation). "Advertise With Us" was added under About Us
   on 2026-12-15 and points to `/advertise/`; `assets/la-header.js` turns that into `/la-advertise/` on Los Angeles pages.
-  The theme only shows Quick Links on screens wider than 1200 pixels, and never on stories.
+  The theme only shows Quick Links on screens wider than 1200 pixels. A block in the site header marked "Quick Links in the
+  footer on phones and tablets" shows the same list below that (copy in `ghost/site-header-quick-links.html`; delete the block
+  to undo it, or move it into the theme's `tbi-site.css` next to the footer rules at the next theme build). Stories hide it.
 - **Redirects on the main site:** `/advertising` and `/sponsor` lead to `/advertise/`. Until 2026-12-14 the Ghost
   redirects file sent all three to the homepage: `^/advertise/?$: /`, `^/advertising/?$: /`, `^/sponsor/?$: /`.
 - **To change words, looks or forms:** edit `store/menu.html`, `store/style.css` or `store/app.js`, run
