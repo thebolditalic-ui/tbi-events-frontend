@@ -656,11 +656,22 @@ body { font-family: var(--font); background: var(--cream); color: var(--dark); m
   }
 
   // ---- active banners ----
+  // Reads Supabase directly (banners has a public read policy) with the same filter and
+  // order as the a=active branch of api/banner-active.js: live right now, up to ten.
+  // Switched off the Vercel function on 2026-12-16 to save Vercel CPU.
   async function loadBanners() {
     var host = $('banner-body');
     try {
-      var resp = await fetch('/api/banner-active'); var d = await resp.json();
-      var list = (d && d.banners) || (d && d.banner ? [d.banner] : []);
+      var nowIso = new Date().toISOString();
+      var r = await sb.from('banners').select('name,creative_url,end_at')
+        .eq('is_active', true)
+        .or('start_at.is.null,start_at.lte.' + nowIso)
+        .or('end_at.is.null,end_at.gte.' + nowIso)
+        .order('placement_paragraph', { ascending: true })
+        .order('created_at', { ascending: false })
+        .limit(10);
+      if (r.error) throw r.error;
+      var list = r.data || [];
       $('st-banners').textContent = list.length;
       if (!list.length) { host.innerHTML = '<span class="emptymsg">No banner is live right now (the reader feed above still works).</span>'; return; }
       host.innerHTML = '<table><tbody>' + list.map(function (b) {

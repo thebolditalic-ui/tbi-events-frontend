@@ -1,6 +1,8 @@
 // /api/banner-active.js -- Vercel serverless function (MERGED "banners" + "short links" endpoint)
 // One function serves the banner endpoints and the tbi.fyi short links, dispatched on ?a:
 //   a=active     (default) -- GET  -> up to 10 currently-live banners { banner, banners }
+//                (the admin dashboard reads Supabase directly since 2026-12-16; kept for
+//                any outside caller)
 //   a=click                -- GET ?id=<uuid> -> log click (service key) + 302 redirect
 //   a=impression           -- POST { banner_id, session_id, page_url } -> insert + 204
 //   a=link                 -- tbi.fyi short link: look up ?p=<slug>, log the click, 302 redirect
