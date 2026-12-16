@@ -48,6 +48,12 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   to undo it, or move it into the theme's `tbi-site.css` next to the footer rules at the next theme build). Stories hide it.
 - **Redirects on the main site:** `/advertising` and `/sponsor` lead to `/advertise/`. Until 2026-12-14 the Ghost
   redirects file sent all three to the homepage: `^/advertise/?$: /`, `^/advertising/?$: /`, `^/sponsor/?$: /`.
+  **This broke once already:** on 2026-12-15 a new redirects file built from an older copy brought those three lines back and
+  /advertise went to the homepage until 2026-12-16. Every new redirects file has to leave out `^/advertise/?$` and point the
+  other two at `/advertise/`. Browsers remember these redirects for a year, so a visitor who hit the old one may need a private window.
+- **Making the Stripe key again:** this link opens Stripe with the name and the nine permissions filled in. Saul clicks Create key,
+  copies it, and pastes it in Supabase (Edge Functions, Secrets) as `STRIPE_SECRET_KEY`. Nobody else handles the key.
+  `https://dashboard.stripe.com/apikeys/create?name=The%20Bold%20Italic%20ad%20store&permissions[0]=rak_checkout_session_write&permissions[1]=rak_customer_write&permissions[2]=rak_invoice_write&permissions[3]=rak_charge_write&permissions[4]=rak_payment_intent_read&permissions[5]=rak_balance_read&permissions[6]=rak_webhook_write&permissions[7]=rak_product_write&permissions[8]=rak_plan_write`
 - **To change words, looks or forms:** edit `store/menu.html`, `store/style.css` or `store/app.js`, run
   `node tools/build-store.js`, push. Never edit `assets/store/store.js`, `advertise.html` or `la-advertise.html` by hand. It all draws inside
   a shadow root, so the Ghost theme can't restyle it and it can't restyle the theme.
