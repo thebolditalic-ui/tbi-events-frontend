@@ -1,7 +1,7 @@
 // Stripe: checkout, invoices, refunds, and the messages Stripe sends back.
 // The key is entered by Saul in Supabase as STRIPE_SECRET_KEY. Card numbers never touch this code.
 // deno-lint-ignore-file no-explicit-any
-import { db, env, hmac, insert, one, order, pageFor, patch, rpc, Say, SB, usd } from "./lib.ts";
+import { db, env, hmac, insert, isLA, one, order, pageFor, patch, rpc, Say, SB, SITE, usd } from "./lib.ts";
 import { gotIt, invoiced, PAGE, runs, toldSaul } from "./mail.ts";
 
 const API = env("STRIPE_API_BASE") || "https://api.stripe.com";
@@ -39,15 +39,24 @@ function lines(o: any, extra: number) {
   return [{ name: label[o.product], about, cents: o.amount_cents - extra }, ...(extra ? [{ name: "Photographer", about: "", cents: extra }] : [])];
 }
 
+// Our name and logo on Stripe's page. Saul's Stripe account carries his own name, and it's used for more than ads.
+const look = (o: any) => ({
+  display_name: "The Bold Italic", logo: { type: "url", url: `${SITE}/assets/store/brand/${isLA(o) ? "la" : "sf"}.png` }, icon: { type: "url", url: `${SITE}/assets/store/brand/b.png` },
+  background_color: "#fff6e6", button_color: "#1e1b1b", font_family: "source_sans_pro", border_style: "pill",
+});
+
 // Card, Apple Pay or Google Pay, on Stripe's own page.
 export async function checkout(o: any, extra: number): Promise<string> {
-  const s = await stripe("POST", "checkout/sessions", {
+  const ask = {
     mode: "payment", submit_type: "pay", payment_method_types: ["card"], customer_email: o.buyer_email, client_reference_id: o.id,
     line_items: lines(o, extra).map((l) => ({ quantity: 1, price_data: { currency: "usd", unit_amount: l.cents, product_data: { name: l.name, description: l.about } } })),
     payment_intent_data: { description: `${o.code}: ${o.title}`.slice(0, 400), receipt_email: o.buyer_email, metadata: { order: o.id, code: o.code } },
     metadata: { order: o.id, code: o.code }, expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
     success_url: `${pageFor("order", o.buyer_key, o)}&paid=1`, cancel_url: pageFor(PAGE[o.product], o.buyer_key, o),
-  }, `checkout-${o.id}`);
+  };
+  // If Stripe ever turns down the look, the buyer still gets a page to pay on.
+  const s = await stripe("POST", "checkout/sessions", { ...ask, branding_settings: look(o) }, `checkout-${o.id}`)
+    .catch((e) => { if (!/branding|display_name|logo|icon|font|border|color/i.test(e.message)) throw e; console.error("look", e.message); return stripe("POST", "checkout/sessions", ask, `checkout-${o.id}-plain`); });
   await patch("store_orders", `id=eq.${o.id}`, { stripe_session: s.id });
   return s.url;
 }

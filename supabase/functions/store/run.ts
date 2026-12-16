@@ -373,6 +373,21 @@ export async function tick() {
     await patch("store_settings", "id=eq.1", up);
     return up;
   });
+  // In December 2026 a new redirects file sent /advertise to the homepage and nobody noticed for a day. Once an hour, make sure both pages still open.
+  await step("pages", async () => {
+    if (!env("STORE_WWW") && new Date().getUTCMinutes() > 9) return;
+    const lost: string[] = [];
+    for (const path of ["/advertise/", "/la-advertise/"]) {
+      const r = await fetch((env("STORE_WWW") || "https://www.thebolditalic.com") + path, { redirect: "manual", signal: AbortSignal.timeout(15000) }).catch(() => null);
+      await r?.body?.cancel();
+      if (!r || ![301, 302, 307, 308, 404, 410].includes(r.status)) continue;      // it opened, or the whole site is having a moment
+      lost.push(path);
+      await tellSaul(`page:${path}:${today()}`, `${path === "/advertise/" ? "Your advertise page" : "Your Los Angeles advertise page"} isn’t opening`, [
+        { p: `Anyone who goes to thebolditalic.com${path.replace(/\/$/, "")} ${r.status < 400 ? "is being sent somewhere else" : "gets a page-not-found"}, so nobody can buy an ad there.` },
+        { p: `The usual cause is a new redirects file in Ghost that was built from an older copy. Ask Claude to take the line that starts with ^${path.replace(/\/$/, "")} out of it.` }]);
+    }
+    return lost.length ? lost : undefined;
+  });
   await step("tidy", async () => { await db(`store_hits?at=lt.${q(new Date(Date.now() - 2 * 864e5).toISOString())}`, "DELETE", undefined, "return=minimal"); });
   await step("mail", flush);
   return did;

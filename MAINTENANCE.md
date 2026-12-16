@@ -51,6 +51,9 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   **This broke once already:** on 2026-12-15 a new redirects file built from an older copy brought those three lines back and
   /advertise went to the homepage until 2026-12-16. Every new redirects file has to leave out `^/advertise/?$` and point the
   other two at `/advertise/`. Browsers remember these redirects for a year, so a visitor who hit the old one may need a private window.
+- **The look of Stripe's page** (our name, logo, colors) is set by `look()` in `supabase/functions/store/pay.ts`, with pictures in
+  `assets/store/brand/`. Saul's Stripe account itself is under his own name. If Stripe ever refuses the look, buyers get a plain page.
+- **Page watch:** once an hour the store checks that `/advertise/` and `/la-advertise/` still open, and emails Saul if one redirects or is gone.
 - **Making the Stripe key again:** this link opens Stripe with the name and the nine permissions filled in. Saul clicks Create key,
   copies it, and pastes it in Supabase (Edge Functions, Secrets) as `STRIPE_SECRET_KEY`. Nobody else handles the key.
   `https://dashboard.stripe.com/apikeys/create?name=The%20Bold%20Italic%20ad%20store&permissions[0]=rak_checkout_session_write&permissions[1]=rak_customer_write&permissions[2]=rak_invoice_write&permissions[3]=rak_charge_write&permissions[4]=rak_payment_intent_read&permissions[5]=rak_balance_read&permissions[6]=rak_webhook_write&permissions[7]=rak_product_write&permissions[8]=rak_plan_write`
