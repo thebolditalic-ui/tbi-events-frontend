@@ -100,13 +100,23 @@
     var viaImg = function () { return new Promise(function (ok, no) { var i = new Image(), u = URL.createObjectURL(file); i.onload = function () { ok(i); }; i.onerror = function () { URL.revokeObjectURL(u); no(new Error('That file didn’t open. Try a JPEG or PNG.')); }; i.src = u; }); };
     return window.createImageBitmap ? createImageBitmap(file, { imageOrientation: 'from-image' }).catch(viaImg) : viaImg();
   }
-  function shrink(img, edge, square) {
+  /* cap: the most bytes it may weigh. The quality steps down until it fits, so nothing heavy reaches storage or a reader's phone. */
+  function shrink(img, edge, square, cap) {
     var w = img.width || img.naturalWidth, ht = img.height || img.naturalHeight, sw = w, sh = ht, sx = 0, sy = 0;
     if (square) { sw = sh = Math.min(w, ht); sx = (w - sw) / 2; sy = (ht - sh) / 2; }
     var k = Math.min(1, edge / Math.max(sw, sh)), c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k);
     var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
-    return new Promise(function (ok, no) { c.toBlob(function (b) { if (b) ok({ blob: b, w: c.width, h: c.height }); else no(new Error('That photo didn’t work. Try another one.')); }, 'image/jpeg', 0.86); });
+    var steps = [0.86, 0.8, 0.72, 0.64, 0.56, 0.48];
+    return new Promise(function (ok, no) {
+      (function go(i) { c.toBlob(function (b) {
+        if (!b) return no(new Error('That photo didn’t work. Try another one.'));
+        if (cap && b.size > cap && i < steps.length - 1) return go(i + 1);
+        if (cap && b.size > cap && edge > 500) return shrink(img, Math.round(edge * 0.8), square, cap).then(ok, no);      // still heavy at the lowest quality: make it smaller and go again
+        ok({ blob: b, w: c.width, h: c.height });
+      }, 'image/jpeg', steps[i]); })(0);
+    });
   }
+  var KB = 1024, CAP = { page: 450 * KB, square: 150 * KB, story: 1200 * KB };      // a calendar or ad photo, its square cut for the email, a photo-story photo
   function upload(p) {
     return api('upload', { type: 'image/jpeg' }).then(function (d) {
       return fetch(d.put, { method: 'PUT', headers: { 'content-type': 'image/jpeg', 'cache-control': 'max-age=31536000' }, body: p.blob }).then(function (r) { if (!r.ok) throw new Error('That photo didn’t upload. Try it again.'); return { url: d.url, w: p.w, h: p.h }; });
@@ -118,11 +128,11 @@
     decode(file).then(function (img) {
       if (Math.min(img.width || img.naturalWidth, img.height || img.naturalHeight) < 300) throw new Error('That one’s too small. Use a photo at least 600 pixels wide.');
       /* A classified also gets a square cut, because that's the shape it takes in the email. */
-      return P === 'classified' ? Promise.all([shrink(img, 1600).then(upload), shrink(img, 600, true).then(upload)]) : shrink(img, P === 'photo' ? 2200 : 1600).then(upload).then(function (x) { return [x]; });
+      return P === 'classified' ? Promise.all([shrink(img, 1600, false, CAP.page).then(upload), shrink(img, 600, true, CAP.square).then(upload)]) : shrink(img, P === 'photo' ? 2200 : 1600, false, P === 'photo' ? CAP.story : CAP.page).then(upload).then(function (x) { return [x]; });
     }).then(function (got) {
       if (mine !== turn) return;                                              // they've gone to another page meanwhile
       V.photos = V.photos || []; if (P === 'classified') V.photos = got; else V.photos[i] = got[0]; save(); busy--; draw(true);
-    }).catch(function (e) { if (mine !== turn) return; busy--; buttons(); said('photo', e.message); });
+    }).catch(function (e) { if (mine !== turn) return; busy--; buttons(); show('photo', e.message); });     // a photo that won't do gets the box too: it's the one thing a listing can't run without
   }
 
   /* ---------- previews: the same pieces that really run ---------- */
@@ -143,7 +153,7 @@
   var adPv = function () { return '<div class="card mailbox"><p class="from"><b>The Bold Italic</b> to everyone on the list</p><p class="subj" style="margin-bottom:14px">What to do ' + (V.city === 'la' ? '' : 'in San Francisco ') + 'this week</p>' + adBox() + '</div>'; };
   function pagePv() {
     var row = function (k, v) { return v ? '<dt>' + k + '</dt><dd>' + v + '</dd>' : ''; };
-    return '<div class="card page"><img class="hero-pic" src="' + face() + '" alt=""><div class="in">' + catPill() + '<p class="t">' + or(V.name, 'Your event') + '</p><dl>' + row('When', h([span(V.starts, V.ends), clock(V.time)].filter(Boolean).join(', ')) || 'The date') + row('Where', h([V.venue, V.address].filter(Boolean).join(', ')) || 'The place') + row('Price', h(V.price)) + '</dl><p class="b">' + or(V.blurb, 'What people should know.') + '</p><span class="go">More info &amp; tickets</span></div></div>';
+    return '<div class="card page"><img class="hero-pic" src="' + face() + '" alt=""><div class="in">' + catPill() + '<p class="t">' + or(V.name, 'Your event') + '</p><dl>' + row('When', h([span(V.starts, V.ends), clock(V.time)].filter(Boolean).join(', ')) || 'The date') + row('Where', h([V.venue, V.address].filter(Boolean).join(', ')) || 'The place') + row('Price', h(V.price)) + '</dl><p class="b">' + or(V.blurb, 'What people should know.') + '</p>' + ((V.link || '').trim() ? '<span class="go">More info &amp; tickets</span>' : '') + '</div></div>';
   }
   function fbPv() {
     var n = or(V.name, 'Your place'), y = (V.opened || '').trim();
@@ -172,9 +182,9 @@
   var BIG = { photo: 'photo story', feature: 'feature' };
   function details(fixing) {
     var ev = V.kind !== 'place', maps = V.city === 'la' ? [] : M.maps;        // the maps are all San Francisco's
-    if (P === 'listing') return whichCal() + group('Your event', field('name', 'What’s it called?') + when2() + field('venue', 'Where?', { w: 'h', more: ' placeholder="The name of the place"' }) + field('address', 'Address', { w: 'h', opt: 1 }) + field('category', 'What kind?', { w: 'h', pick: M.kinds }) + field('price', 'Price', { w: 'h', opt: 1, more: ' placeholder="$25, or Free"' }) + field('link', 'Link for tickets', { opt: 1, more: ' inputmode="url" autocapitalize="off"' }) + field('blurb', 'What should people know?', { rows: 5 }) + photo1('Photo'));
+    if (P === 'listing') return whichCal() + group('Your event', field('name', 'What’s it called?') + when2() + field('venue', 'Where?', { w: 'h', more: ' placeholder="The name of the place"' }) + field('address', 'Address', { w: 'h', more: ' placeholder="Street, city" autocomplete="off"' }) + field('category', 'What kind?', { w: 'h', pick: M.kinds }) + field('price', 'Price', { w: 'h', opt: 1, more: ' placeholder="$25, or Free"' }) + field('link', 'Link for tickets or more info', { opt: 1, help: 'No link? Leave it empty and the listing runs without a button.', more: ' inputmode="url" autocapitalize="off"' }) + field('blurb', 'What should people know?', { rows: 5 }) + photo1('Photo'));
     if (P === 'classified') return (fixing ? '' : group('What are you advertising?', seg('kind', [['event', 'An event'], ['place', 'A place']]))) + whichCal('That’s where we pin it. The email goes to everyone.')
-      + group('Your ad', field('name', ev ? 'Name of the event' : 'Name of the place') + (ev ? when2() + field('venue', 'Where?', { w: 'h', more: ' placeholder="The name of the place"' }) + field('address', 'Address', { w: 'h', opt: 1 }) + field('category', 'What kind?', { w: 'h', pick: M.kinds }) + field('price', 'Price', { w: 'h', opt: 1, more: ' placeholder="$25, or Free"' }) : field('address', 'Address', { w: maps.length ? 'h' : '' }) + (maps.length ? field('map', 'Put it on a map too?', { w: 'h', pick: maps, opt: 1, none: 'No map' }) : ''))
+      + group('Your ad', field('name', ev ? 'Name of the event' : 'Name of the place') + (ev ? when2() + field('venue', 'Where?', { w: 'h', more: ' placeholder="The name of the place"' }) + field('address', 'Address', { w: 'h', more: ' placeholder="Street, city" autocomplete="off"' }) + field('category', 'What kind?', { w: 'h', pick: M.kinds }) + field('price', 'Price', { w: 'h', opt: 1, more: ' placeholder="$25, or Free"' }) : field('address', 'Address', { w: maps.length ? 'h' : '' }) + (maps.length ? field('map', 'Put it on a map too?', { w: 'h', pick: maps, opt: 1, none: 'No map' }) : ''))
         + field('blurb', 'Forty words', { rows: 5, help: ' ' }) + field('link', 'Link for the button', { more: ' inputmode="url" autocapitalize="off"' }) + photo1('Photo'))
       + (fixing ? '' : group('Pick your email', slots(M.emails), 'Three classifieds to an email. When they’re gone, they’re gone.', 'slot'));
     if (P === 'photo') return group('Your place', field('name', 'What’s it called?') + field('address', 'Address', { w: 'h' }) + field('opened', 'Year it opened', { w: 's', opt: 1, more: ' inputmode="numeric"' }) + field('story', 'Tell us the good parts', { rows: 7, help: 'Old stories, loyal regulars, the strange thing on the wall. We’ll do the writing.' }))
@@ -218,23 +228,35 @@
   function words() { var el = $('#h-blurb'); if (!el || P !== 'classified') return; var c = count(); el.textContent = c.over > 0 ? c.n + ' words. Cut ' + c.over + ' to continue.' : c.n + ' of 40 words'; el.classList.toggle('over', c.over > 0); }
   function buttons() { $$('[data-send],[data-go="pay"]').forEach(function (b) { b.disabled = busy > 0; if (busy > 0) { if (!b.dataset.was) b.dataset.was = b.textContent; b.textContent = 'One second…'; } else if (b.dataset.was) { b.textContent = b.dataset.was; delete b.dataset.was; } }); }
   function said(k, msg) { var e = $('#e-' + k); if (!e) return false; e.textContent = msg; var f = e.closest('[data-f]'); if (f) f.classList.toggle('bad', !!msg); return true; }
-  function show(k, msg) {                                                     // puts a message where it belongs and takes the person there
-    if (step === 'pay' && k && k !== 'pay') { step = 'details'; draw(); }
-    if (!k || !said(k, msg)) { var o = $('#oops'); if (o) { o.textContent = msg; o.scrollIntoView({ block: 'center' }); } return; }
-    var box = $('#e-' + k).closest('[data-f]'), i = box && $('input,select,textarea', box); (box || $('#e-' + k)).scrollIntoView({ block: 'center' }); if (i && i.type !== 'file') i.focus({ preventScroll: true });
+  /* The "not yet" box. Everything that's wrong, in one place they can't miss; closing it takes them to the first thing to fix. */
+  function notYet(lead, list, then) {
+    var d = $('#stop'); if (d) d.remove();
+    d = document.createElement('dialog'); d.id = 'stop'; d.className = 'stop'; d.setAttribute('aria-labelledby', 'stop-t');
+    d.innerHTML = '<h2 id="stop-t">Not quite yet</h2><p>' + h(lead) + '</p>' + (list.length ? '<ul>' + list.map(function (x) { return '<li>' + h(x) + '</li>'; }).join('') + '</ul>' : '') + '<button type="button" class="btn ink" data-close>OK</button>';
+    if (!d.showModal) { if (then) then(); return; }                           // a very old browser: the notes on the form have to do
+    flow.appendChild(d);
+    d.addEventListener('close', function () { d.remove(); if (then) then(); });
+    d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+    d.showModal();
   }
-  function check() {                                                          // the store checks everything again; this just saves a trip
-    var need = { listing: [['name', 'What’s it called?'], ['starts', 'When is it?'], ['venue', 'Where is it?'], ['category', 'What kind of event is it?'], ['blurb', 'Tell people what it is.'], ['photo', 'Add a photo.']],
-      classified: V.kind === 'place' ? [['name', 'What’s it called?'], ['address', 'What’s the address?'], ['blurb', 'Write your ad. You get forty words.'], ['link', 'Where should the button go?'], ['photo', 'Add a photo.'], ['slot', 'Pick an email.']]
-        : [['name', 'What’s it called?'], ['starts', 'When is it?'], ['venue', 'Where is it?'], ['category', 'What kind of event is it?'], ['blurb', 'Write your ad. You get forty words.'], ['link', 'Where should the button go?'], ['photo', 'Add a photo.'], ['slot', 'Pick an email.']],
-      photo: [['name', 'What’s it called?'], ['address', 'What’s the address?'], ['story', 'Tell us the good parts.'], ['photo', 'We need three photos.'], ['slot', 'Pick a week.']],
-      feature: [['name', 'What should we come see?'], ['where', 'Where is it?'], ['d1', 'Pick a date.'], ['t1', 'What time?'], ['d2', 'Pick a date.'], ['t2', 'What time?'], ['ask', 'Who should our writer ask for?']] }[P].concat(fix || gift ? [] : [['you', 'What’s your name?'], ['email', 'We need an email address.']]);
+  function show(k, msg, list) {                                               // puts a message where it belongs, says it out loud, and takes the person there
+    if (step === 'pay' && k && k !== 'pay') { step = 'details'; draw(); }
+    var found = !!k && said(k, msg), o = $('#oops'); if (!found && o) o.textContent = msg;
+    notYet(list ? (list.length === 1 ? 'One thing is missing:' : 'A few things are missing:') : msg, list || [], function () {
+      if (!found) { if (o) o.scrollIntoView({ block: 'center' }); return; }
+      var box = $('#e-' + k).closest('[data-f]'), i = box && $('input,select,textarea', box); (box || $('#e-' + k)).scrollIntoView({ block: 'center' }); if (i && i.type !== 'file') i.focus({ preventScroll: true });
+    });
+  }
+  function check() {                                                          // the store checks everything again; this saves a trip and names all of it at once
+    var ev = [['name', 'What’s it called?', 'What it’s called'], ['starts', 'When is it?', 'The date'], ['venue', 'Where is it?', 'The name of the place'], ['address', 'What’s the address?', 'The address'], ['category', 'What kind of event is it?', 'What kind of event it is']];
+    var ad = [['blurb', 'Write your ad. You get forty words.', 'Your forty words'], ['link', 'Where should the button go?', 'A link for the button'], ['photo', 'Add a photo.', 'A photo'], ['slot', 'Pick an email.', 'Which email it runs in']];
+    var need = { listing: ev.concat([['blurb', 'Tell people what it is.', 'A description'], ['photo', 'Add a photo.', 'A photo']]),
+      classified: V.kind === 'place' ? [['name', 'What’s it called?', 'What it’s called'], ['address', 'What’s the address?', 'The address']].concat(ad) : ev.concat(ad),
+      photo: [['name', 'What’s it called?', 'What it’s called'], ['address', 'What’s the address?', 'The address'], ['story', 'Tell us the good parts.', 'The good parts'], ['photo', 'We need three photos.', 'Three photos'], ['slot', 'Pick a week.', 'Which week it runs']],
+      feature: [['name', 'What should we come see?', 'What we should come see'], ['where', 'Where is it?', 'Where it is'], ['d1', 'Pick a date.', 'A first-choice date'], ['t1', 'What time?', 'A first-choice time'], ['d2', 'Pick a date.', 'A second-choice date'], ['t2', 'What time?', 'A second-choice time'], ['ask', 'Who should our writer ask for?', 'Who our writer should ask for']] }[P].concat(fix || gift ? [] : [['you', 'What’s your name?', 'Your name'], ['email', 'We need an email address.', 'Your email']]);
     $$('.err').forEach(function (e) { e.textContent = ''; }); $$('.bad').forEach(function (e) { e.classList.remove('bad'); });
-    for (var i = 0, bad = null; i < need.length; i++) {
-      var k = need[i][0], miss = k === 'photo' ? (V.photos || []).filter(Boolean).length < (P === 'photo' ? 3 : 1) : k === 'slot' ? !fix && !picked() : !String(V[k] || '').trim();
-      if (miss) { if (!bad) bad = need[i]; else said(k, need[i][1]); }
-    }
-    if (bad) { show(bad[0], bad[1]); return false; }
+    var miss = need.filter(function (n) { var k = n[0]; return k === 'photo' ? (V.photos || []).filter(Boolean).length < (P === 'photo' ? 3 : 1) : k === 'slot' ? !fix && !picked() : !String(V[k] || '').trim(); });
+    if (miss.length) { miss.slice(1).forEach(function (n) { said(n[0], n[1]); }); show(miss[0][0], miss[0][1], miss.map(function (n) { return n[2]; })); return false; }
     if (P === 'classified' && count().over > 0) { show('blurb', 'That’s ' + count().n + ' words. Cut ' + count().over + '.'); return false; }
     return true;
   }

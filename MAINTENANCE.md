@@ -75,6 +75,28 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 - **Numbers:** prices, open dates, subscribers and X followers are typed in on the Orders tab. Facebook, Instagram and
   Threads followers refresh themselves every week.
 - **Saul:** `/orders` (Site menu) is `orders.html`. It reads the `store_*` tables in Supabase.
+- **Approvals (since 2026-12-16):** nothing a stranger sends goes up by itself. A free listing, and a paid ad once it's paid,
+  sits in `store_orders` with status `review` until Saul answers. Everything waiting shows in one pane, in two places:
+  the top of the Dashboard ("You have N events to approve", plus the first tile and the browser tab's title) and the top of
+  the Events page. Both load `assets/admin-pending.js`, so they can't drift apart. Approve puts it on its city's calendar;
+  Decline asks for an optional note first and refunds a paid one; "Look it over" opens the full review page, where he can
+  ask for a change. The same three answers are in the emails and on Orders.
+  **What it costs:** the pane reads `store_orders` straight from Supabase with the signed-in session (the `admin_all`
+  policy), and the buttons call the `store` function on Supabase. No Vercel function, no middleware, and photos come from
+  Supabase storage. It looks again every two minutes while the tab is in view. Keep it that way.
+- **What a listing must have:** a photo, what it's called, the date, the name of the place, the address, what kind of
+  event it is, a description, and the sender's name and email. The link is optional. The form (`check()` in
+  `store/app.js`) names everything that's missing in one "Not quite yet" box; the engine (`eventBits` and `readOrder` in
+  `index.ts`) refuses the same things, so skipping the form doesn't help.
+- **No link, no button:** a listing without a link is saved with an empty `ticket_url`, and the event page
+  (`ctaHTML` in `index.html`, so `la.html` too) draws "More Info & Tickets" only when there is one. The form's preview does the same.
+- **Photo sizes:** the form shrinks every photo in the browser before it uploads (`shrink()` and `CAP` in `store/app.js`):
+  a listing or classified photo is 1600 pixels at most and under 450 KB, the classified's square is under 150 KB, a photo
+  story's are under 1.2 MB. If a picture is still too heavy at the lowest quality, it's made smaller until it fits.
+  The engine then looks at each uploaded file (`seen()` in `index.ts`) and refuses an order whose photo is missing, isn't a
+  JPEG, PNG or WebP, or is over 2 MB. Photos live in the public `store` bucket in Supabase under `o/`. The bucket's own
+  ceiling stays at 8 MB because `borrow()` copies story art into `b/` for banners. Photos from forms nobody finished stay
+  there; nothing deletes them.
 - **Engine:** `supabase/functions/store/` does orders, Stripe, emails, approvals, Ghost drafts and results. The live
   Supabase function named `store` is a short loader pinned to one commit of that folder. To change it: edit, push, then
   redeploy the loader with the new commit id, with the JWT check left off (the code does its own).

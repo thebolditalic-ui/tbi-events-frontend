@@ -69,6 +69,18 @@ function pics(v: unknown, need: number, what: string) {
   if (list.length < need) throw new Say(what, 400, "photo");
   return list;
 }
+// The form shrinks every photo before it uploads. This makes sure the photo really arrived, is a picture, and is small:
+// a listing can't go up with a broken image, and nobody can park a huge file with us. A storage hiccup doesn't block an order.
+const PHOTO_MAX = 2 * 1024 * 1024;
+async function seen(list: { url: string }[]) {
+  for (const p of list) {
+    const r = await fetch(p.url, { method: "HEAD", signal: AbortSignal.timeout(8000) }).catch(() => null);
+    if (!r || r.status >= 500) continue;
+    const size = Number(r.headers.get("content-length") || 0), type = r.headers.get("content-type") || "";
+    if (!r.ok || !/^image\/(jpeg|png|webp)/.test(type)) throw new Say("One of those photos didn’t upload. Try it again.", 400, "photo");
+    if (size > PHOTO_MAX) throw new Say("One of those photos is too big. Try a smaller one.", 400, "photo");
+  }
+}
 function eventBits(b: any, runOn = "") {
   const starts = day(b.starts, "starts", "When is it?"), ends = day(b.ends, "ends");
   if (ends && ends < starts) throw new Say("The last day is before the first day.", 400, "ends");
@@ -76,7 +88,7 @@ function eventBits(b: any, runOn = "") {
   if (daysTo(starts) > 400) throw new Say("That’s more than a year away. Come back closer to the date.", 400, "starts");
   if (runOn && (ends || starts) < runOn) throw new Say(`It’s over before the ${short(runOn)} email goes out. Pick an earlier one.`, 400, "slot");
   if (!KINDS.some((k) => k.id === b.category)) throw new Say("What kind of event is it?", 400, "category");
-  return { starts, ends: ends === starts ? "" : ends, time: time(b.time, "time"), venue: text(b.venue, "venue", 120, "Where is it?"), address: text(b.address, "address", 200), category: b.category, price: text(b.price, "price", 40) };
+  return { starts, ends: ends === starts ? "" : ends, time: time(b.time, "time"), venue: text(b.venue, "venue", 120, "Where is it?"), address: text(b.address, "address", 200, "What’s the address?"), category: b.category, price: text(b.price, "price", 40) };
 }
 async function readOrder(b: any, fixing = false) {
   const product = String(b.product || ""), name = (max = 120, ask = "What’s it called?") => text(b.name, "name", max, ask);
@@ -155,6 +167,7 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
     }
     if (!c.is_open && !host) throw new Say("The store is closed right now. Email Saul and he’ll sort you out.", 409);
     const buyer_name = host ? host.buyer_name : text(b.you, "you", 80, "What’s your name?"), buyer_email = host ? host.buyer_email : email(b.email), o = await readOrder(b);
+    await seen(o.photos);
     const prices = Object.fromEntries((await rows("store_products")).map((p) => [p.id, p]));
     if (!prices[o.product].active && !host) throw new Say("We’re not selling that one right now. Email Saul.", 409);
     const extra = (o.details as any).photographer ? prices.photographer.price_cents : 0, amount = host ? 0 : prices[o.product].price_cents + extra, free = amount === 0;
@@ -215,6 +228,7 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
     if (o.status !== "changes") throw new Say("There’s nothing to fix on this one right now.", 409);
     await limit(req, "fix", 20);
     const n = await readOrder({ city: o.details.city, ...b, product: o.product, kind: o.kind, slot: o.slot_id, photographer: o.details.photographer }, true);
+    await seen(n.photos);
     const left = o.event_slug && ((n.details as any).city || "sf") !== (o.details.city || "sf");                   // they switched cities, so it comes off the first calendar
     if (left) await offCalendar(o);
     const u = await patch("store_orders", `id=eq.${o.id}&status=eq.changes`, { status: "review", title: n.title, photos: n.photos, details: { ...n.details, asked: o.details.asked }, ...(left ? { event_slug: null } : {}) });
