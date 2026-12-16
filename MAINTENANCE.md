@@ -138,6 +138,17 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   theme (round 26 on). Change both. Its row stays in `la_featured_slots` until something else is put in that box.
 - San Francisco is not affected.
 
+## The Ghost theme that is live (since 2026-12-16)
+
+- The active theme in Ghost is **`edger-7-round26b-newsletter-placeholder`**. It is round 26
+  (`edger-7-round26-la-roundup-ends`) with one change: in `partials/subscribe-form.hbs` the hidden error line no longer
+  holds the theme maker's leftover placeholder text. The line is now an empty `<p class="error-detail" data-members-error></p>`,
+  and Ghost still fills it with the real message when a signup fails.
+- **Building the next round:** start from a fresh download of the live theme, or carry that one-line change forward.
+  A round built from an older copy puts the stray word back on every page.
+- To undo: activate round 26 again in Ghost. All 20 design settings match the theme's own defaults, so switching between
+  rounds changes none of them.
+
 ## Health checks
 
 - 2026-10-07 — Full audit. Render service up, 653 upcoming events, all four
