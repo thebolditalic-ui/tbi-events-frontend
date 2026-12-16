@@ -127,6 +127,17 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 - **To undo all of it:** delete that block from the site header. Until 2026-12-15 only About did this, with its own script,
   kept in `ghost/old/about-la-header-2026-12-14.html`.
 
+## Weekly roundups in Los Angeles (since 2026-12-16)
+
+- A story titled like "What to do in Los Angeles this week: Dec. 14 to 20, 2026" comes down by itself when its last day is
+  over, Pacific time: out of its box at the top of `/la/`, and out of Featured stories on thebolditalic.com/la. It stays
+  under The latest there. No new roundup is needed: the box fills itself from listings, like any empty one.
+- The last day is read from the headline, so nobody sets a date or a tag. The headline has to say "this week" or start with
+  "What to do", with the dates in it. With "What to do", "this week" and no dates, it gets seven days.
+- The rule is `roundupIsOver` in two places: `tools/build-la.js` here, and `partials/tbi/edition-home-la.hbs` in the Ghost
+  theme (round 26 on). Change both. Its row stays in `la_featured_slots` until something else is put in that box.
+- San Francisco is not affected.
+
 ## Health checks
 
 - 2026-10-07 — Full audit. Render service up, 653 upcoming events, all four

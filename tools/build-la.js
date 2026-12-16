@@ -51,6 +51,34 @@ const LA_HEADER_CSS = '<style>\n' +
   '    .site-header .logo a img { -webkit-backface-visibility: hidden; backface-visibility: hidden; -webkit-transition: all 300ms ease; transition: all 300ms ease; }\n' +
   '  </style>\n';
 
+/* Is this a weekly roundup whose week is over? "What to do in Los Angeles this week: Dec. 14 to 20, 2026" is over
+   once Dec. 20 has passed in Los Angeles. The last day is read from the headline, so nobody has to set a date or a
+   tag; with no dates in the headline it gets seven days from when it was put up. Any other headline: never over.
+   This runs in the reader's browser, not here: the "roundup rule" swap below writes it into la.html. The Featured
+   stories on thebolditalic.com/la use the same rule (theme: partials/tbi/edition-home-la.hbs). Change both. */
+function roundupIsOver(title, published) {
+  function day(d) { var g = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(d).forEach(function (x) { g[x.type] = x.value; });
+    return g.year + '-' + g.month + '-' + g.day; }
+  var t = String(title || '').toLowerCase(), week = /\bthis week/.test(t), todo = /^\s*what to do\b/.test(t);
+  if (!week && !todo) return false;
+  var mon = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?\\s+';
+  var m = new RegExp('\\b' + mon + '(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s*20\\d\\d)?\\s*(?:to|through|thru|and|&|-|\\u2013|\\u2014)\\s*' +
+    '(?:[a-z]+day,?\\s+)?(?:' + mon + ')?(\\d{1,2})(?!\\d)(?:st|nd|rd|th)?(?:,?\\s*(20\\d\\d))?').exec(t);
+  var pub = new Date(published || NaN), pubDay = isNaN(pub) ? '' : day(pub), last = '';
+  if (m) {
+    var mm = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf((m[3] || m[1]).slice(0, 3)) / 3 + 1;
+    var tail = '-' + ('0' + mm).slice(-2) + '-' + ('0' + m[4]).slice(-2), y = m[5] || pubDay.slice(0, 4);
+    if (!y) return false;
+    last = y + tail;
+    if (!m[5] && last < pubDay) last = (+y + 1) + tail;
+  } else if (week && todo && pubDay) {
+    last = day(new Date(pub.getTime() + 6 * 864e5));
+  }
+  return !!last && day(new Date()) > last;
+}
+
 /* [what it is, text in index.html, replacement, times it must appear] */
 const SWAPS = [
   /* ---- page title and link-preview tags ---- */
@@ -120,6 +148,15 @@ const SWAPS = [
     "query += '&order=event_date.asc&limit=' + (limit || 3);",
     "query += '&source_name=not.in.(Meetup,Partiful)';\n      query += '&order=event_date.asc&limit=' + (limit || 3);", 1],
   ['featured slots table', '/rest/v1/featured_slots?', '/rest/v1/la_featured_slots?', 1],
+  /* A weekly roundup leaves its box when its week is over, and the box fills itself from listings like any empty one.
+     Its row stays in la_featured_slots until something else is put in that box. */
+  ['roundup rule', '  async function fetchFeaturedSlots() {\n',
+    '  /* Weekly roundups leave their box once their last day is over (from tools/build-la.js). */\n' +
+    roundupIsOver.toString().replace(/^/gm, '  ') + '\n  async function fetchFeaturedSlots() {\n', 1],
+  ['featured boxes drop a finished roundup',
+    '      if (!rows || rows.length === 0) return [];\n      var slots = rows.map(function(r) {\n',
+    "      if (Array.isArray(rows)) rows = rows.filter(function(r) { return !roundupIsOver(r.title || String(r.source_id || '').replace(/-/g, ' '), r.updated_at); });\n" +
+    '      if (!rows || rows.length === 0) return [];\n      var slots = rows.map(function(r) {\n', 1],
   /* Pinned editor's picks from the ad store: each calendar shows only its own city's. */
   ['pinned picks', "var PIN_CITY = 'sf';", "var PIN_CITY = 'la';", 1],
   /* The two pills under the intro open the ad store's Los Angeles page (a Ghost page tagged #la, like la-maps). */
