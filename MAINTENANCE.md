@@ -77,8 +77,8 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 - **Saul:** `/orders` (Site menu) is `orders.html`. It reads the `store_*` tables in Supabase.
 - **Approvals (since 2026-12-16):** nothing a stranger sends goes up by itself. A free listing, and a paid ad once it's paid,
   sits in `store_orders` with status `review` until Saul answers. Everything waiting shows in one pane, in two places:
-  the top of the Dashboard ("You have N events to approve", plus the first tile and the browser tab's title) and the top of
-  the Events page. Both load `assets/admin-pending.js`, so they can't drift apart. Approve puts it on its city's calendar;
+  the Dashboard, right under "Reading right now" ("You have N events to approve", plus the "Listings waiting for approval"
+  tile and the browser tab's title) and the top of the Events page. Both load `assets/admin-pending.js`, so they can't drift apart. Approve puts it on its city's calendar;
   Decline asks for an optional note first and refunds a paid one; "Look it over" opens the full review page, where he can
   ask for a change. The same three answers are in the emails and on Orders.
   **What it costs:** the pane reads `store_orders` straight from Supabase with the signed-in session (the `admin_all`
