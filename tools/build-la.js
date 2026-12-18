@@ -55,7 +55,8 @@ const LA_HEADER_CSS = '<style>\n' +
    once Dec. 20 has passed in Los Angeles. The last day is read from the headline, so nobody has to set a date or a
    tag; with no dates in the headline it gets seven days from when it was put up. Any other headline: never over.
    This runs in the reader's browser, not here: the "roundup rule" swap below writes it into la.html. The Featured
-   stories on thebolditalic.com/la use the same rule (theme: partials/tbi/edition-home-la.hbs). Change both. */
+   stories on thebolditalic.com/la use the same rule (theme: partials/tbi/edition-home-la.hbs), and so does the Featured
+   Articles row on Los Angeles stories (theme: assets/tbi/tbi-site.js, section 12). Change all three. */
 function roundupIsOver(title, published) {
   function day(d) { var g = {};
     new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' })

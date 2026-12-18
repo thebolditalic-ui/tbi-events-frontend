@@ -161,18 +161,30 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 ## Weekly roundups in Los Angeles (since 2026-12-16)
 
 - A story titled like "What to do in Los Angeles this week: Dec. 14 to 20, 2026" comes down by itself when its last day is
-  over, Pacific time: out of its box at the top of `/la/`, and out of Featured stories on thebolditalic.com/la. It stays
+  over, Pacific time: out of its box at the top of `/la/`, and out of Featured stories on thebolditalic.com/la and out of the Featured Articles row on Los Angeles stories. It stays
   under The latest there. No new roundup is needed: the box fills itself from listings, like any empty one.
 - The last day is read from the headline, so nobody sets a date or a tag. The headline has to say "this week" or start with
   "What to do", with the dates in it. With "What to do", "this week" and no dates, it gets seven days.
-- The rule is `roundupIsOver` in two places: `tools/build-la.js` here, and `partials/tbi/edition-home-la.hbs` in the Ghost
-  theme (round 26 on). Change both. Its row stays in `la_featured_slots` until something else is put in that box.
+- The rule is `roundupIsOver` in three places: `tools/build-la.js` here, and in the Ghost theme
+  `partials/tbi/edition-home-la.hbs` (round 26 on) and `assets/tbi/tbi-site.js` §12 (round 30 on, for the Featured Articles
+  row on Los Angeles stories). Change all three. Its row stays in `la_featured_slots` until something else is put in that box.
 - San Francisco is not affected.
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- The active theme in Ghost is **`edger-7-round29-footer-on-stories`**. It is round 28 (`edger-7-round28-copyright-footer`)
-  with one file changed, `assets/tbi/tbi-site.css`:
+- The active theme in Ghost is **`edger-7-round30-la-featured-articles`**. It is round 29 with one file changed,
+  `assets/tbi/tbi-site.js`, which gained §12 at its end:
+  - **On a Los Angeles story, the Featured Articles row shows Los Angeles stories.** The theme draws that row from the
+    newest posts marked "featured" in Ghost, which are San Francisco stories. On a story with the hidden tag `#la`, §12
+    asks Ghost for the newest Los Angeles stories and puts them in the same four cards: not the story being read, not one
+    without a picture, and not a weekly roundup whose week is over. The cards stay out of sight until that's done (two
+    seconds at most). If Ghost can't be reached the row shows as the theme drew it. San Francisco stories are untouched.
+  - It is done in the script, not in the template that draws the row (`partials/single/bottom-articles.hbs`). The same
+    result could be had there by giving Los Angeles stories their own `{{#get "posts" filter="tag:hash-la"}}`; whoever
+    next has the theme open on a computer can move it and delete §12.
+  - To undo round 30: activate round 29 again in Ghost.
+- **Round 29** (`edger-7-round29-footer-on-stories`) is round 28 (`edger-7-round28-copyright-footer`) with one file
+  changed, `assets/tbi/tbi-site.css`:
   - **Story pages show the footer** (logo, Quick Links, newsletter box) under Featured Articles, the same one as every other
     page, with the Los Angeles logo and links on Los Angeles stories. They used to end without one: a rule that hides the
     sidebar on stories also hid the footer's contents. That rule now leaves the footer alone.
