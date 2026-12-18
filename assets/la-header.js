@@ -11,7 +11,8 @@
    Nothing about the header is written down here. It's copied from /la/, so when that changes, this follows. If /la/ can't be
    reached, the normal header stays.
 
-   To share another page: add its address to SHARED. */
+   To share another page: add its address to SHARED, here and in assets/tbi-footer.js (the footer on the events and games
+   sites keeps the same list). */
 (function () {
   'use strict';
   if (window.tbiLosAngeles) return; window.tbiLosAngeles = true;

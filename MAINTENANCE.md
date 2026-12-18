@@ -114,6 +114,34 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   and they always say both "Editor's Pick" and "Sponsored". They don't touch the `editors_pick` checkbox in the admin,
   so Saul's own picks stay his.
 
+## The footer on pages outside the main site (since 2026-12-17)
+
+- **What it is:** the main site's footer (the dark band with the logo, Quick Links and the newsletter box) is drawn by the
+  Ghost theme. The events pages here and games.thebolditalic.com are separate sites, so they get the same footer from one
+  file, `assets/tbi-footer.js`. It draws inside a shadow root: the page can't restyle it and it can't restyle the page.
+- **Which pages ask for it:** one `<script defer src="/assets/tbi-footer.js"></script>` line in the `<head>` of `index.html`
+  and `disclosures.html` (so `la.html` and `la-disclosures.html` get it from `tools/build-la.js`), in the order pages'
+  shell in `tools/build-store.js`, and in the four pages of the games site (repo `tbi-games`: the hub and each game's page),
+  which load it from `https://events.thebolditalic.com/assets/tbi-footer.js`. A page shown inside another page gets none.
+- **Los Angeles:** a page under `/la`, an order link with `city=la`, the games site under `/la/`, or a script tag that
+  says `data-city="la"` gets the Los Angeles logo, and its links stay on the Los Angeles side ("Advertise With Us" to
+  `/la-advertise/`, `#la` on the pages both cities share). That list of shared pages is `SHARED`, in this file and in
+  `assets/la-header.js`. Change both.
+- **Quick Links** are read from Ghost (Settings, Navigation, Secondary), once a day per reader, so a change there reaches
+  every footer by itself. The list typed into the file is only what shows until Ghost answers.
+- **The newsletter box** sends Ghost the same sign-up request Ghost's own form sends. Ghost emails the reader a link to
+  confirm, and the member's "Signup info" in Ghost names the page they signed up on. If Ghost can't be reached from the
+  page, the box offers the sign-up on the main site.
+- **The look** is the main site's own: every rule that touches the footer there, read off thebolditalic.com on 2026-12-17
+  and checked against it element by element at fifteen screen widths, San Francisco and Los Angeles. Nothing keeps it in
+  step by itself. If the main site's footer is redesigned, the `CSS` block in the file is what to bring up to date.
+- **What it costs here:** one small file. `vercel.json` lets browsers keep it for an hour, so a change to it can take an
+  hour to reach someone who was just on the site. The typefaces come from fonts.bunny.net, which these pages already use.
+  `assets/fonts/` holds copies of the main site's own font files that are only fetched if that service is down.
+- **Space above the band:** `data-gap="0"` on the script tag sets it in pixels (the games pages use it; they have their own
+  padding). Without it the footer keeps the main site's 70 pixels, 50 on phones.
+- **A new page:** add the script line. **To take the footer off a page:** remove it.
+
 ## Pages both cities share (since 2026-12-15)
 
 - About Us, staff, Pitch Please, How to Write, the privacy policy, the independent media statement and the ethics policy exist

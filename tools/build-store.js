@@ -12,6 +12,7 @@
 // So does the Los Angeles one, thebolditalic.com/la-advertise.
 // advertise.html is the shell around the private pages: receipts, approve buttons, writers' offers. la-advertise.html is the
 // same shell under the Los Angeles header, which comes from la-disclosures.html (so run tools/build-la.js first if that changed).
+// Both shells load assets/tbi-footer.js, which draws the site footer (the same one as thebolditalic.com) under the store.
 const fs = require('fs'), path = require('path');
 const at = f => path.join(__dirname, '..', f), read = f => fs.readFileSync(at(f), 'utf8');
 const swap = (text, mark, value) => { const n = text.split(mark).length - 1; if (n !== 1) throw new Error(`${mark} should appear once, found ${n}`); return text.split(mark).join(value); };
@@ -42,6 +43,7 @@ return `<!DOCTYPE html>
   <link rel="icon" href="https://www.thebolditalic.com/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link data-tbi-store href="https://fonts.bunny.net/css?family=playfair-display:400,400i,700,800,800i,900,900i&display=swap" rel="stylesheet">
+  <script defer src="/assets/tbi-footer.js"${city === 'la' ? ' data-city="la"' : ''}></script>
   <style>
 ${vars}${read('store/header.css').trimEnd()}
     #tbi-store { min-height: 70vh; }

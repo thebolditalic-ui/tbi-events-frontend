@@ -114,6 +114,10 @@ const SWAPS = [
   ['backdrop box', '<div class="body-background">', '<div class="body-background tbi-edition-cover">', 1],
   ['LA header styles', '</head>', LA_HEADER_CSS + '</head>', 1],
 
+  /* The footer (assets/tbi-footer.js) is told outright that this is a Los Angeles page: Los Angeles logo, and links
+     that stay on the Los Angeles side. It would also work it out from the /la address. */
+  ['footer: Los Angeles', '<script defer src="/assets/tbi-footer.js"></script>', '<script defer src="/assets/tbi-footer.js" data-city="la"></script>', 1],
+
   /* On Los Angeles pages the main site links Maps to Los Angeles Maps (theme: edition-la.hbs, "nav-maps"). */
   ['menu: Maps', '<a href="https://www.thebolditalic.com/tag/maps/">Maps</a>',
     '<a href="https://www.thebolditalic.com/la-maps/">Maps</a>', 2],
@@ -256,10 +260,10 @@ function applySwaps(src, swaps, srcName, outName) {
 }
 
 /* The Los Angeles disclosures page uses the header swaps from the list above (picked by name, so
-   the header is defined once) plus its own two. The words of the page are left exactly as they are. */
+   the header is defined once, and the footer's city with it) plus its own. The words of the page are left exactly as they are. */
 const HEADER_SWAP_NAMES = ['logo link and image', 'logo link and image (desktop header)', 'backdrop image',
   'menu: I love SF', 'menu class', 'menu: Going Out', 'menu: Food & Drink', 'menu: Get Our Newsletter',
-  'backdrop box', 'LA header styles', 'menu: Maps', 'menu: LGBTQ+', 'menu: Games', 'menu: About Us'];
+  'backdrop box', 'LA header styles', 'footer: Los Angeles', 'menu: Maps', 'menu: LGBTQ+', 'menu: Games', 'menu: About Us'];
 const DISC_SWAPS = HEADER_SWAP_NAMES.map(function (name) {
   const found = SWAPS.filter(function (s) { return s[0] === name; });
   if (found.length !== 1) throw new Error('build-la.js: header swap "' + name + '" is missing from the list.');
