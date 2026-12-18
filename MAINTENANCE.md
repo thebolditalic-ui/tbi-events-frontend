@@ -43,9 +43,10 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   `/advertise` itself, and the form addresses without an order key (`?o=`), redirect to the main site (`vercel.json`).
 - **The footer's Quick Links** are Ghost's secondary menu (Settings, Navigation). "Advertise With Us" was added under About Us
   on 2026-12-15 and points to `/advertise/`; `assets/la-header.js` turns that into `/la-advertise/` on Los Angeles pages.
-  The theme only shows Quick Links on screens wider than 1200 pixels. A block in the site header marked "Quick Links in the
-  footer on phones and tablets" shows the same list below that (copy in `ghost/site-header-quick-links.html`; delete the block
-  to undo it, or move it into the theme's `tbi-site.css` next to the footer rules at the next theme build). Stories hide it.
+  The theme only shows Quick Links on screens wider than 1200 pixels. Rules in the theme's `assets/tbi/tbi-site.css` (§9) show
+  the same list below that, on every page, stories included. Until 2026-12-17 those rules were a block in the site header
+  code injection, and stories had no footer. A note in the code injection marks where the block was, and what it said is in
+  `ghost/old/site-header-quick-links-2026-12-17.html`.
 - **Redirects on the main site:** `/advertising` and `/sponsor` lead to `/advertise/`. Until 2026-12-14 the Ghost
   redirects file sent all three to the homepage: `^/advertise/?$: /`, `^/advertising/?$: /`, `^/sponsor/?$: /`.
   **This broke once already:** on 2026-12-15 a new redirects file built from an older copy brought those three lines back and
@@ -116,6 +117,8 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 
 ## The footer on pages outside the main site (since 2026-12-17)
 
+- **On the main site itself** the footer is the theme's, and story pages have shown it since the same day (round 29; see
+  "The Ghost theme that is live").
 - **What it is:** the main site's footer (the dark band with the logo, Quick Links and the newsletter box) is drawn by the
   Ghost theme. The events pages here and games.thebolditalic.com are separate sites, so they get the same footer from one
   file, `assets/tbi-footer.js`. It draws inside a shadow root: the page can't restyle it and it can't restyle the page.
@@ -166,16 +169,30 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   theme (round 26 on). Change both. Its row stays in `la_featured_slots` until something else is put in that box.
 - San Francisco is not affected.
 
-## The Ghost theme that is live (since 2026-12-16)
+## The Ghost theme that is live (since 2026-12-17)
 
-- The active theme in Ghost is **`edger-7-round26b-newsletter-placeholder`**. It is round 26
-  (`edger-7-round26-la-roundup-ends`) with one change: in `partials/subscribe-form.hbs` the hidden error line no longer
-  holds the theme maker's leftover placeholder text. The line is now an empty `<p class="error-detail" data-members-error></p>`,
-  and Ghost still fills it with the real message when a signup fails.
-- **Building the next round:** start from a fresh download of the live theme, or carry that one-line change forward.
-  A round built from an older copy puts the stray word back on every page.
-- To undo: activate round 26 again in Ghost. All 20 design settings match the theme's own defaults, so switching between
-  rounds changes none of them.
+- The active theme in Ghost is **`edger-7-round29-footer-on-stories`**. It is round 28 (`edger-7-round28-copyright-footer`)
+  with one file changed, `assets/tbi/tbi-site.css`:
+  - **Story pages show the footer** (logo, Quick Links, newsletter box) under Featured Articles, the same one as every other
+    page, with the Los Angeles logo and links on Los Angeles stories. They used to end without one: a rule that hides the
+    sidebar on stories also hid the footer's contents. That rule now leaves the footer alone.
+  - The dark footer rules (§9) apply to every page, and the Quick Links rules for phones and tablets moved in beside them
+    from the site header code injection.
+  - The copyright line that sat alone at the end of each story is hidden; the footer carries its own. Its element
+    (class `tbi-copyright-post`, in the footer template) can come out at the next build.
+  - Stories still have no back-to-top arrow. One rule at the end of §9 keeps it off; delete the rule to show it.
+- Rounds 27 (`edger-7-round27-rss-excerpts`) and 28 came after 26b, and this one carries both.
+- **Still carried from round 26b:** in `partials/subscribe-form.hbs` the hidden error line no longer holds the theme maker's
+  leftover placeholder text. The line is an empty `<p class="error-detail" data-members-error></p>`, and Ghost still fills it
+  with the real message when a signup fails.
+- **Building the next round:** start from a fresh download of the live theme. A round built from an older copy undoes
+  whatever came after that copy.
+- **To undo round 29:** activate round 28 again in Ghost, and put the block in
+  `ghost/old/site-header-quick-links-2026-12-17.html` back into the site header code injection (round 28 counted on it for
+  Quick Links on phones and tablets). All 20 design settings match the theme's own defaults, so switching between rounds
+  changes none of them.
+- The footer on the events and games sites is a copy of this one. See "The footer on pages outside the main site": a
+  redesign of the footer here has to be repeated there.
 
 ## Health checks
 
