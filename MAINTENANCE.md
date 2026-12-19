@@ -212,6 +212,14 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   Creation, ahead of News Desk and Astrology, and the Content Creation link in the top menu of every admin page opens it.
 - **What it shows:** the ten most-liked posts for every social service in every year, yearly totals, a count of themes
   by era, and the proposed verticals. The verticals and their examples are plain words in `audit.html`; edit them there.
+- **Vertical pages (since 2026-12-19):** each vertical card opens `admin.thebolditalic.com/audit/<name>`
+  (`institutions`, `culture-desk`, `queer-sf`, `case-for-sf`, `postcards`, `eat-and-drink`, `so-sf`, `get-out`). All eight
+  are sections of one file, `audit-vertical.html`, routed by `/audit/:vertical` in `vercel.json`. Each has what made the
+  posts work, what to post on each service, example posts and story ideas; those are plain words in that file, with
+  numbers worked out on 2026-12-19. The "What actually worked" table at the bottom is live, from the view
+  `social_audit_vertical_top` (top eight posts per theme and service, matched by caption keywords in the
+  `vertical` column of `social_audit_posts`). To rename, merge or drop a vertical, change its section in
+  `audit-vertical.html` and its card in `audit.html` together.
 - **Where the numbers live:** Supabase table `social_audit_posts` (one row per post, every service), read through the
   view `social_audit_top`. Only a signed-in admin can read either. The page makes one small read when it opens and
   nothing runs on a schedule.

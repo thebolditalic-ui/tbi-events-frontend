@@ -245,6 +245,10 @@
       "destination": "/audit.html"
     },
     {
+      "source": "/audit/:vertical",
+      "destination": "/audit-vertical.html"
+    },
+    {
       "source": "/games",
       "destination": "/games.html"
     },

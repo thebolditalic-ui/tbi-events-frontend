@@ -129,6 +129,29 @@ body{font-family:var(--font);background:var(--cream);color:var(--dark);min-heigh
 .aud-lab{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#666;}
 .aud-select{padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:14px;background:#fff;color:var(--dark);margin-right:10px;}
 @media(max-width:768px){.aud-wrap{padding:18px 14px 60px;}.aud-h3{margin-top:26px;}.aud-table th,.aud-table td{padding:8px 9px;}}
+
+a.aud-card{display:block;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s,transform .15s;}
+a.aud-card:hover,a.aud-card:focus-visible{border-color:var(--dark);box-shadow:0 3px 14px rgba(0,0,0,.08);transform:translateY(-1px);}
+.aud-more{display:block;margin-top:12px;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--dark);}
+.aud-list{margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.55;}
+.aud-list li{margin:0 0 8px;}
+.aud-panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:18px 20px;}
+.aud-back{display:inline-block;font-size:13px;color:#6b635a;text-decoration:none;margin:0 0 14px;}
+.aud-back:hover{color:var(--dark);}
+.aud-kicker{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#8a6d1f;margin:0 0 6px;}
+.aud-caution{background:rgba(255,214,130,.35);border:1px solid rgba(138,109,31,.3);border-radius:8px;padding:11px 14px;font-size:13.5px;line-height:1.5;margin:14px 0 0;}
+.aud-svc{display:grid;grid-template-columns:190px 1fr;gap:0;}
+.aud-svc dt{font-size:13px;font-weight:700;padding:11px 14px 11px 0;border-bottom:1px solid #efe9dd;}
+.aud-svc dd{font-size:14px;line-height:1.5;margin:0;padding:11px 0;border-bottom:1px solid #efe9dd;}
+.aud-svc dt:last-of-type,.aud-svc dd:last-of-type{border-bottom:none;}
+.aud-ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;}
+.aud-exc{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.aud-exc .lab{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#8a8178;margin:0 0 8px;}
+.aud-exc .post{font-size:15px;line-height:1.5;margin:0;padding:10px 12px;background:var(--bg-alt);border-left:3px solid var(--gold);border-radius:4px;}
+.aud-exc .why{font-size:12.5px;line-height:1.5;color:#8a8178;margin:8px 0 0;}
+.aud-pager{display:flex;justify-content:space-between;gap:12px;margin:36px 0 0;font-size:13px;}
+.aud-pager a{color:var(--dark);}
+@media(max-width:768px){.aud-svc{grid-template-columns:1fr;}.aud-svc dt{border-bottom:none;padding:12px 0 2px;}.aud-svc dd{padding:0 0 12px;}}
 </style>
 </head>
 <body>
@@ -174,17 +197,28 @@ body{font-family:var(--font);background:var(--cream);color:var(--dark);min-heigh
     <p class="aud-note">"Likes" means likes or reactions as each service counts them today. Views appear only where the service still reports them reliably, which is 2025 onward. X covers 2026 only until the account's data archive is added. Snapshot pulled Dec. 19, 2026.</p>
 
     <h3 class="aud-h3">Proposed verticals</h3>
+    <p class="aud-note" style="margin:-4px 0 12px;">Open a vertical for what to post on each service, example posts and story ideas for the site.</p>
     <div class="aud-grid">
-      <div class="aud-card"><h4>1. Institutions</h4><p>The history of one beloved San Francisco place per post. This year's most reliable format on Facebook and X.</p><p class="aud-ev">Boudin, Mitchell's, Tartine, Twin Peaks Tavern, Castro Theatre, Zuni and Audium this year. Earlier: Hole in the Wall circa 1999, the Osento bathhouse, Beach Blanket Babylon's last show, rare Sutro Baths photos.</p></div>
-      <div class="aud-card"><h4>2. Culture Desk</h4><p>Arts and civic news reported fast, with a point of view. Home of the biggest post in the whole audit.</p><p class="aud-ev">SF Ballet leaving the Kennedy Center, the Giants and Pride Night, the Sunshine Task Force shutdown, SF Oasis saved. Earlier: Prop 8 struck down, the 2020 marches, Inauguration Day 2021.</p></div>
-      <div class="aud-card"><h4>3. Queer SF</h4><p>The one subject that shows up among the top posts in every era and on every service.</p><p class="aud-ev">The Castro crosswalk vote, Hunky Jesus, SF Oasis, QBar reopening, Castro Halloween, Pride every year.</p></div>
-      <div class="aud-card"><h4>4. The Case for San Francisco</h4><p>First-person essays for and about staying. The dominant theme of 2023 and 2024, with roots in the original run.</p><p class="aud-ev">"San Francisco is not a hellscape at all," "Why I'm not leaving," "San Francisco is dead? Tell that to…" Earlier: "Saying goodbye to San Francisco," the leaving-the-Bay satire of 2017 to 2019.</p></div>
-      <div class="aud-card"><h4>5. Postcards</h4><p>One credited photograph of the city. Instagram's backbone for a decade and the easiest format to cross-post.</p><p class="aud-ev">Christopher Michel's 2016 run on Facebook, Dana Veeder and JJ Meeks in 2023 and 2024, the sunset and bridge shots that led Instagram from 2014 through 2019.</p></div>
-      <div class="aud-card"><h4>6. Eat and Drink</h4><p>Maps, guides and food nostalgia. Already the website's best passive earner, and the questions travel well on X and Threads.</p><p class="aud-ev">"What SF restaurant do you still mourn?", the late-night food and bars-with-killer-food newsletters on Substack, the four-year-old restaurant reviews of 2013.</p></div>
-      <div class="aud-card"><h4>7. So San Francisco</h4><p>Short observational humor. It carried Facebook in 2013 to 2015 and leads Threads and Substack Notes now.</p><p class="aud-ev">"Cutest traffic jam ever," "For every San Franciscan that stays inside this weekend…", and this year's "My most San Francisco trait…" one-liners.</p></div>
-      <div class="aud-card"><h4>8. Get Out</h4><p>Things to do, day trips and events. Steady in every era and a natural partner for the events calendar.</p><p class="aud-ev">The Redwood Sky Walk, wildflower trails, Point Reyes, the Chinatown and Sunset night markets, the Potrero Hill slip-and-slide.</p></div>
+      <a class="aud-card" href="/audit/institutions"><h4>1. Institutions</h4><p>The history of one beloved San Francisco place per post. This year's most reliable format on Facebook and X.</p><p class="aud-ev">Boudin, Mitchell's, Tartine, Twin Peaks Tavern, Castro Theatre, Zuni and Audium this year. Earlier: Hole in the Wall circa 1999, the Osento bathhouse, Beach Blanket Babylon's last show, rare Sutro Baths photos.</p><span class="aud-more">What to post, with examples →</span></a>
+      <a class="aud-card" href="/audit/culture-desk"><h4>2. Culture Desk</h4><p>Arts and civic news reported fast, with a point of view. Home of the biggest post in the whole audit.</p><p class="aud-ev">SF Ballet leaving the Kennedy Center, the Giants and Pride Night, the Sunshine Task Force shutdown, SF Oasis saved. Earlier: Prop 8 struck down, the 2020 marches, Inauguration Day 2021.</p><span class="aud-more">What to post, with examples →</span></a>
+      <a class="aud-card" href="/audit/queer-sf"><h4>3. Queer SF</h4><p>The one subject that shows up among the top posts in every era and on every service.</p><p class="aud-ev">The Castro crosswalk vote, Hunky Jesus, SF Oasis, QBar reopening, Castro Halloween, Pride every year.</p><span class="aud-more">What to post, with examples →</span></a>
+      <a class="aud-card" href="/audit/case-for-sf"><h4>4. The Case for San Francisco</h4><p>First-person essays for and about staying. The dominant theme of 2023 and 2024, with roots in the original run.</p><p class="aud-ev">"San Francisco is not a hellscape at all," "Why I'm not leaving," "San Francisco is dead? Tell that to…" Earlier: "Saying goodbye to San Francisco," the leaving-the-Bay satire of 2017 to 2019.</p><span class="aud-more">What to post, with examples →</span></a>
+      <a class="aud-card" href="/audit/postcards"><h4>5. Postcards</h4><p>One credited photograph of the city. Instagram's backbone for a decade and the easiest format to cross-post.</p><p class="aud-ev">Christopher Michel's 2016 run on Facebook, Dana Veeder and JJ Meeks in 2023 and 2024, the sunset and bridge shots that led Instagram from 2014 through 2019.</p><span class="aud-more">What to post, with examples →</span></a>
+      <a class="aud-card" href="/audit/eat-and-drink"><h4>6. Eat and Drink</h4><p>Maps, guides and food nostalgia. Already the website's best passive earner, and the questions travel well on X and Threads.</p><p class="aud-ev">"What SF restaurant do you still mourn?", the late-night food and bars-with-killer-food newsletters on Substack, the four-year-old restaurant reviews of 2013.</p><span class="aud-more">What to post, with examples →</span></a>
+      <a class="aud-card" href="/audit/so-sf"><h4>7. So San Francisco</h4><p>Short observational humor. It carried Facebook in 2013 to 2015 and leads Threads and Substack Notes now.</p><p class="aud-ev">"Cutest traffic jam ever," "For every San Franciscan that stays inside this weekend…", and this year's "My most San Francisco trait…" one-liners.</p><span class="aud-more">What to post, with examples →</span></a>
+      <a class="aud-card" href="/audit/get-out"><h4>8. Get Out</h4><p>Things to do, day trips and events. Steady in every era and a natural partner for the events calendar.</p><p class="aud-ev">The Redwood Sky Walk, wildflower trails, Point Reyes, the Chinatown and Sunset night markets, the Potrero Hill slip-and-slide.</p><span class="aud-more">What to post, with examples →</span></a>
     </div>
     <p class="aud-note">Housing and cost-of-living stories also produce hits now and then (the $661,500 fixer-upper, the "coffin home" pods) but too rarely to carry a vertical on their own.</p>
+
+
+    <h3 class="aud-h3">What format worked</h3>
+    <div class="aud-panel"><ul class="aud-list">
+      <li><strong>Facebook: photos, not links.</strong> This year photo posts had a median of 144 likes and averaged about 54,000 views. Link posts had a median of 1 like and about 750 views. Thirty-one of the 32 posts that passed 1,000 reactions were photos.</li>
+      <li><strong>That is the reverse of the original run.</strong> From 2012 to 2015, link posts had a median of 40 likes and 33 of them passed 1,000. Photos had a median of 5.</li>
+      <li><strong>Instagram: carousels over reels.</strong> This year carousels averaged about 33,000 views and reels about 6,000.</li>
+      <li><strong>Threads: text needs a hook.</strong> The typical text post gets 2 likes. One-liners, questions and photos are the exceptions.</li>
+      <li><strong>X: links cost reach.</strong> Posts with a link averaged 3 likes this year and posts without averaged 15. Questions drew about twice the views.</li>
+    </ul></div>
 
     <h3 class="aud-h3">How the themes shifted by era</h3>
     <div class="aud-box"><table class="aud-table" id="aud-themes">
@@ -199,7 +233,7 @@ body{font-family:var(--font);background:var(--cream);color:var(--dark);min-heigh
       <label class="aud-lab" for="aud-year">Year</label><select id="aud-year" class="aud-select"></select>
     </div>
     <div class="aud-box"><table class="aud-table" id="aud-posts">
-      <thead><tr><th class="num">#</th><th>Date</th><th>Post</th><th class="num">Likes</th><th class="num">Comments</th><th class="num">Shares</th><th class="num">Views</th><th>Themes</th><th>Link</th></tr></thead>
+      <thead><tr><th class="num">#</th><th>Date</th><th>Post</th><th>Format</th><th class="num">Likes</th><th class="num">Comments</th><th class="num">Shares</th><th class="num">Views</th><th>Themes</th><th>Link</th></tr></thead>
       <tbody></tbody>
     </table></div>
 
@@ -300,7 +334,7 @@ body{font-family:var(--font);background:var(--cream);color:var(--dark);min-heigh
     var picked=rows.filter(function(r){ return r.service===state.service && r.year===state.year; }).sort(function(a,b){ return a.rank-b.rank; });
     var list=picked.map(function(r){
       var tr=document.createElement('tr');
-      td(tr,String(r.rank),'num'); td(tr,fmtDate(r.local_date),'nowrap'); td(tr,r.body||'(no caption)','text');
+      td(tr,String(r.rank),'num'); td(tr,fmtDate(r.local_date),'nowrap'); td(tr,r.body||'(no caption)','text'); td(tr,r.fmt||'','nowrap');
       td(tr,num(r.likes),'num'); td(tr,num(r.comments),'num'); td(tr,num(r.shares),'num'); td(tr,num(r.views),'num');
       td(tr,tagsOf(r).map(function(t){ return THEME_NAME[t]; }).join(', '),'themes');
       var c=td(tr,'');
