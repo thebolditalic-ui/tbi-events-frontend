@@ -241,6 +241,10 @@
       "destination": "/astrology.html"
     },
     {
+      "source": "/audit",
+      "destination": "/audit.html"
+    },
+    {
       "source": "/games",
       "destination": "/games.html"
     },

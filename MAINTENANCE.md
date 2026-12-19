@@ -206,6 +206,21 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 - The footer on the events and games sites is a copy of this one. See "The footer on pages outside the main site": a
   redesign of the footer here has to be repeated there.
 
+## The Social Audit page (since 2026-12-19)
+
+- **Where:** admin.thebolditalic.com/audit (`audit.html`, routed in `vercel.json`). It's the first tab under Content
+  Creation, ahead of News Desk and Astrology, and the Content Creation link in the top menu of every admin page opens it.
+- **What it shows:** the ten most-liked posts for every social service in every year, yearly totals, a count of themes
+  by era, and the proposed verticals. The verticals and their examples are plain words in `audit.html`; edit them there.
+- **Where the numbers live:** Supabase table `social_audit_posts` (one row per post, every service), read through the
+  view `social_audit_top`. Only a signed-in admin can read either. The page makes one small read when it opens and
+  nothing runs on a schedule.
+- **It's a snapshot.** The table was filled on 2026-12-19 from one-off pulls of Facebook, Instagram, Threads, Bluesky
+  and Substack, plus what the Social dashboard already held for X and LinkedIn. X only has 2026 until the account's
+  data archive is added. To refresh, the pulls have to be run again; the date in the page's note line is typed by hand.
+- **Helper tables from the pulls** can stay or go: `fb_posts_history`, `ig_posts_history`, `social_history_raw`,
+  `social_history_jobs`, `fb_history_job`, `ig_history_job`, `fb_history_view_reqs`. The page does not read them.
+
 ## Health checks
 
 - 2026-10-07 — Full audit. Render service up, 653 upcoming events, all four
