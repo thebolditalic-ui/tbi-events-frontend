@@ -1,13 +1,14 @@
 // /api/track-page.js -- Vercel serverless function (MERGED analytics endpoint)
-// One function now serves all three site-analytics writers, dispatched on ?t:
+// One function now serves all four site-analytics writers, dispatched on ?t:
 //   t=page        (default) -- page-view impression   -> page_impressions
 //   t=event-click           -- event-card click       -> event_clicks
 //   t=event-view            -- event detail-page view  -> event_views
+//   t=read                  -- read of a standalone story page (/art/...) -> page_reads
 // Original public paths are preserved via vercel.json rewrites:
 //   /api/track-event-click -> /api/track-page?t=event-click
 //   /api/track-event-view  -> /api/track-page?t=event-view
 //   /api/track-page        -> (no ?t) defaults to page
-// All three are POST, bot/prefetch-filtered, and insert via the anon key.
+// All four are POST, bot/prefetch-filtered, and insert via the anon key.
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://scawgrjcjgcmvsimvash.supabase.co';
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjYXdncmpjamdjbXZzaW12YXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3NzAxMDIsImV4cCI6MjA4ODM0NjEwMn0.lmks8ntJPZ0giQEpuH3tSSBllzmOj20oUrb96kBIdh0';
@@ -129,6 +130,27 @@ module.exports = async function handler(req, res) {
         user_agent: ua
       });
       if (!r3.ok) { var e3 = await r3.text(); return res.status(500).json({ error: 'Insert failed', details: e3 }); }
+      return res.status(204).end();
+    } catch (err) { return res.status(500).json({ error: 'Server error: ' + err.message }); }
+  }
+
+  // ---- t=read : a human read of a standalone story page (the /art/... pages) ----
+  // Goes to its own table, page_reads, and NOT page_impressions: that table feeds the
+  // events-page visitor count and click-through rates, which story reads would inflate.
+  if (t === 'read') {
+    var rdSession = String(body.session_id || '').slice(0, 80);
+    var rdPath = String(body.path || '').slice(0, 300);
+    if (!rdSession || !rdPath) return res.status(400).json({ error: 'Missing session_id or path' });
+    if (isBotUA(ua) || isPrefetchRequest(req)) return res.status(204).end();
+    try {
+      var r4 = await insertRow('page_reads', {
+        session_id: rdSession,
+        path: rdPath,
+        page_url: String(body.page_url || '').slice(0, 600),
+        referrer: String(body.referrer || '').slice(0, 600),
+        user_agent: String(ua).slice(0, 400)
+      });
+      if (!r4.ok) { var e4 = await r4.text(); return res.status(500).json({ error: 'Insert failed', details: e4 }); }
       return res.status(204).end();
     } catch (err) { return res.status(500).json({ error: 'Server error: ' + err.message }); }
   }

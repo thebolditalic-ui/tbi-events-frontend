@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The San Francisco restaurants we all still mourn</title>
+  <meta name="description" content="Every San Francisco restaurant readers named at least five times when The Bold Italic asked which one they still mourn, charted from more than 2,600 comments.">
+  <!-- A standalone story page, built to look like a thebolditalic.com article. Kept out of search on purpose. -->
+  <meta name="robots" content="noindex, follow">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The San Francisco restaurants we all still mourn">
+  <meta property="og:description" content="Every San Francisco restaurant readers named at least five times when The Bold Italic asked which one they still mourn, charted from more than 2,600 comments.">
+  <meta property="og:image" content="https://events.thebolditalic.com/art/the-san-francisco-restaurants-we-all-still-mourn/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://events.thebolditalic.com/art/the-san-francisco-restaurants-we-all-still-mourn/">
+  <meta property="og:site_name" content="The Bold Italic">
+  <meta property="article:published_time" content="2026-12-20T00:00:00-08:00">
+  <meta name="author" content="Saul Sugarman">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The San Francisco restaurants we all still mourn">
+  <meta name="twitter:description" content="Every San Francisco restaurant readers named at least five times when The Bold Italic asked which one they still mourn, charted from more than 2,600 comments.">
+  <meta name="twitter:image" content="https://events.thebolditalic.com/art/the-san-francisco-restaurants-we-all-still-mourn/share.png">
+  <link rel="icon" href="https://www.thebolditalic.com/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=playfair-display:400,600,700,800&display=swap" rel="stylesheet">
+  <!-- The site footer, the same one as on thebolditalic.com. assets/tbi-footer.js draws it as the last thing in #wrapper. -->
+  <script defer src="/assets/tbi-footer.js" data-gap="90"></script>
+  <style>
+
+    :root {
+      --epcl-title-font-family: 'Playfair Display', 'Times New Roman', serif;
+      --epcl-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: Georgia, 'Times New Roman', serif;
+      --epcl-titles-color: #1E1B1B;
+      --bg-primary: #fff6e6;
+      --bg-card: rgb(237, 231, 223);
+      --bg-alt-row: rgb(237, 227, 213);
+      --bg-hover: rgba(255,214,130,0.18);
+      --epcl-text-color: #3B3A3A;
+      --epcl-secondary-color: #FFD682;
+      --epcl-border-color: #707070;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg-primary); color: var(--epcl-text-color); font-family: var(--epcl-font-family); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+    body.embedded { background: transparent; }
+    a { color: inherit; }
+
+    /* =============================================
+       Site Header — pixel-exact clone from thebolditalic.com
+       All CSS extracted directly from live page source
+       ============================================= */
+    body.embedded .site-header { display: none; }
+    body.embedded .body-background { display: none; }
+
+    /* ---- Banner background (absolute, behind everything) ---- */
+    .body-background {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      overflow: hidden;
+      z-index: -2;
+    }
+    .body-background::before {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(rgba(255,255,255,0) 0%, rgb(255,246,230) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .body-background img.fullwidth {
+      display: block;
+      width: calc(100% + 200px);
+      margin-left: -100px;
+      height: auto;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 65%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 65%);
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+    }
+
+    /* ---- Header wrapper ---- */
+    .site-header {
+      position: relative;
+      padding-top: 5px !important;
+      padding-bottom: 0 !important;
+    }
+    .site-header .menu-wrapper { text-align: center; padding: 70px 0 0; }
+    .site-header .grid-container {
+      box-sizing: content-box;
+      max-width: 1290px;
+      margin: 0 auto;
+      padding: 0 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    /* ---- Logo: centered, scale(2) on desktop ---- */
+    .site-header .logo { text-align: center; }
+    .site-header .logo a {
+      display: inline-block;
+      color: var(--epcl-titles-color);
+      vertical-align: middle;
+    }
+    .site-header .logo a:hover { transform: translateY(-2px); }
+    .site-header .logo a img {
+      display: block;
+      max-width: none !important;
+      height: auto !important;
+      margin: 0 auto;
+      transform-origin: center top;
+    }
+    @media (min-width: 992px) {
+      .site-header .logo a img { transform: scale(2) !important; }
+      .site-header .logo {
+        padding-bottom: 20px !important;
+        margin-top: -20px !important;
+      }
+    }
+    @media (max-width: 991px) {
+      .site-header .logo a img { transform: scale(1.25) !important; }
+    }
+
+    /* ---- Nav bar: white strip with black hairline borders ---- */
+    .site-header .main-nav {
+      margin-top: 70px !important;
+      padding: 2px 0 !important;
+      min-height: auto !important;
+      position: relative;
+      display: inline-block;
+      text-align: center;
+    }
+    /* Full-bleed white bar behind the nav */
+    .site-header .main-nav::before {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100vw;
+      background: #fff;
+      border-top: 1px solid #000;
+      border-bottom: 1px solid #000;
+      z-index: -1;
+    }
+    .site-header .main-nav ul.menu {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 0;
+      align-items: center;
+      justify-content: center;
+    }
+    .site-header .main-nav ul.menu > li {
+      padding: 10px 15px;
+    }
+    .site-header .main-nav ul.menu > li > a {
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: .06em;
+      font-size: 0.95rem;
+      line-height: 1;
+      color: #111 !important;
+      padding: 8px 8px;
+      position: relative;
+      text-decoration: none !important;
+      display: block;
+      white-space: nowrap;
+    }
+    /* Animated underline via ::after */
+    .site-header .main-nav ul.menu > li > a::after {
+      content: "";
+      position: absolute;
+      left: 8px; right: 8px; bottom: 4px;
+      height: 2px;
+      background: #111;
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform .18s ease-out;
+    }
+    .site-header .main-nav ul.menu > li > a:hover::after,
+    .site-header .main-nav ul.menu > li > a:focus::after {
+      transform: scaleX(1);
+    }
+    .site-header .main-nav ul.menu > li.current > a { color: #000 !important; }
+
+    /* ---- Sign In: hide anchor but keep li in flow (matches live site) ---- */
+    .epcl-nav-login a { display: none !important; }
+
+    /* ---- Search button: hidden on events page ---- */
+    .site-header .epcl-search-button {
+      display: none !important;
+    }
+
+    /* ---- Hamburger: hidden on desktop ---- */
+    .site-header .menu-mobile {
+      display: none;
+      background: none; border: none;
+      cursor: pointer; padding: 8px;
+    }
+    .site-header .menu-mobile svg { width: 28px; height: 28px; color: #3B3A3A; }
+
+    /* ---- Mobile (≤991px): hamburger left, logo center, search right ---- */
+    /* ---- Mobile slide-out nav (matches live site architecture) ---- */
+    /* The #wrapper pushes right when menu opens; banner stays fixed */
+    #wrapper {
+      transition: all 300ms ease;
+    }
+    nav.mobile-main-nav {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      height: 100%;
+      margin: 0;
+      width: 400px;
+      max-width: 85vw;
+      z-index: 100;
+      background: var(--bg-primary, #FFF6E6);
+      text-align: center;
+      padding: 60px 40px 40px;
+      box-sizing: border-box;
+      transform: translateX(-400px);
+      box-shadow: 0 3px 12px -1px rgba(7,10,25,.1), 0 22px 27px -20px rgba(7,10,25,.1);
+      transition: all 300ms ease;
+      opacity: 0;
+      visibility: hidden;
+      overflow: auto;
+    }
+    nav.mobile-main-nav .logo {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    nav.mobile-main-nav .logo img {
+      max-width: 170px;
+      height: auto;
+    }
+    nav.mobile-main-nav ul.menu {
+      list-style: none;
+      float: none;
+      padding: 50px 0;
+      margin: 0;
+      text-align: left;
+    }
+    nav.mobile-main-nav ul.menu > li {
+      display: block;
+      padding: 13px 0;
+    }
+    nav.mobile-main-nav ul.menu > li > a {
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      font-size: 17px;
+      line-height: 1.25;
+      font-weight: 400;
+      color: #1E1B1B;
+      text-decoration: none;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    nav.mobile-main-nav ul.menu > li > a:hover {
+      color: #000;
+    }
+    nav.mobile-main-nav li.epcl-nav-login { display: none; }
+    nav.mobile-main-nav .nav-login {
+      text-align: center;
+      margin-top: 20px;
+    }
+    nav.mobile-main-nav .nav-login a {
+      margin: 0 10px;
+      font-size: 16px;
+      text-decoration: none;
+      color: #1E1B1B;
+    }
+    nav.mobile-main-nav .nav-login .link-button {
+      display: none; /* Sign In hidden — same as live site */
+    }
+    nav.mobile-main-nav .nav-login .epcl-button {
+      display: inline-block;
+      padding: 7px 25px;
+      background: #e5ce9e;
+      color: #1E1B1B;
+      border-radius: 100px;
+      font-family: 'Playfair Display', 'Times New Roman', serif;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: 0.1px;
+      text-decoration: none;
+      position: relative;
+      z-index: 2;
+      border: none;
+      transition: all 300ms ease;
+    }
+    nav.mobile-main-nav .nav-login .epcl-button::after {
+      content: '';
+      position: absolute;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      box-sizing: border-box;
+      border-radius: 100px;
+      border: 1px solid #707070;
+      z-index: -1;
+      pointer-events: none;
+      transform: translate(2px, 3px);
+      transition: all 0.2s ease-out;
+    }
+
+    /* Open state — triggered by epcl-menu-open on <html> */
+    .epcl-menu-open nav.mobile-main-nav {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+    .epcl-menu-open #wrapper {
+      transform: translateX(400px);
+    }
+    .epcl-menu-open body {
+      overflow: hidden;
+    }
+    /* Dark overlay */
+    div.menu-overlay {
+      position: fixed;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      z-index: 90;
+      background: #000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 300ms ease;
+    }
+    .epcl-menu-open div.menu-overlay {
+      opacity: 0.15;
+      visibility: visible;
+    }
+
+    @media (max-width: 991px) {
+      .site-header .menu-wrapper { padding: 11px 0 0; }
+      .site-header .logo { padding-bottom: 0 !important; margin-top: 0 !important; margin-left: 20px; }
+      .site-header .grid-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        padding: 14px 60px;
+        min-height: 56px;
+      }
+      /* Hamburger — pinned left */
+      .site-header .menu-mobile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        left: 15px;
+        top: 52%;
+        transform: translateY(-50%);
+        width: 48px; height: 48px;
+        z-index: 10;
+        cursor: pointer;
+      }
+      .site-header .menu-mobile svg { width: 34px; height: 34px; }
+      /* Search — hidden on events page */
+      .site-header .epcl-search-button { display: none; }
+      /* Desktop nav hidden on mobile */
+      .site-header .main-nav { display: none !important; }
+      /* Logo — centered, smaller scale */
+      .site-header .logo a img {
+        transform: scale(1.25) !important;
+      }
+      /* Banner: fade starts lower with more gradient on mobile */
+      .body-background img.fullwidth {
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 65%, transparent 145%) !important;
+        mask-image: linear-gradient(to bottom, #000 0%, #000 65%, transparent 145%) !important;
+      }
+    }
+    /* Hide mobile nav panel and hamburger on desktop */
+    @media (min-width: 992px) {
+      nav.mobile-main-nav { display: none; }
+      .site-header .menu-mobile { display: none; }
+    }
+    /* ---- 992 to 1200px wide: menu button instead of the menu bar (added 2026-12-13) ----
+       thebolditalic.com only shows the full menu from 1201px up. With MAPS the bar is about
+       1130px wide, so below that it ran off the right edge here. These values are the main
+       site's own for this range: 50px above the logo row, button 40px from the left and
+       centred on the logo row, 32px icon. */
+    @media (min-width: 992px) and (max-width: 1200px) {
+      .site-header .menu-wrapper { padding-top: 50px; }
+      .site-header .main-nav { display: none !important; }
+      nav.mobile-main-nav { display: block; }
+      .site-header .menu-mobile {
+        display: block;
+        position: absolute;
+        left: 40px;
+        top: calc(50% + 10px);   /* the logo row starts 20px higher here than on the main site; half of that */
+        transform: translateY(-50%);
+        margin-top: 2px;
+        padding: 0;
+        width: 32px; height: 30px;
+        line-height: 0;
+        z-index: 200;
+        cursor: pointer;
+      }
+      .site-header .menu-mobile svg { display: block; width: 32px; height: 32px; margin-top: -2px; color: #000; }
+    }
+  </style>
+  <style>
+    /* ---- Story page. Every size, colour and gap here was read off a live thebolditalic.com story. ---- */
+    #single { max-width: 1290px; margin: 0 auto; padding: 0 20px; }
+    #single .center { max-width: 1080px; margin: 0 auto; padding: 50px 0 0; }
+    #single .left-content { padding: 0 70px 0 0; }
+    #single .main-article { position: relative; padding: 0 60px; }
+
+    #single .info { background: #fff; border-radius: 14px; padding: 22px 28px 14px; text-align: center; }
+    #single h1.main-title { font-family: var(--epcl-title-font-family); font-weight: 800; font-size: 36px; line-height: 1.2; letter-spacing: 0.25px; color: var(--epcl-titles-color); margin: 0 0 20px; }
+    #single .meta { display: flex; flex-flow: row wrap; justify-content: center; align-items: center; margin: 0 0 10px; font-family: var(--epcl-title-font-family); font-size: 17px; }
+    #single .meta .dot { width: 15px; height: 15px; margin: 0 7px 0 0; position: relative; top: -1px; flex: none; }
+    #single .meta .author { position: relative; font-size: 17px; line-height: 1.5; font-weight: 600; color: var(--epcl-titles-color); text-decoration: none; max-width: calc(100% - 26px); }
+    #single .meta .author span { font-weight: 400; }
+    #single .meta .author::before { content: ""; position: absolute; left: -22px; right: 0; bottom: -6px; height: 1px; background: repeating-linear-gradient(to right, #707070 0, #707070 4px, transparent 4px, transparent 7px); pointer-events: none; }
+    #single .meta time { flex: 0 0 100%; text-align: center; margin: 9px 0 0; font-size: 16px; line-height: 1.5; color: #7a6f60; }
+
+    #single .post-content { margin-top: 20px; font-family: Georgia, 'Times New Roman', serif; color: #111; line-height: 1.55; letter-spacing: 0.01em; }
+    #single .post-content p { font-size: 1.2rem; line-height: 1.55; padding-top: 8px; margin: 0 0 1.4em; text-align: left; }
+    #single .post-content h3 { font-family: var(--epcl-title-font-family); font-weight: 700; font-size: 28px; line-height: 1.5; letter-spacing: 0.25px; color: var(--epcl-titles-color); padding-top: 20.8px; margin: 0 0 14.4px; }
+    #single .post-content a { color: var(--epcl-text-color); font-weight: 700; text-decoration: none; padding-bottom: 5px; background: linear-gradient(to right, #3B3A3A 0%, #3B3A3A 100%) no-repeat 0 75% / 100% 1px; }
+    #single .post-content a:hover { background-size: 100% 2px; }
+    #single .post-content hr { border: 0; border-top: 1px solid #707070; margin: 36px 0 24px; }
+
+    #single .tbi-chart { margin: 20px 0 0; }
+    #single .tbi-chart img { display: block; width: 100%; height: auto; background: #fff; border-radius: 4px; box-shadow: 0px 4px 25px -4px rgba(0,0,0,0.15); }
+    #single .tbi-chart-text { margin: 14px 0 30px; font-size: 16px; }
+    #single .tbi-chart-text summary { display: inline-block; cursor: pointer; font-style: italic; color: #7a6f60; list-style: none; border-bottom: 1px solid #b9ad9b; }
+    #single .tbi-chart-text summary::-webkit-details-marker { display: none; }
+    #single .tbi-chart-text summary:hover { color: #1E1B1B; border-bottom-color: #1E1B1B; }
+    #single .tbi-chart-text ul { list-style: none; margin: 16px 0 0; padding: 18px 22px; background: #fff; border-radius: 10px; columns: 3; column-gap: 34px; line-height: 1.45; }
+    #single .tbi-chart-text li { break-inside: avoid; display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px solid #f0ebe3; }
+    #single .tbi-chart-text li span { font-variant-numeric: tabular-nums; color: #7a6f60; }
+
+    @media screen and (min-width: 981px) and (max-width: 1200px) {
+      #single { padding: 0 40px; }
+      #single .left-content { padding: 0 60px 0 0; }
+      #single .main-article { padding: 0; }
+    }
+    @media screen and (max-width: 1200px) {
+      #single h1.main-title { font-size: 27px; }
+    }
+    @media screen and (max-width: 991px) {
+      #single .center { max-width: 860px; }
+    }
+    @media screen and (min-width: 768px) and (max-width: 980px) {
+      #single { padding: 0 40px; }
+      #single .left-content, #single .main-article { padding: 0; }
+    }
+    @media screen and (max-width: 767px) {
+      #single { padding: 0 30px; }
+      #single .left-content, #single .main-article { padding: 0; }
+      #single .info { border-radius: 12px; padding: 18px 16px 10px; }
+      #single h1.main-title { font-size: 22px; }
+      #single .meta .author { font-size: 15px; }
+      #single .meta time { font-size: 14px; }
+      #single .post-content p { font-size: 1.18rem; line-height: 1.65; }
+      #single .post-content h3 { font-size: 20px; }
+      #single .tbi-chart-text ul { columns: 2; column-gap: 22px; padding: 14px 16px; font-size: 15px; }
+    }
+    @media screen and (max-width: 600px) {
+      /* Phones get the narrow chart drawing, run a little wider than the text so the names stay readable. */
+      #single .tbi-chart { margin-left: -18px; margin-right: -18px; }
+      #single .tbi-chart-text ul { columns: 1; }
+    }
+  </style>
+</head>
+<!-- "post-template" is what tbi-presence.js looks for, so this page shows under "Reading right now" in the admin. -->
+<body class="post-template">
+<script>if (window.self !== window.top) document.body.classList.add('embedded');</script>
+
+  <!-- Mobile slide-out nav (separate element, same as live site — outside #wrapper) -->
+  <nav class="mobile-main-nav" id="mobile-nav">
+    <div class="logo">
+      <a href="https://www.thebolditalic.com">
+        <img src="https://www.thebolditalic.com/content/images/2025/11/TBI-Logo.png" alt="The Bold Italic" width="170" height="60" decoding="async">
+      </a>
+    </div>
+    <ul class="menu">
+      <li class="nav-about-us"><a href="https://www.thebolditalic.com/about/">About Us</a></li>
+      <li class="nav-i-sf"><a href="https://www.thebolditalic.com/tag/i-love-san-francisco/">I ❤️ SF</a></li>
+      <li class="nav-going-out"><a href="https://events.thebolditalic.com/">Going Out</a></li>
+      <li class="nav-food-drink"><a href="https://www.thebolditalic.com/tag/food-and-drink/">Food &amp; Drink</a></li>
+      <li class="nav-lgbtq"><a href="https://www.thebolditalic.com/tag/lgbtq/">LGBTQ+</a></li>
+      <li class="nav-games"><a href="https://games.thebolditalic.com/">Games</a></li>
+      <li class="nav-maps"><a href="https://www.thebolditalic.com/tag/maps/">Maps</a></li>
+      <li class="nav-get-our-newsletter"><a href="https://www.thebolditalic.com/subscribe/">Get Our Newsletter</a></li>
+      <li class="epcl-nav-login"><a href="https://www.thebolditalic.com/signin">Sign In</a></li>
+    </ul>
+    <div class="nav-login">
+      <a href="https://www.thebolditalic.com/signin" class="link-button">Sign In</a>
+      <a href="https://www.thebolditalic.com/subscribe" class="epcl-button">Subscribe</a>
+    </div>
+  </nav>
+  <!-- Dark overlay behind mobile nav -->
+  <div class="menu-overlay" id="menu-overlay"></div>
+
+  <!-- Banner background (absolute, behind everything — outside wrapper so it stays fixed) -->
+  <div class="body-background">
+    <img loading="eager" fetchpriority="high" decoding="async" src="https://www.thebolditalic.com/content/images/2025/11/VibrantSF5.jpg" alt="" class="fullwidth" width="1920" height="600">
+  </div>
+
+  <!-- start: #wrapper (pushes right when mobile menu opens) -->
+  <div id="wrapper">
+
+  <!-- Header: logo over banner + nav bar (exact structure from thebolditalic.com) -->
+  <header id="header" class="site-header classic">
+    <div class="menu-wrapper">
+      <div class="grid-container">
+
+        <div class="logo">
+          <a href="https://www.thebolditalic.com">
+            <img src="https://www.thebolditalic.com/content/images/2025/11/TBI-Logo.png" alt="The Bold Italic" width="170" height="60" decoding="async">
+          </a>
+        </div>
+
+        <nav class="main-nav" id="main-nav">
+          <ul class="menu">
+            <li class="nav-about-us"><a href="https://www.thebolditalic.com/about/">About Us</a></li>
+            <li class="nav-i-sf"><a href="https://www.thebolditalic.com/tag/i-love-san-francisco/">I ❤️ SF</a></li>
+            <li class="nav-going-out"><a href="https://events.thebolditalic.com/">Going Out</a></li>
+            <li class="nav-food-drink"><a href="https://www.thebolditalic.com/tag/food-and-drink/">Food &amp; Drink</a></li>
+            <li class="nav-lgbtq"><a href="https://www.thebolditalic.com/tag/lgbtq/">LGBTQ+</a></li>
+            <li class="nav-games"><a href="https://games.thebolditalic.com/">Games</a></li>
+            <li class="nav-maps"><a href="https://www.thebolditalic.com/tag/maps/">Maps</a></li>
+            <li class="nav-get-our-newsletter"><a href="https://www.thebolditalic.com/subscribe/">Get Our Newsletter</a></li>
+            <li class="epcl-nav-login"><a href="https://www.thebolditalic.com/signin" class="epcl-login epcl-button">Sign In</a></li>
+          </ul>
+        </nav>
+
+        <!-- search button removed — not functional on events page -->
+
+        <div class="menu-mobile" id="menu-toggle" aria-label="Menu">
+          <svg class="icon ularge" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div style="clear:both"></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="single">
+    <div class="center">
+      <div class="left-content">
+        <article class="main-article">
+          <header>
+            <div class="info">
+              <h1 class="main-title">The San Francisco restaurants we all still mourn</h1>
+              <div class="meta">
+                <svg class="dot" width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8.75841 6.06067L8.79481 6.20616L8.9403 6.24253L13.9697 7.50008L8.94026 8.75841L8.79481 8.79481L8.75841 8.94026L7.49992 13.9703L6.24064 8.94022L6.20424 8.79481L6.05881 8.75842L1.03017 7.50008L6.05878 6.24253L6.20424 6.20616L6.24064 6.06071L7.49992 1.02987L8.75841 6.06067Z" fill="#FEBDD0" stroke="black" stroke-width="0.5"/></svg>
+                <a class="author" href="https://www.thebolditalic.com/author/saul-sugarman/"><span>Written by </span>Saul Sugarman</a>
+                <time datetime="2026-12-20">December 20, 2026</time>
+              </div>
+            </div>
+          </header>
+
+          <section class="post-content">
+            <p>We asked what San Francisco restaurant you still mourn, and you sent more than 2,600 comments, replies and messages. Here is every place that came up at least five times, 143 in all.</p>
+
+        <h3 id="20-or-more">Named 20 or more times</h3>
+        <figure class="tbi-chart">
+          <picture>
+            <source media="(max-width: 600px)" srcset="/art/the-san-francisco-restaurants-we-all-still-mourn/20-or-more-phone.png" width="390" height="953">
+            <img src="/art/the-san-francisco-restaurants-we-all-still-mourn/20-or-more-desktop.png" width="890" height="1080" alt="Bar chart of the 37 San Francisco restaurants readers named 20 or more times, starting with Ti Couz with 90, The Slanted Door with 70, Cliff House with 65. The full list is in the text version below the chart." loading="eager" fetchpriority="high" decoding="async">
+          </picture>
+        </figure>
+        <details class="tbi-chart-text">
+          <summary>Read this list as text</summary>
+          <ul><li>Ti Couz <span>90</span></li><li>The Slanted Door <span>70</span></li><li>Cliff House <span>65</span></li><li>Chow <span>55</span></li><li>Clown Alley <span>49</span></li><li>Park Chow <span>48</span></li><li>Stars <span>42</span></li><li>Zim’s <span>41</span></li><li>The House <span>39</span></li><li>Sparky’s <span>39</span></li><li>Fog City Diner <span>35</span></li><li>Fleur de Lys <span>34</span></li><li>Louis’ <span>33</span></li><li>Hamburger Mary’s <span>32</span></li><li>Hippo Burger <span>32</span></li><li>Slow Club <span>30</span></li><li>Vanessi’s <span>30</span></li><li>Betelnut <span>28</span></li><li>Flying Saucer <span>27</span></li><li>Lefty O’Doul’s <span>27</span></li><li>Liverpool Lil’s <span>27</span></li><li>Q Restaurant <span>27</span></li><li>Jardinière <span>26</span></li><li>Cafe Jacqueline <span>24</span></li><li>Lucky Penny <span>24</span></li><li>Pacific Cafe <span>24</span></li><li>Elite Cafe <span>23</span></li><li>Home <span>23</span></li><li>Ernie’s <span>22</span></li><li>2223 Restaurant <span>21</span></li><li>Alfred’s Steakhouse <span>21</span></li><li>Alioto’s <span>21</span></li><li>Al’s Place <span>21</span></li><li>Doggie Diner <span>21</span></li><li>Walzwerk <span>21</span></li><li>Caesar’s <span>20</span></li><li>Gold Spike <span>20</span></li></ul>
+        </details>
+        <h3 id="10-to-19">Named 10 to 19 times</h3>
+        <figure class="tbi-chart">
+          <picture>
+            <source media="(max-width: 600px)" srcset="/art/the-san-francisco-restaurants-we-all-still-mourn/10-to-19-phone.png" width="390" height="928">
+            <img src="/art/the-san-francisco-restaurants-we-all-still-mourn/10-to-19-desktop.png" width="890" height="1052" alt="Bar chart of the 36 San Francisco restaurants readers named 10 to 19 times, starting with Cafe Claude with 19, Globe with 19, U.S. Restaurant with 19. The full list is in the text version below the chart." loading="lazy" decoding="async">
+          </picture>
+        </figure>
+        <details class="tbi-chart-text">
+          <summary>Read this list as text</summary>
+          <ul><li>Cafe Claude <span>19</span></li><li>Globe <span>19</span></li><li>U.S. Restaurant <span>19</span></li><li>Little Joe’s <span>17</span></li><li>Capp’s Corner <span>16</span></li><li>Range <span>16</span></li><li>It’s Tops <span>15</span></li><li>Ton Kiang <span>14</span></li><li>Blum’s <span>13</span></li><li>Eos <span>13</span></li><li>LuLu <span>13</span></li><li>Luna Park <span>13</span></li><li>Original Joe’s (Taylor St.) <span>13</span></li><li>Washington Square Bar &amp; Grill <span>13</span></li><li>Bar Jules <span>12</span></li><li>Dottie’s True Blue Cafe <span>12</span></li><li>Incanto <span>12</span></li><li>Pauline’s Pizza <span>12</span></li><li>Tommy Toy’s <span>12</span></li><li>Trader Vic’s <span>12</span></li><li>Aqua <span>11</span></li><li>Caribbean Zone <span>11</span></li><li>Kuleto’s <span>11</span></li><li>La Folie <span>11</span></li><li>Rose Pistola <span>11</span></li><li>Bagdad Cafe <span>10</span></li><li>Country Station Sushi <span>10</span></li><li>Don Ramon’s <span>10</span></li><li>Green Chile Kitchen <span>10</span></li><li>Joe’s Cable Car <span>10</span></li><li>MacArthur Park <span>10</span></li><li>Mecca <span>10</span></li><li>No Name Sushi <span>10</span></li><li>One Market <span>10</span></li><li>Speckmann’s <span>10</span></li><li>Universal Cafe <span>10</span></li></ul>
+        </details>
+        <h3 id="5-to-9">Named 5 to 9 times</h3>
+        <figure class="tbi-chart">
+          <picture>
+            <source media="(max-width: 600px)" srcset="/art/the-san-francisco-restaurants-we-all-still-mourn/5-to-9-phone.png" width="390" height="1778">
+            <img src="/art/the-san-francisco-restaurants-we-all-still-mourn/5-to-9-desktop.png" width="890" height="2004" alt="Bar chart of the 70 San Francisco restaurants readers named 5 to 9 times, starting with The Blue Fox with 9, Cafe Flore with 9, Crescent City Cafe with 9. The full list is in the text version below the chart." loading="lazy" decoding="async">
+          </picture>
+        </figure>
+        <details class="tbi-chart-text">
+          <summary>Read this list as text</summary>
+          <ul><li>The Blue Fox <span>9</span></li><li>Cafe Flore <span>9</span></li><li>Crescent City Cafe <span>9</span></li><li>El Sombrero <span>9</span></li><li>Enrico’s <span>9</span></li><li>Farallon <span>9</span></li><li>Le Colonial <span>9</span></li><li>Mission Pie <span>9</span></li><li>Padrecito <span>9</span></li><li>Ananda Fuara <span>8</span></li><li>Bar Tartine <span>8</span></li><li>Dosa <span>8</span></li><li>Hawthorne Lane <span>8</span></li><li>Moose’s <span>8</span></li><li>Pasta Pomodoro <span>8</span></li><li>Postrio <span>8</span></li><li>Roosevelt Tamale Parlor <span>8</span></li><li>Square One <span>8</span></li><li>All You Knead <span>7</span></li><li>Cypress Club <span>7</span></li><li>Don Pisto’s <span>7</span></li><li>I Fratelli <span>7</span></li><li>Liberty Cafe <span>7</span></li><li>The Magic Pan <span>7</span></li><li>Nirvana <span>7</span></li><li>Paoli’s <span>7</span></li><li>Patio Cafe <span>7</span></li><li>Pluto’s <span>7</span></li><li>Rubicon <span>7</span></li><li>Scala’s Bistro <span>7</span></li><li>Spaghetti Western <span>7</span></li><li>Thep Phanom <span>7</span></li><li>Velvet Cantina <span>7</span></li><li>Video Cafe <span>7</span></li><li>Yet Wah <span>7</span></li><li>Cala <span>6</span></li><li>Gordon Biersch <span>6</span></li><li>Gracias Madre <span>6</span></li><li>Julie’s Supper Club <span>6</span></li><li>La Barca <span>6</span></li><li>La Rondalla <span>6</span></li><li>Little Henry’s <span>6</span></li><li>Mama Ji’s <span>6</span></li><li>Mourad <span>6</span></li><li>Neon Chicken <span>6</span></li><li>Out the Door <span>6</span></li><li>Paprikás Fono <span>6</span></li><li>Pomelo <span>6</span></li><li>Salmagundi <span>6</span></li><li>Stoyanof’s <span>6</span></li><li>West of Pecos <span>6</span></li><li>Avenue 9 <span>5</span></li><li>Basta Pasta <span>5</span></li><li>Big Nate’s <span>5</span></li><li>Cafe for All Seasons <span>5</span></li><li>Carnelian Room <span>5</span></li><li>Chevys <span>5</span></li><li>Chez Spencer <span>5</span></li><li>China Moon <span>5</span></li><li>Halu <span>5</span></li><li>Hot ’n’ Hunky <span>5</span></li><li>Locanda <span>5</span></li><li>Mamacita <span>5</span></li><li>Miss Millie’s <span>5</span></li><li>Myth <span>5</span></li><li>Omar Khayyam’s <span>5</span></li><li>Oritalia <span>5</span></li><li>Piperade <span>5</span></li><li>Savor <span>5</span></li><li>The Shadows <span>5</span></li></ul>
+        </details>
+
+            <hr>
+            <p><em>Saul Sugarman is editor-in-chief and owner of The Bold Italic.</em></p>
+            <p><em>The counts come from 2,617 reader comments, replies and messages on Facebook, Threads, Twitter, Instagram, Substack, Bluesky and LinkedIn, tallied on Dec. 19, 2026. A comment that named several places counted once for each, and misspellings and nicknames were included. Chow and Park Chow were sister restaurants, and 92 comments named at least one of them. A handful of places readers named that are open today, such as Sam Wo, Julius&rsquo; Castle and Caffe Sport, are not shown.</em></p>
+            <p><em>The Bold Italic is a not-for-profit media organization, and we publish first-person perspectives about San Francisco and the Bay Area. We operate under a fiscal sponsorship of a 501(c)(3).</em></p>
+            <p><em>You can </em><a href="https://www.thebolditalic.com/#/portal/signup"><em>become a paid subscriber</em></a><em>. Or </em><a href="https://tbi.fyi/donate"><em>donate</em></a><em>. Or </em><a href="https://www.thebolditalic.com/about/"><em>learn more about us</em></a><em>.</em></p>
+          </section>
+        </article>
+      </div>
+    </div>
+  </main>
+
+<script>
+// --- Mobile menu toggle (matches live site: epcl-menu-open on <html>) ---
+(function() {
+  var toggle = document.getElementById('menu-toggle');
+  var overlay = document.getElementById('menu-overlay');
+  var mobileNav = document.getElementById('mobile-nav');
+  function openMenu() { document.documentElement.classList.add('epcl-menu-open'); }
+  function closeMenu() { document.documentElement.classList.remove('epcl-menu-open'); }
+  function isOpen() { return document.documentElement.classList.contains('epcl-menu-open'); }
+  if (toggle) {
+    toggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (isOpen()) closeMenu(); else openMenu();
+    });
+  }
+  if (overlay) overlay.addEventListener('click', closeMenu);
+  if (mobileNav) {
+    mobileNav.querySelectorAll('a').forEach(function(a) {
+      a.addEventListener('click', closeMenu);
+    });
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeMenu();
+  });
+})();
+</script>
+
+<!-- "Reading right now" in the admin: the same heartbeat script the story pages on thebolditalic.com load. -->
+<script defer src="/tbi-presence.js"></script>
+
+<!-- Read counter. One row in page_reads per human read of this page (a real scroll, tap, key or mouse move,
+     or 12 seconds on a visible tab), sent through /api/track-page?t=read. Totals: the page_reads_summary view. -->
+<script>
+(function () {
+  'use strict';
+  try { if (navigator.webdriver) return; } catch (e) {}
+  var sent = false;
+  function sid() {
+    try {
+      var k = 'tbi_banner_session_id', v = localStorage.getItem(k);
+      if (!v) { v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('s' + String(Math.random()).slice(2)); localStorage.setItem(k, v); }
+      return v;
+    } catch (e) { return 'anon-' + String(Math.random()).slice(2, 10); }
+  }
+  function send() {
+    if (sent) return; sent = true;
+    try {
+      fetch('/api/track-page?t=read', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: sid(), path: '/art/the-san-francisco-restaurants-we-all-still-mourn/', page_url: location.href.split('#')[0].slice(0, 600), referrer: (document.referrer || '').slice(0, 600) }),
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  ['scroll', 'mousemove', 'touchstart', 'keydown', 'click'].forEach(function (ev) {
+    try { addEventListener(ev, send, { once: true, passive: true }); } catch (e) { addEventListener(ev, send); }
+  });
+  var dwell = 0, dv = setInterval(function () {
+    if (sent) { clearInterval(dv); return; }
+    if (document.visibilityState === 'visible') dwell += 1000;
+    if (dwell >= 12000) { clearInterval(dv); send(); }
+  }, 1000);
+})();
+</script>
+  </div><!-- end: #wrapper -->
+</body>
+</html>
