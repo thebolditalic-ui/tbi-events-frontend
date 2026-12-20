@@ -247,13 +247,6 @@ body { font-family: var(--font); background: var(--cream); color: var(--dark); m
         <table><thead><tr><th>Story</th><th class="r">Readers</th></tr></thead><tbody id="live-body"><tr><td colspan="2" class="emptymsg">Loading…</td></tr></tbody></table>
       </div>
 
-      <!-- Story pages that live on the events site instead of Ghost (the /art/ pages). Hidden until one has a read. -->
-      <div class="card wide" id="reads-card" style="display:none">
-        <h3>Story pages outside Ghost</h3>
-        <div class="sub">How many times each standalone page (the ones at /art/) has been read. A read is a person who scrolled, tapped or stayed 12 seconds; bots are filtered. Ghost can't count these pages, so the count lives here.</div>
-        <table><thead><tr><th>Page</th><th class="r">Today</th><th class="r">All time</th><th class="r">Readers</th></tr></thead><tbody id="reads-body"></tbody></table>
-      </div>
-
       <div class="card wide pending" id="pending-card">
         <h3 id="pending-title">Events to approve</h3>
         <div class="sub">Free listings and paid ads people sent in from the advertise page. Nothing goes up until you approve it. Everything else about an order is on <a href="/orders">Orders</a>.</div>
@@ -377,7 +370,7 @@ body { font-family: var(--font); background: var(--cream); color: var(--dark); m
 
   function loadAll() {
     $('stamp').textContent = 'Updated ' + new Date().toLocaleTimeString();
-    loadPending(); loadLive(); loadReads(); loadQueue(); loadFeatured(); loadVisitors(); loadBanners(); loadMissing(); loadSocialSnap(); loadSources();
+    loadPending(); loadLive(); loadQueue(); loadFeatured(); loadVisitors(); loadBanners(); loadMissing(); loadSocialSnap(); loadSources();
     var sq = $('src-q'); if (sq) sq.oninput = drawSources;
     var sm = $('src-min'); if (sm) sm.oninput = drawSources;
     var sr = $('src-refresh'); if (sr) sr.onclick = loadSources;
@@ -514,24 +507,6 @@ body { font-family: var(--font); background: var(--cream); color: var(--dark); m
       ghostIdCache[slug] = (j && j.posts && j.posts[0] && j.posts[0].id) || null;
     } catch (e) { ghostIdCache[slug] = null; }
     return ghostIdCache[slug];
-  }
-
-  // ---- story pages outside Ghost: total reads (page_reads_summary, fed by /api/track-page?t=read) ----
-  // Kept apart from everything else on purpose: if this fails, the card stays hidden and nothing else is touched.
-  async function loadReads() {
-    var card = $('reads-card'), body = $('reads-body');
-    if (!card || !body) return;
-    try {
-      var r = await sb.from('page_reads_summary').select('path,title,reads,readers,reads_today,last_read').order('last_read', { ascending: false }).limit(50);
-      var rows = (r && !r.error && r.data) || [];
-      if (!rows.length) { card.style.display = 'none'; return; }
-      body.innerHTML = rows.map(function (x) {
-        var n = function (v) { return (Number(v) || 0).toLocaleString('en-US'); };
-        return '<tr><td><a href="' + esc(GHOST_URL + x.path) + '" target="_blank" rel="noopener">' + esc(x.title || x.path) + '</a></td>'
-          + '<td class="r">' + n(x.reads_today) + '</td><td class="r">' + n(x.reads) + '</td><td class="r">' + n(x.readers) + '</td></tr>';
-      }).join('');
-      card.style.display = '';
-    } catch (e) { card.style.display = 'none'; }
   }
 
   // ---- live readers ----
