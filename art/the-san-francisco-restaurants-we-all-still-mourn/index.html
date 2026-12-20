@@ -655,7 +655,7 @@
       fetch('/api/track-page?t=read', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ session_id: sid(), path: '/art/the-san-francisco-restaurants-we-all-still-mourn/', page_url: location.href.split('#')[0].slice(0, 600), referrer: (document.referrer || '').slice(0, 600) }),
+        body: JSON.stringify({ session_id: sid(), path: '/art/the-san-francisco-restaurants-we-all-still-mourn/', title: document.title.slice(0, 300), page_url: location.href.split('#')[0].slice(0, 600), referrer: (document.referrer || '').slice(0, 600) }),
         keepalive: true
       }).catch(function () {});
     } catch (e) {}

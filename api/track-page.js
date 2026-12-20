@@ -146,6 +146,7 @@ module.exports = async function handler(req, res) {
       var r4 = await insertRow('page_reads', {
         session_id: rdSession,
         path: rdPath,
+        title: String(body.title || '').slice(0, 300) || null,
         page_url: String(body.page_url || '').slice(0, 600),
         referrer: String(body.referrer || '').slice(0, 600),
         user_agent: String(ua).slice(0, 400)
