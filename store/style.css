@@ -43,7 +43,7 @@
     @media (min-width: 1200px) { .hero { padding-top: 0; } }   /* the page in Ghost already leaves 30px under the menu */
     .hero h1 { font-size: clamp(27px, 3vw, 34px); line-height: 1.2; text-wrap: balance; }
     .hero .lede { max-width: 575px; margin: 10px auto 0; font-size: 17px; color: var(--text); }
-    @media (min-width: 640px) { .hero .lede .nb { display: block; } }
+    @media (min-width: 640px) { .hero .lede .nb, .hero .lede .l2 { display: block; } }      /* wide screens: one sentence to a line */
     /* Who you reach: two panels. Ink shows through the gap, which makes the line between them. */
     .who { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); gap: 2px; overflow: hidden; border: 2px solid var(--ink); border-radius: 16px; background: var(--ink); }
     .who > div { position: relative; min-height: 216px; padding: 18px 22px; overflow: hidden; }
