@@ -33,7 +33,7 @@ export async function stripe(method: string, path: string, params?: any, once = 
   return d;
 }
 
-const label: Record<string, string> = { classified: "A classified in The Bold Italic, pinned on our calendar", photo: "A photo story from The Bold Italic, with a classified pinned on our calendar", feature: "A feature in The Bold Italic, with a photo story and a pinned classified" };
+const label: Record<string, string> = { classified: "A classified in The Bold Italic, pinned on our calendar and sent in a regular email newsletter", photo: "A photo story from The Bold Italic, with a classified pinned on our calendar", feature: "A feature in The Bold Italic, with a photo story and a pinned classified" };
 function lines(o: any, extra: number) {
   const about = `${o.title}${runs(o) ? `, ${runs(o)}` : ""}`.slice(0, 300);
   return [{ name: label[o.product], about, cents: o.amount_cents - extra }, ...(extra ? [{ name: "Photographer", about: "", cents: extra }] : [])];

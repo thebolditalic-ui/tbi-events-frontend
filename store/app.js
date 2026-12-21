@@ -339,7 +339,7 @@
 
   /* ---------- an order, spelled out: its details page and its receipt ---------- */
   var NOUN = { listing: 'listing', classified: 'classified', photo: 'photo story', feature: 'feature' };
-  var ITEM = { listing: 'A listing on our calendar', classified: 'A classified in The Bold Italic, pinned on our calendar', photo: 'A photo story from The Bold Italic, with a classified pinned on our calendar', feature: 'A feature in The Bold Italic, with a photo story and a pinned classified' };
+  var ITEM = { listing: 'A listing on our calendar', classified: 'A classified in The Bold Italic, pinned on our calendar and sent in a regular email newsletter', photo: 'A photo story from The Bold Italic, with a classified pinned on our calendar', feature: 'A feature in The Bold Italic, with a photo story and a pinned classified' };
   var CARDS = { visa: 'Visa', mastercard: 'Mastercard', amex: 'American Express', discover: 'Discover', diners: 'Diners Club', jcb: 'JCB', unionpay: 'UnionPay' };
   var dated = function (d) { return d ? short(d) + ', ' + d.slice(0, 4) : ''; };                                  // Dec. 21, 2026
   var spanY = function (a, b) { var x = span(a, b); return !x || /\d{4}$/.test(x) ? x : x + ', ' + (b || a).slice(0, 4); };      // a receipt always says which year
