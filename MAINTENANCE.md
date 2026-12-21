@@ -137,6 +137,15 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   Supabase function named `store` is a short loader pinned to one commit of that folder. To change it: edit, push, then
   redeploy the loader with the new commit id, with the JWT check left off (the code does its own).
   It runs its own housekeeping every ten minutes (cron job `store-tick`). Nothing here uses Vercel functions.
+- **Email (Resend, connected 2026-12-21):** the store's mail goes out through Resend as
+  "The Bold Italic <store@thebolditalic.com>". The Resend account that holds the verified domain is the one Saul opens
+  with **Log in with GitHub**. "Log in with Google" as saul@ opens a second, empty account made by mistake on 2026-12-21;
+  it has a pending claim on the domain that must never be completed, because finishing it would pull the domain out of
+  the working account. The key is named "The Bold Italic ad store": sending only, limited to thebolditalic.com.
+  The plan is Free: 3,000 emails a month, 100 a day. Past that, mail waits in `store_mail` and goes out later.
+  To make the key again: Resend, API keys, Create API key (Sending access, thebolditalic.com), then paste it in
+  Supabase (Edge Functions, Secrets) as `RESEND_API_KEY`. Nobody else handles the key.
+  DNS for it (at Namecheap) was already there: `send` MX and SPF, and `resend._domainkey`.
 - **Keys:** `STRIPE_SECRET_KEY` and `RESEND_API_KEY` are Supabase function secrets. Once the Stripe key is there, the
   store registers itself with Stripe on the next ten-minute run.
 - **Two calendars:** the listing and classified forms ask "Which calendar?" and save it as `details.city` (`sf` or `la`).
