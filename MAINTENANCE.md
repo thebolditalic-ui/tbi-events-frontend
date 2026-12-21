@@ -155,6 +155,11 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   Los Angeles header, where it adds `#la` to links to shared pages and sends "Advertise with us" to `/la-advertise/`.
   San Francisco pages never load it.
 - **To share another page:** add its address to `SHARED` in `assets/la-header.js` and push.
+- **One sentence changes with the header (since 2026-12-20).** About Us says "on the brains and lips of San Franciscans.
+  (And Los Angeles.)" From the Los Angeles side it reads "on the brains and lips of Angelenos. (And San Francisco.)", with
+  San Francisco linking to the main homepage. The page in Ghost keeps the San Francisco wording; `words()` in
+  `assets/la-header.js` makes the switch, and finds the sentence by its wording. If that sentence is rewritten in Ghost, the
+  Los Angeles side shows the new sentence as written until `words()` is updated to match.
 - **To undo all of it:** delete that block from the site header. Until 2026-12-15 only About did this, with its own script,
   kept in `ghost/old/about-la-header-2026-12-14.html`.
 

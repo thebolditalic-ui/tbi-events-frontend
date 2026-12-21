@@ -8,6 +8,10 @@
    Either way, links to shared pages get their "#la" and "Advertise with us" goes to the Los Angeles version.
    San Francisco pages never load it.
 
+   One sentence changes too. About Us says its essays are "on the brains and lips of San Franciscans. (And Los Angeles.)"
+   Opened from the Los Angeles side it says "on the brains and lips of Angelenos. (And San Francisco.)", with San Francisco
+   linking to the main homepage. The page in Ghost keeps the San Francisco wording; see words() below.
+
    Nothing about the header is written down here. It's copied from /la/, so when that changes, this follows. If /la/ can't be
    reached, the normal header stays.
 
@@ -28,6 +32,17 @@
       if (!m) return;
       if (m[1] === 'advertise') a.href = '/la-advertise/' + (m[2] || '');
       else if (!m[2] && SHARED.indexOf(m[1]) >= 0) a.href = '/' + m[1] + '/#la';
+    });
+  }
+
+  /* ---- words: the sentence on About Us that names the city. Found by its wording, so if that sentence is rewritten in
+     Ghost this does nothing and the page reads as written there, until the wording here is updated to match. ---- */
+  function words() {
+    if (!/^\/about\/?$/.test(location.pathname)) return;
+    all(d, 'p').forEach(function (p) {
+      if (p.textContent.indexOf('brains and lips of San Franciscans') < 0) return;
+      all(p, 'a[href$="/la/"]').forEach(function (a) { a.setAttribute('href', 'https://www.thebolditalic.com/'); a.textContent = 'San Francisco'; });
+      Array.prototype.forEach.call(p.childNodes, function (n) { if (n.nodeType === 3) n.nodeValue = n.nodeValue.replace('lips of San Franciscans', 'lips of Angelenos'); });
     });
   }
 
@@ -73,6 +88,6 @@
       try { sessionStorage.setItem(KEEP, JSON.stringify({ at: Date.now(), h: h })); } catch (e) {}
     }).catch(function () {}).then(show);
   }
-  function start() { links(); if (location.hash === '#la' || /(^| )tbi-la( |$)/.test(root.className)) header(); }
+  function start() { links(); if (location.hash === '#la' || /(^| )tbi-la( |$)/.test(root.className)) { words(); header(); } }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 })();
