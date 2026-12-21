@@ -79,6 +79,8 @@
     .what { margin: 6px 0 14px; padding-bottom: 12px; background: repeating-linear-gradient(to right, #707070 0 4px, transparent 4px 7px) left bottom / 100% 1px no-repeat; }      /* the dashes under a story’s byline: 4 on, 3 off */
     .what h2 { font-size: 18px; line-height: 1.35; } .what .plus { margin: 3px 0 0; padding-left: 14px; text-indent: -14px; text-wrap: balance; font-size: 16px; line-height: 1.45; }
     .rung p { color: var(--text); } .rung .also { margin-top: 8px; }
+    .rung .pts { margin: 0 0 12px; padding: 0 0 0 19px; color: var(--text); } .rung .pts li { padding: 3px 0; } .rung .pts li + li { padding-top: 6px; } .rung .pts b { font-weight: 700; color: var(--ink); }
+    .rung .also + .pts { margin-top: -4px; }
     .rung .proof { margin: 10px 0 18px; font-family: var(--serif); font-size: 17px; line-height: 1.4; color: var(--ink); text-wrap: balance; } .rung .proof.regular { text-wrap: wrap; }
     @media (min-width: 1060px) { .rung .proof.regular { font-size: 15.5px; } }      /* so the calendar link stays on the same line */
     .loud { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); background: var(--sun); scroll-margin-top: 10px; }
