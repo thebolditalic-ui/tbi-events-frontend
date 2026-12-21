@@ -90,7 +90,7 @@ export async function paid(o: any, payment: string) {
   if (card) u.details = { ...u.details, card };                          // which card, for the buyer's receipt. Only the brand and the last four digits.
   await patch("store_orders", `id=eq.${u.id}`, { fee_cents: fee, ...(card ? { details: u.details } : {}) });
   const slot = u.slot_id ? await one(`store_slots?id=eq.${u.slot_id}`) : null;
-  const left = slot ? slot.capacity - await rpc("store_taken", { p_slot: slot.id }) : null;
+  const left = slot?.kind === "photo" ? slot.capacity - await rpc("store_taken", { p_slot: slot.id }) : null;      // an email has no limit
   await gotIt(u);
   await toldSaul(u, left);
   return u;

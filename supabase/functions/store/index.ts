@@ -29,8 +29,10 @@ const COMES_WITH_AD = ["photo", "feature"], PAID = ["review", "changes", "approv
 async function openSlots(kind: "email" | "photo") {
   const lead = CLOSES[kind === "email" ? "classified" : "photo"], out = [];
   for (const s of await rows(`store_slots?kind=eq.${kind}&closed=is.false&ran_at=is.null&run_on=gte.${addDays(today(), lead)}&order=run_on.asc&limit=${kind === "email" ? 4 : 5}`)) {
-    const left = Math.max(0, s.capacity - await rpc("store_taken", { p_slot: s.id }));
-    out.push({ id: s.id, date: s.run_on, label: kind === "email" ? long(s.run_on) : `Week of ${short(s.run_on)}`, spots: s.capacity, left, invoice: daysTo(s.run_on) >= lead + 5 });
+    // An email takes as many classifieds as people buy (since 2026-12-21), so only a photo story's week can fill up.
+    // `left` stays in an email's answer, always 1, for a page somebody opened before that day.
+    const left = kind === "email" ? 1 : Math.max(0, s.capacity - await rpc("store_taken", { p_slot: s.id }));
+    out.push({ id: s.id, date: s.run_on, label: kind === "email" ? long(s.run_on) : `Week of ${short(s.run_on)}`, spots: kind === "email" ? 0 : s.capacity, left, invoice: daysTo(s.run_on) >= lead + 5 });
   }
   return out;
 }
@@ -235,7 +237,7 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
     }
     if (base) row = await patch("store_orders", `id=eq.${row.id}`, { upgrade_of: base.id }) || row;
     if (old?.status === "pending" && old.stripe_session) await closeSession(old.stripe_session);      // so the first try can't be paid too
-    if (free) { await gotIt(row); await toldSaul(row, o.slot ? o.slot.capacity - await rpc("store_taken", { p_slot: o.slot.id }) : null); return { ok: true, o: row.buyer_key }; }
+    if (free) { await gotIt(row); await toldSaul(row, o.slot?.kind === "photo" ? o.slot.capacity - await rpc("store_taken", { p_slot: o.slot.id }) : null); return { ok: true, o: row.buyer_key }; }
     try {
       if (pay_by === "card") return { ok: true, o: row.buyer_key, go: await checkout(row, extra) };
       await invoice(row, extra, hold!, long(today(hold!)));

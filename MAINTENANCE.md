@@ -124,6 +124,11 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   - A classified for the other city doesn't share: it gets its own spot there and the listing stays in line here.
   - The code: `upIntro()` and the `upgrade` page in `store/app.js`; `whole()`, `canNow()` and the `order` action in
     `index.ts`; `approve()`, `paidVersion()`, `leaveCalendar()` and `pull()` in `run.ts`.
+- **No limit to an email (since 2026-12-21):** an email takes as many classifieds as people buy. The form shows its
+  dates with no count, nothing says "spots left" or "sold out", and an unpaid order holds nothing. Until that day an email
+  took three, and unpaid tries counted against them for a while. The rule lives in the database functions `store_place`
+  and `store_move`, which skip the count for an `email` date; `capacity` on those rows and `email_spots` in settings are
+  leftovers nobody reads. A photo story's week still takes one, and still says Open or Taken.
 - **What a listing must have:** a photo, what it's called, the date, the address, what kind of event it is, a
   description, and the sender's name and email. The link is optional, and since 2026-12-21 so is the venue's name: an
   event with only an address goes up with the address and no place name, and an ad's email line leaves out "at …".

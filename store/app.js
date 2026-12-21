@@ -80,11 +80,9 @@
   }
   function seg(k, opts) { return '<div class="seg">' + opts.map(function (o) { return '<button type="button" data-seg="' + k + '" data-v="' + o[0] + '" aria-pressed="' + (V[k] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
   function slots(list, weekly) {
-    if (!list.length) return '<p>Every date is taken right now. <a href="' + to('talk') + '">Ask Saul</a> about the next one.</p>';
-    return '<div class="choices">' + list.map(function (s) {
-      var sq = ''; for (var i = 0; i < s.spots; i++) sq += '<i' + (i < s.spots - s.left ? ' class="on"' : '') + '></i>';
-      return radio('slot', s.id, s.label, weekly ? (s.left ? 'Open' : 'Taken') : s.left ? '<span class="sq" aria-hidden="true">' + sq + '</span>' + s.left + (s.left === 1 ? ' spot left' : ' spots left') : 'Sold out', !s.left);
-    }).join('') + '</div>';
+    if (!list.length) return '<p>' + (weekly ? 'Every date is taken right now.' : 'No dates are open right now.') + ' <a href="' + to('talk') + '">Ask Saul</a> about the next one.</p>';
+    // An email takes as many classifieds as people buy, so its dates carry no count. Only a photo story's week can be taken.
+    return '<div class="choices">' + list.map(function (s) { return weekly ? radio('slot', s.id, s.label, s.left ? 'Open' : 'Taken', !s.left) : radio('slot', s.id, s.label); }).join('') + '</div>';
   }
   var youGroup = function () { return group('Where do we reach you?', field('you', 'Your name', { w: 'h', more: ' autocomplete="name"' }) + field('email', 'Your email', { w: 'h', type: 'email', more: ' autocomplete="email" inputmode="email"' }) + '<div class="trap" aria-hidden="true"><label>Leave this empty <input data-k="website" tabindex="-1" autocomplete="off"></label></div>'); };
   var pic = function (i) { var p = (V.photos || [])[i]; return p && p.url; };
@@ -187,11 +185,11 @@
     if (P === 'listing') return whichCal() + group('Your event', field('name', 'What’s it called?') + when2() + field('venue', 'What’s the venue name?', { w: 'h', opt: 1 }) + field('address', 'Address', { w: 'h', more: ' placeholder="Street, city" autocomplete="off"' }) + field('category', 'What kind of event is it?', { w: 'h', pick: M.kinds }) + field('price', 'Price', { w: 'h', opt: 1, more: ' placeholder="$25, or Free"' }) + field('link', 'Link for tickets or more info', { opt: 1, help: 'No link? Leave it empty and the listing runs without a button.', more: ' inputmode="url" autocapitalize="off"' }) + field('blurb', 'What should people know?', { rows: 5 }) + photo1(PHOTO));
     if (P === 'classified' && up) return upIntro()
       + group('Your ad', field('blurb', 'Fifty words', { rows: 5, help: ' ' }) + field('link', 'Link for the button', { more: ' inputmode="url" autocapitalize="off"' }) + photo1(PHOTO), 'The email has room for fifty words and one button.')
-      + group('Pick your email', slots(M.emails), 'Three classifieds to an email. When they’re gone, they’re gone.', 'slot');
+      + group('Pick your email', slots(M.emails), '', 'slot');
     if (P === 'classified') return (fixing ? '' : group('What are you advertising?', seg('kind', [['event', 'An event'], ['place', 'A place']]))) + whichCal('That’s where we pin it. The email goes to everyone.')
       + group('Your ad', field('name', ev ? 'Name of the event' : 'Name of the place') + (ev ? when2() + field('venue', 'What’s the venue name?', { w: 'h', opt: 1 }) + field('address', 'Address', { w: 'h', more: ' placeholder="Street, city" autocomplete="off"' }) + field('category', 'What kind of event is it?', { w: 'h', pick: M.kinds }) + field('price', 'Price', { w: 'h', opt: 1, more: ' placeholder="$25, or Free"' }) : field('address', 'Address', { w: maps.length ? 'h' : '' }) + (maps.length ? field('map', 'Put it on a map too?', { w: 'h', pick: maps, opt: 1, none: 'No map' }) : ''))
         + field('blurb', 'Fifty words', { rows: 5, help: ' ' }) + field('link', 'Link for the button', { more: ' inputmode="url" autocapitalize="off"' }) + photo1(PHOTO))
-      + (fixing ? '' : group('Pick your email', slots(M.emails), 'Three classifieds to an email. When they’re gone, they’re gone.', 'slot'));
+      + (fixing ? '' : group('Pick your email', slots(M.emails), '', 'slot'));
     if (P === 'photo') return group('Your place', field('name', 'What’s it called?') + field('address', 'Address', { w: 'h' }) + field('opened', 'Year it opened', { w: 's', opt: 1, more: ' inputmode="numeric"' }) + field('story', 'Tell us the good parts', { rows: 7, help: 'Old stories, loyal regulars, the strange thing on the wall. We’ll do the writing.' }))
       + group('Three photos', photo3(), 'Yours to use, please. An old one is worth ten new ones.', 'photo') + group('Your Facebook page', field('page', 'So we can tag you as the paid partner', { opt: 1 }))
       + (fixing ? '' : group('Pick a week', slots(M.weeks, true), 'We only run one a week.', 'slot'));
@@ -225,7 +223,7 @@
     var s = picked(), inv = s ? s.invoice : P !== 'feature' || (noon(V.d1) - noon(M.today)) / 864e5 >= 9;
     if (!inv && V.pay === 'invoice') V.pay = 'card';
     return '<section class="group" data-f="pay"><h2>How do you want to pay?</h2><div class="choices">' + radio('pay', 'card', 'Card, Apple Pay or Google Pay') + (inv ? radio('pay', 'invoice', 'Send me an invoice') : '') + '</div><p class="err" id="e-pay" aria-live="polite"></p></section>'
-      + '<button type="button" class="btn ink" data-send>' + (V.pay === 'invoice' ? 'Send the invoice' : 'Pay ' + usd(total())) + '</button><p class="fine">' + (V.pay === 'invoice' ? 'We’ll email it to ' + h(V.email) + ' and hold your spot while you pay.' : 'You’ll finish on Stripe’s checkout page. We never see your card number. If we turn your ad down, you get all of it back.') + '</p>';
+      + '<button type="button" class="btn ink" data-send>' + (V.pay === 'invoice' ? 'Send the invoice' : 'Pay ' + usd(total())) + '</button><p class="fine">' + (V.pay === 'invoice' ? 'We’ll email it to ' + h(V.email) + ' and hold your date while you pay.' : 'You’ll finish on Stripe’s checkout page. We never see your card number. If we turn your ad down, you get all of it back.') + '</p>';
   }
   function titleBar(sub, withSteps) {
     var w = WORD[P], n = step === 'pay' ? 2 : 1;
@@ -336,8 +334,8 @@
     tail = moreBtns(o);
     var t = h(o.title), e = h(o.email), paid = ['review', 'changes', 'approved', 'ran', 'done'].indexOf(o.status) >= 0, run = h(o.run), p = o.product, adLine = o.ad === undefined ? null : ['Your classified', !o.ad ? 'A photo, fifty words and a button in our email, then pinned to the top of our calendar. It comes with this, so there’s nothing more to pay.' : (o.ad.status === 'changes' ? 'Saul has a note for you.' : 'It runs ' + h(o.ad.run) + '.') + ' <a href="' + h(priv('order', o.ad.key)) + '">See it</a>'], adBtn = o.ad === false ? '<a class="btn ink" href="' + h(priv('ad', query.get('o'))) + '">Write your classified</a>' : '', again = h(priv(SLUG[p], query.get('o')));
     if (o.status === 'changes') return done('One thing to fix.', 'Saul has a note about ' + t + ': ' + h(o.note), [], '<a class="btn ink" href="' + h(priv('fix', query.get('o'))) + '">Fix it</a>');
-    if (o.status === 'pending') return done('Almost.', 'We’re holding ' + (run ? lower(run) : 'your spot') + ' for a few minutes, but we haven’t seen a payment yet. If you just paid, give it a minute and reload this page.', [], '<a class="btn ink" href="' + again + '">Finish paying</a>');
-    if (o.status === 'expired') return done('That one timed out.', 'We never got a payment for ' + t + ', so the spot went back on the shelf. Nothing was charged.', [], '<a class="btn ink" href="' + again + '">Try again</a>');
+    if (o.status === 'pending') return done('Almost.', 'We haven’t seen a payment for ' + t + ' yet. If you just paid, give it a minute and reload this page.', [], '<a class="btn ink" href="' + again + '">Finish paying</a>');
+    if (o.status === 'expired') return done('That one timed out.', 'We never got a payment for ' + t + ', so it wasn’t booked. Nothing was charged.', [], '<a class="btn ink" href="' + again + '">Try again</a>');
     if (o.status === 'refunded') return done('Refunded.', 'All ' + h(o.total) + ' for ' + t + ' went back to your card. It can take five to ten days to show up.', []);
     if (o.status === 'declined' && o.from) return done('Not that one.', 'We’re not running this ad, but you still have a classified coming. Check your email for a note from us.', [], '<a class="btn ink" href="' + h(priv('ad', o.from.key)) + '">Write another one</a>');
     if (o.status === 'declined') return done('Not this time.', 'We’re not running ' + t + '. Check your email for a note from us.', []);
