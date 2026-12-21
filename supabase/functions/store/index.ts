@@ -12,7 +12,7 @@
 import { addDays, ADMIN, clock, code, cors, day, daysTo, db, email, env, insert, isCron, isOwner, json, key, limit, link, long, moment, one, order, orderBy, patch, q, rows, rpc, Say, SAUL, SB, settings, short, SVC, text, time, today, usd, whenSaid, words } from "./lib.ts";
 import { adBox, adPlain, draftMail, lastDay, mailReady, talkMail, tellSaul } from "./mail.ts";
 import { cardOf, checkout, closeSession, connect, connected, heard, invoice, liveMode, payReady, settle } from "./pay.ts";
-import { answer, approve, ask, borrow, editor, eventUrl, ghost, gotIt, includedAd, locate, move, offCalendar, offer, prep, ran, results, sent, syncDraft, tick, toldSaul, turnDown, undo } from "./run.ts";
+import { answer, approve, ask, borrow, editor, eventUrl, ghost, gotIt, includedAd, leaveCalendar, locate, move, offer, paidVersion, prep, ran, results, sent, syncDraft, tick, toldSaul, turnDown, undo } from "./run.ts";
 
 // The calendar's own categories, and what a buyer would call them.
 const KINDS = [
@@ -88,7 +88,7 @@ function eventBits(b: any, runOn = "") {
   if (daysTo(starts) > 400) throw new Say("That’s more than a year away. Come back closer to the date.", 400, "starts");
   if (runOn && (ends || starts) < runOn) throw new Say(`It’s over before the ${short(runOn)} email goes out. Pick an earlier one.`, 400, "slot");
   if (!KINDS.some((k) => k.id === b.category)) throw new Say("What kind of event is it?", 400, "category");
-  return { starts, ends: ends === starts ? "" : ends, time: time(b.time, "time"), venue: text(b.venue, "venue", 120, "Where is it?"), address: text(b.address, "address", 200, "What’s the address?"), category: b.category, price: text(b.price, "price", 40) };
+  return { starts, ends: ends === starts ? "" : ends, time: time(b.time, "time"), venue: text(b.venue, "venue", 120), address: text(b.address, "address", 200, "What’s the address?"), category: b.category, price: text(b.price, "price", 40) };
 }
 async function readOrder(b: any, fixing = false) {
   const product = String(b.product || ""), name = (max = 120, ask = "What’s it called?") => text(b.name, "name", max, ask);
@@ -159,7 +159,15 @@ const mine = (o: any) => ({
 // The same, plus how it's tied to its other half. ad: false means it's paid for and nobody has written it yet.
 async function whole(o: any) {
   const from = o.parent_id ? await order(o.parent_id) : null, ad = COMES_WITH_AD.includes(o.product) && PAID.includes(o.status) ? await includedAd(o) || false : undefined;
-  return { ...mine(o), from: from ? { key: from.buyer_key, product: from.product } : undefined, ad: ad ? { key: ad.buyer_key, status: ad.status, run: long(ad.run_on) } : ad };
+  const up = o.product === "listing" ? await one(`store_orders?select=buyer_key,status,run_on&upgrade_of=eq.${o.id}&status=in.(${PAID.join(",")})&order=created_at.desc`) : null;      // the paid classified this listing became
+  return { ...mine(o), can: await canNow(o), from: from ? { key: from.buyer_key, product: from.product } : undefined, ad: ad ? { key: ad.buyer_key, status: ad.status, run: long(ad.run_on) } : ad,
+    up: up ? { key: up.buyer_key, status: up.status, run: long(up.run_on) } : undefined };
+}
+// A listing that became a paid classified shares that classified's spot on the calendar, so it changes there and not here.
+async function canNow(o: any) {
+  const can = canChange(o);
+  if (can.how !== "edit" || o.product !== "listing" || !o.event_slug || !await paidVersion(o)) return can;
+  return { how: "" as const, why: "This listing is your classified now. Change the classified and the calendar follows." };
 }
 
 // ---------------------------------------------------------------- things anyone can do
@@ -208,6 +216,9 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
       if (n >= 6) throw new Say("You have six listings waiting for us already. Give us a day to catch up.", 429);
     }
     const old = b.o ? await orderBy("buyer_key", b.o) : null;
+    // "Make it a classified", from a free listing's page. Going back from Stripe to change something keeps the tie.
+    const grew = o.product !== "classified" || host ? null : b.up ? await orderBy("buyer_key", b.up) : old?.status === "pending" && old.upgrade_of ? await order(old.upgrade_of) : null;
+    const base = grew?.product === "listing" && !["declined", "expired", "refunded"].includes(grew.status) ? grew : null;
     if (old?.status === "pending" && old.stripe_session && (await settle(old).catch(() => old)).paid_at) throw new Say("You already paid for this one. Check your email.", 409);
     let row: any;
     for (let i = 0; !row; i++) {
@@ -222,6 +233,7 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
         throw e;
       }
     }
+    if (base) row = await patch("store_orders", `id=eq.${row.id}`, { upgrade_of: base.id }) || row;
     if (old?.status === "pending" && old.stripe_session) await closeSession(old.stripe_session);      // so the first try can't be paid too
     if (free) { await gotIt(row); await toldSaul(row, o.slot ? o.slot.capacity - await rpc("store_taken", { p_slot: o.slot.id }) : null); return { ok: true, o: row.buyer_key }; }
     try {
@@ -252,7 +264,7 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
     const n = await readOrder({ city: o.details.city, ...b, product: o.product, kind: o.kind, slot: o.slot_id, photographer: o.details.photographer }, true);
     await seen(n.photos);
     const left = o.event_slug && ((n.details as any).city || "sf") !== (o.details.city || "sf");                   // they switched cities, so it comes off the first calendar
-    if (left) await offCalendar(o);
+    if (left) await leaveCalendar(o);
     const u = await patch("store_orders", `id=eq.${o.id}&status=eq.changes`, { status: "review", title: n.title, photos: n.photos, details: { ...n.details, ...kept(o.details) }, ...(left ? { event_slug: null } : {}) });
     if (u) await toldSaul(u, null, true);
     return { ok: true };
@@ -263,7 +275,7 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
   async edit(b, req) {
     const o = await orderBy("buyer_key", b.o);
     if (!o) throw new Say("We can’t find that order.", 404);
-    const can = canChange(o);
+    const can = await canNow(o);
     if (can.how !== "edit") throw new Say(can.how === "fix" ? "Saul asked for a change on this one. Use the link in his email." : can.why || "This one can’t be changed anymore.", 409);
     await limit(req, "fix", 20);
     const who = o.parent_id ? {} : { buyer_name: text(b.you, "you", 80, "What’s your name?"), buyer_email: email(b.email) };      // an included classified goes by its bigger order's name
@@ -277,7 +289,7 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
       return { ok: true, review: false };
     }
     const left = o.event_slug && ((n.details as any).city || "sf") !== (o.details.city || "sf");                   // they switched cities, so it comes off the first calendar
-    if (left) await offCalendar(o);
+    if (left) await leaveCalendar(o);
     const u = await patch("store_orders", `id=eq.${o.id}&status=eq.${o.status}`, { ...who, status: "review", title: n.title, photos: n.photos,
       details: { ...n.details, ...kept(o.details), edits: Number(o.details.edits || 0) + 1 }, ...(left ? { event_slug: null } : {}) });
     if (!u) throw new Say("This order just changed on our end. Reload the page and try again.", 409);

@@ -101,12 +101,15 @@
 
     function row(o) {
       var d = o.details || {}, la = d.city === 'la', paid = o.amount_cents > 0, pic = (o.photos || [])[0], words = d.blurb || d.story || d.notes || '';
-      var kind = '<span class="pq-k' + (paid ? ' paid' : '') + '">' + esc(NAME[o.product] || o.product) + (paid ? ', ' + usd(o.amount_cents) + ' paid' : o.parent_id ? ', included' : '') + '</span>' + (la ? '<span class="pq-k la">Los Angeles</span>' : '') + (d.edits ? '<span class="pq-k changed" title="You approved an earlier version. That one stays up until you approve this.">They changed it</span>' : '');
+      var kind = '<span class="pq-k' + (paid ? ' paid' : '') + '">' + esc(NAME[o.product] || o.product) + (paid ? ', ' + usd(o.amount_cents) + ' paid' : o.parent_id ? ', included' : '') + '</span>' + (la ? '<span class="pq-k la">Los Angeles</span>' : '') + (d.edits ? '<span class="pq-k changed" title="You approved an earlier version. That one stays up until you approve this.">They changed it</span>' : '')
+        + (o.upgrade_of ? '<span class="pq-k" title="They sent this as a free listing first, then paid to make it a classified.">Upgrade of their free listing</span>' : '');
+      var paidTwin = list.filter(function (x) { return x.upgrade_of === o.id; })[0];      // this free listing's paid version is waiting too
       var look = SITE + '/advertise/review?k=' + encodeURIComponent(o.saul_key) + (la ? '&city=la' : '');
       var h = '<div class="pq-item" data-id="' + esc(o.id) + '">'
         + (pic && pic.url ? '<a class="pq-pic" href="' + esc(pic.url) + '" target="_blank" rel="noopener" title="Open the photo"><img src="' + esc(pic.url) + '" alt="" loading="lazy"></a>' : '<span class="pq-pic none">No photo</span>')
         + '<div><h4 class="pq-t">' + esc(o.title) + '</h4>' + kind
         + facts(o).map(function (f) { return '<p class="pq-f">' + f + '</p>'; }).join('')
+        + (paidTwin ? '<p class="pq-f pq-warn">They paid to make this one a classified. Approve the classified and this is settled with it.</p>' : '')
         + (words ? '<p class="pq-b" title="Click to read all of it">' + esc(words) + '</p>' : '')
         + '<p class="pq-from">From ' + esc(o.buyer_name) + ', <a href="mailto:' + esc(o.buyer_email) + '">' + esc(o.buyer_email) + '</a>, ' + esc(ago(o.created_at)) + '</p></div>'
         + '<div class="pq-act"><button type="button" class="pq-btn go" data-act="approve"' + (busy ? ' disabled' : '') + '>' + (busy === o.id + ':approve' ? 'One second…' : 'Approve') + '</button>'
@@ -126,7 +129,7 @@
     async function load(quiet) {
       try {
         var r = await opt.sb.from('store_orders')
-          .select('id,code,product,kind,title,buyer_name,buyer_email,details,photos,status,amount_cents,parent_id,run_on,created_at,saul_key')
+          .select('id,code,product,kind,title,buyer_name,buyer_email,details,photos,status,amount_cents,parent_id,upgrade_of,run_on,created_at,saul_key')
           .eq('status', 'review').order('created_at', { ascending: true }).limit(50);
         if (r.error) throw r.error;
         if (busy || (quiet && (asking || host.querySelector('.pq-b.open')))) return list.length;       // don't redraw under somebody's hands

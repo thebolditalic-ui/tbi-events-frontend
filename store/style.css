@@ -27,7 +27,7 @@
     .tbi a.btn:hover, .btn:hover { color: var(--ink); background: #f7c765; }
     .btn.ink, .tbi a.btn.ink { background: var(--ink); color: var(--cream); }
     .tbi a.btn.ink:hover, .btn.ink:hover { background: #3d3636; color: var(--cream); }
-    .btn.line { background: transparent; }
+    .btn.line { background: transparent; } .btn { text-wrap: balance; }
     .tbi a.btn.line:hover, .btn.line:hover { background: rgba(30, 27, 27, 0.07); }
     .btn[disabled] { opacity: 0.55; cursor: default; }
     .btns { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -169,7 +169,7 @@
     .fields { display: flex; flex-wrap: wrap; gap: 18px 16px; }
     .f { flex: 1 1 100%; min-width: 0; } .f.h { flex-basis: min(220px, 100%); } .f.s { flex-basis: min(150px, 100%); }
     .f label, .f .lbl { display: block; margin: 0 0 6px; font-family: var(--ui); font-size: 15px; font-weight: 600; line-height: 1.35; }
-    .f label small { font-size: 14px; font-weight: 400; color: var(--mute); }
+    .f label small { font-size: 14px; font-weight: 400; color: var(--mute); } .f label small.req { font-weight: 600; color: var(--red); }
     .f input:not([type=file]), .f select, .f textarea { box-sizing: border-box; width: 100%; height: 48px; margin: 0; padding: 0 14px; border: 1px solid #8a8178; border-radius: 8px; background: #fff; font-family: var(--ui); font-size: 16px; color: var(--ink); -webkit-appearance: none; appearance: none; }
     .f select { padding-right: 38px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231e1b1b' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 14px center; }
     .f textarea { height: auto; padding: 12px 14px; line-height: 1.5; resize: vertical; }
@@ -212,6 +212,9 @@
     }
     @media (max-width: 359px) { .mail img { width: 92px; } .who .say { font-size: 17px; } }
     @media (max-width: 560px) { .ad .in { display: block; } .ad img { display: block; margin-bottom: 12px; } .mailbox { padding: 18px 16px 20px; } .story .box { padding: 16px; } .story .t { font-size: 19px; } .choice .r { gap: 8px; } .sq { display: none; } .name { font-size: 26px; } .title h1 { font-size: 25px; } .title h1 .sub { font-size: 17px; } .facts { grid-template-columns: minmax(0, 1fr); gap: 0; } .facts dd { margin-bottom: 10px; } .done li b { flex-basis: 100%; } }
+
+    /* ---------- a free listing on its way to being a classified ---------- */
+    .page.sent { margin-top: 12px; } .page.sent .hero-pic { aspect-ratio: 5 / 2; } .page.sent .b { margin-bottom: 0; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 
     /* ---------- an order's details page ---------- */
     .ob { margin: 0 0 30px; } .ob dt { flex: 0 0 auto; color: var(--mute); } .ob dd { max-width: 34ch; }

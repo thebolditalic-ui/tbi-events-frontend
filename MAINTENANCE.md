@@ -36,8 +36,8 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   code injection with `page-la-advertise` in place of `page-advertise`, and its card says `data-city="la"`, which is how
   the script knows. Words that differ sit side by side in `store/menu.html` as `data-in="sf"` and `data-in="la"`.
   A change to the Ghost copies of the card or code injection has to be made on both pages.
-- **Private pages stay here:** `events.thebolditalic.com/advertise/order`, `/fix`, `/review` and `/offer` (receipts,
-  fixes, Saul's approve buttons, writers' offers) are `advertise.html`, which loads the same script. Their links carry
+- **Private pages stay here:** `events.thebolditalic.com/advertise/order`, `/fix`, `/review`, `/offer`, `/details`,
+  `/receipt` and `/upgrade` (receipts, fixes, Saul's approve buttons, writers' offers) are `advertise.html`, which loads the same script. Their links carry
   private keys, so they stay off the main site, where ad and analytics scripts run. An LA order's links end in `&city=la`,
   and `vercel.json` serves those from `la-advertise.html`: the same shell under the Los Angeles header.
   `/advertise` itself, and the form addresses without an order key (`?o=`), redirect to the main site (`vercel.json`).
@@ -104,8 +104,24 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
     page gets them as separate fields.
   - Stripe's own emailed receipt takes its "contact us at" address from Stripe: Settings, Business, Public details, Customer
     support email. It's saul@thebolditalic.com since 2026-12-21. The public business name there is still Saul's own name.
-- **What a listing must have:** a photo, what it's called, the date, the name of the place, the address, what kind of
-  event it is, a description, and the sender's name and email. The link is optional. The form (`check()` in
+- **A free listing made into a classified (since 2026-12-21):** a listing's page has "Make it a classified in our
+  newsletter, $100". It opens `/advertise/upgrade?o=<the listing's key>`, a private page that says what the $100 buys,
+  shows the event as they sent it, and asks only for what a classified adds: forty words, a link for the button, which
+  email. Name, date, place and photo come from the listing. Paying makes an ordinary classified order whose
+  `upgrade_of` column points at the listing's order.
+  - The two share one spot on the calendar. Approve the classified and the listing is settled with it (no second email
+    to the buyer); if the listing was already up, its page becomes the paid one at the same address. Refund the
+    classified and the free listing goes back up as itself.
+  - While they share, the listing is changed through the classified ("This listing is your classified now…").
+  - In the approvals pane the classified wears "Upgrade of their free listing" and the listing's row says to approve the
+    classified instead.
+  - A classified for the other city doesn't share: it gets its own spot there and the listing stays in line here.
+  - The code: `upIntro()` and the `upgrade` page in `store/app.js`; `whole()`, `canNow()` and the `order` action in
+    `index.ts`; `approve()`, `paidVersion()`, `leaveCalendar()` and `pull()` in `run.ts`.
+- **What a listing must have:** a photo, what it's called, the date, the address, what kind of event it is, a
+  description, and the sender's name and email. The link is optional, and since 2026-12-21 so is the venue's name: an
+  event with only an address goes up with the address and no place name, and an ad's email line leaves out "at …".
+  The form (`check()` in
   `store/app.js`) names everything that's missing in one "Not quite yet" box; the engine (`eventBits` and `readOrder` in
   `index.ts`) refuses the same things, so skipping the form doesn't help.
 - **No link, no button:** a listing without a link is saved with an empty `ticket_url`, and the event page

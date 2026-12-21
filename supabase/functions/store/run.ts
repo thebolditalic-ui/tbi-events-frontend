@@ -111,7 +111,12 @@ export async function approve(o: any) {
   if (!["review", "changes"].includes(o.status)) throw new Say(`This one is already ${o.status}.`, 409);
   const up: any = { status: "approved", approved_at: new Date().toISOString(), note: null };
   if (o.product === "classified") o.link_slug = up.link_slug = await shortLink(o);
-  if (o.kind === "event" && (o.product === "listing" || o.product === "classified")) up.event_slug = await toCalendar(o);
+  // A free listing and the classified it was upgraded to are one event, so they share one spot on the calendar, and the paid version is the one that shows.
+  const base = o.upgrade_of && o.kind === "event" ? await order(o.upgrade_of) : null, together = !!base && isLA(base) === isLA(o);      // approving the classified: base is its listing
+  if (together && base.event_slug && !o.event_slug) o.event_slug = base.event_slug;                                                  // the listing is already up: its page becomes the paid one, same address
+  const paid = o.product === "listing" && !o.event_slug ? await paidVersion(o, true) : null;                                         // approving the listing after its classified
+  if (paid) up.event_slug = paid.event_slug;
+  else if (o.kind === "event" && (o.product === "listing" || o.product === "classified")) up.event_slug = await toCalendar(o);
   const at = o.product === "classified" && o.kind === "place" && o.details.map ? o.details.lat ? o.details : await locate(o.details.address) : null;
   if (o.details.map && !at) throw new Say("We can’t find that address on the map. Ask them for the street number and city.", 422);
   if (o.product === "classified") await pinIt(o, up.event_slug);
@@ -124,6 +129,8 @@ export async function approve(o: any) {
   if (o.product === "feature") up.step = "writer";
   const u = await patch("store_orders", `id=eq.${o.id}&status=in.(review,changes)`, up);
   if (!u) throw new Say("Somebody already answered this one.", 409);
+  if (together && u.event_slug && ["review", "changes", "done"].includes(base.status))                                               // the listing is settled too, quietly: it's on the calendar as this
+    await patch("store_orders", `id=eq.${base.id}`, { status: "done", event_slug: u.event_slug, note: null, approved_at: base.approved_at || up.approved_at, ran_at: base.ran_at || up.approved_at });
   await approvedMail(u, eventUrl(u));
   if (u.product === "classified") await syncDraft(u.slot_id);
   return u;
@@ -138,8 +145,20 @@ export async function ask(o: any, note: string) {
   return u;
 }
 // Takes down everything an order put up.
+// The paid classified a free listing was upgraded to, once it's approved. sharing: only if the two could share a spot (same city).
+export async function paidVersion(o: any, sharing = false) {
+  const p = await one(`store_orders?upgrade_of=eq.${o.id}&status=in.(approved,ran,done)&event_slug=not.is.null&order=created_at.desc`);
+  return p && (!sharing || isLA(p) === isLA(o)) && (sharing || p.event_slug === o.event_slug) ? p : null;
+}
+// Comes off the calendar. If this was the paid version of a free listing, the listing goes back up as itself.
+export async function leaveCalendar(o: any) {
+  const base = o.upgrade_of && o.event_slug ? await order(o.upgrade_of) : null;
+  await offCalendar(o);
+  if (!base || base.status !== "done" || base.event_slug !== o.event_slug) return;
+  await patch("store_orders", `id=eq.${base.id}`, { event_slug: await toCalendar({ ...base, event_slug: null }) });
+}
 export async function pull(o: any) {
-  if (o.event_slug) await offCalendar(o);
+  if (o.event_slug && !(o.product === "listing" && await paidVersion(o))) await leaveCalendar(o);      // a listing never takes its paid version down with it
   if (o.link_slug) await patch("short_links", `slug=eq.${o.link_slug}`, { is_active: false });
   if (o.banner_id) await patch("banners", `id=eq.${o.banner_id}`, { is_active: false });
   await db(`store_pins?order_id=eq.${o.id}`, "DELETE");

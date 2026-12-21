@@ -62,7 +62,8 @@
   /* ---------- form pieces ---------- */
   var V = {}, P = null, step = 'details', order = null, busy = 0;            // V: what's been typed. P: which product. order: the buyer's key
   var gift = null;                                                           // the paid order this classified comes with, when there is one
-  var DRAFT = 'tbi-store-' + (CITY === 'la' ? 'la-' : ''), KEY = function () { return DRAFT + (gift ? 'ad' : P); };
+  var up = null;                                                             // the free listing being made into a classified, when that's what this is
+  var DRAFT = 'tbi-store-' + (CITY === 'la' ? 'la-' : ''), KEY = function () { return DRAFT + (gift ? 'ad' : up ? 'up' : P); };
   function save() { if (fix) return; try { sessionStorage.setItem(KEY(), JSON.stringify(V)); } catch (e) {} }      // a fix or a change to an order never becomes the next draft
   function load() { try { return JSON.parse(sessionStorage.getItem(KEY())) || {}; } catch (e) { return {}; } }
   function field(id, label, o) {
@@ -142,12 +143,13 @@
   var face = function (i) { return h(pic(i || 0) || (V.kind === 'place' ? SAMPLE.place : SAMPLE[P] || SAMPLE.listing)); };
   var catPill = function () { var c = V.category || 'Events'; return c === 'Events' ? '' : '<span class="pill" style="background:' + (COLORS[c] || '#cdd6f4') + '">' + h(c) + '</span>'; };
   var PICK = '<span class="pill" style="background:#f9e2af">\u2726 Editor’s Pick</span>';
+  var place0 = function () { return (V.venue || '').trim() || ((V.address || '').trim() ? '' : 'The place'); };      // their venue; nothing if they gave only an address; a stand-in on an empty form
   function rowPv(pinned) {
-    var place = V.kind === 'place', m = place ? (V.address || '').trim() || 'Your address' : [span(V.starts, V.ends) || 'The date', V.time && !V.ends ? clock(V.time) : '', (V.venue || '').trim() || 'The place'].filter(Boolean).join(' · ');
+    var place = V.kind === 'place', m = place ? (V.address || '').trim() || 'Your address' : [span(V.starts, V.ends) || 'The date', V.time && !V.ends ? clock(V.time) : '', place0()].filter(Boolean).join(' · ');
     return '<div class="row ' + (pinned ? 'pin' : 'alt') + '"><img src="' + face() + '" alt=""><div>' + (place ? '' : catPill()) + (pinned ? PICK : '') + '<p class="t">' + or(V.name, place ? 'Your place' : 'Your event') + '</p><p class="m">' + h(m) + '</p></div>' + (pinned ? '<span class="badge">Sponsored</span>' : '<span class="r">' + h(V.price || '') + '</span>') + '</div>';
   }
   function adBox() {
-    var place = V.kind === 'place', meta = place ? or(V.address, 'Your address') : h([span(V.starts, V.ends) || 'The date', V.time && !V.ends ? clock(V.time) : ''].filter(Boolean).join(', ')) + ((V.time && !V.ends ? ',' : '') + ' at ' + or(V.venue, 'the place'));
+    var place = V.kind === 'place', meta = place ? or(V.address, 'Your address') : h([span(V.starts, V.ends) || 'The date', V.time && !V.ends ? clock(V.time) : ''].filter(Boolean).join(', ')) + (place0() ? (V.time && !V.ends ? ',' : '') + ' at ' + h(place0() === 'The place' ? 'the place' : place0()) : '');
     return '<div class="ad"><span class="lab">Classified, sponsored</span><div class="in"><img src="' + h(pic(1) || pic(0) || (place ? SAMPLE.place : SAMPLE.classified)) + '" alt=""><div><p class="t">' + or(V.name, place ? 'Your place' : 'Your event') + '</p><p class="m">' + meta + '</p><p class="b">' + or(V.blurb, 'Your forty words.') + '</p><span class="go">' + (place ? 'Take a look' : /^free$/i.test((V.price || '').trim()) ? 'More info' : 'Get tickets') + '</span></div></div></div>';
   }
   var adPv = function () { return '<div class="card mailbox"><p class="from"><b>The Bold Italic</b> to everyone on the list</p><p class="subj" style="margin-bottom:14px">What to do ' + (V.city === 'la' ? '' : 'in San Francisco ') + 'this week</p>' + adBox() + '</div>'; };
@@ -179,13 +181,16 @@
   var count = function () { var n = (V.blurb || '').trim().split(/\s+/).filter(Boolean).length; return { n: n, over: n - 40 }; };
   var ourCal = function (o) { return (o ? o.details.city : V.city) === 'la' ? 'our Los Angeles calendar' : 'our calendar'; };
   var whichCal = function (sub) { return group('Which calendar?', seg('city', [['sf', 'SF Bay Area'], ['la', 'Los Angeles']]), sub); };
-  var BIG = { photo: 'photo story', feature: 'feature' };
+  var BIG = { photo: 'photo story', feature: 'feature' }, PHOTO = 'Photo <small class="req">(required)</small>';
   function details(fixing) {
     var ev = V.kind !== 'place', maps = V.city === 'la' ? [] : M.maps;        // the maps are all San Francisco's
-    if (P === 'listing') return whichCal() + group('Your event', field('name', 'What’s it called?') + when2() + field('venue', 'Where?', { w: 'h', more: ' placeholder="The name of the place"' }) + field('address', 'Address', { w: 'h', more: ' placeholder="Street, city" autocomplete="off"' }) + field('category', 'What kind?', { w: 'h', pick: M.kinds }) + field('price', 'Price', { w: 'h', opt: 1, more: ' placeholder="$25, or Free"' }) + field('link', 'Link for tickets or more info', { opt: 1, help: 'No link? Leave it empty and the listing runs without a button.', more: ' inputmode="url" autocapitalize="off"' }) + field('blurb', 'What should people know?', { rows: 5 }) + photo1('Photo'));
+    if (P === 'listing') return whichCal() + group('Your event', field('name', 'What’s it called?') + when2() + field('venue', 'What’s the venue name?', { w: 'h', opt: 1 }) + field('address', 'Address', { w: 'h', more: ' placeholder="Street, city" autocomplete="off"' }) + field('category', 'What kind of event is it?', { w: 'h', pick: M.kinds }) + field('price', 'Price', { w: 'h', opt: 1, more: ' placeholder="$25, or Free"' }) + field('link', 'Link for tickets or more info', { opt: 1, help: 'No link? Leave it empty and the listing runs without a button.', more: ' inputmode="url" autocapitalize="off"' }) + field('blurb', 'What should people know?', { rows: 5 }) + photo1(PHOTO));
+    if (P === 'classified' && up) return upIntro()
+      + group('Your ad', field('blurb', 'Forty words', { rows: 5, help: ' ' }) + field('link', 'Link for the button', { more: ' inputmode="url" autocapitalize="off"' }) + photo1(PHOTO), 'The email has room for forty words and one button.')
+      + group('Pick your email', slots(M.emails), 'Three classifieds to an email. When they’re gone, they’re gone.', 'slot');
     if (P === 'classified') return (fixing ? '' : group('What are you advertising?', seg('kind', [['event', 'An event'], ['place', 'A place']]))) + whichCal('That’s where we pin it. The email goes to everyone.')
-      + group('Your ad', field('name', ev ? 'Name of the event' : 'Name of the place') + (ev ? when2() + field('venue', 'Where?', { w: 'h', more: ' placeholder="The name of the place"' }) + field('address', 'Address', { w: 'h', more: ' placeholder="Street, city" autocomplete="off"' }) + field('category', 'What kind?', { w: 'h', pick: M.kinds }) + field('price', 'Price', { w: 'h', opt: 1, more: ' placeholder="$25, or Free"' }) : field('address', 'Address', { w: maps.length ? 'h' : '' }) + (maps.length ? field('map', 'Put it on a map too?', { w: 'h', pick: maps, opt: 1, none: 'No map' }) : ''))
-        + field('blurb', 'Forty words', { rows: 5, help: ' ' }) + field('link', 'Link for the button', { more: ' inputmode="url" autocapitalize="off"' }) + photo1('Photo'))
+      + group('Your ad', field('name', ev ? 'Name of the event' : 'Name of the place') + (ev ? when2() + field('venue', 'What’s the venue name?', { w: 'h', opt: 1 }) + field('address', 'Address', { w: 'h', more: ' placeholder="Street, city" autocomplete="off"' }) + field('category', 'What kind of event is it?', { w: 'h', pick: M.kinds }) + field('price', 'Price', { w: 'h', opt: 1, more: ' placeholder="$25, or Free"' }) : field('address', 'Address', { w: maps.length ? 'h' : '' }) + (maps.length ? field('map', 'Put it on a map too?', { w: 'h', pick: maps, opt: 1, none: 'No map' }) : ''))
+        + field('blurb', 'Forty words', { rows: 5, help: ' ' }) + field('link', 'Link for the button', { more: ' inputmode="url" autocapitalize="off"' }) + photo1(PHOTO))
       + (fixing ? '' : group('Pick your email', slots(M.emails), 'Three classifieds to an email. When they’re gone, they’re gone.', 'slot'));
     if (P === 'photo') return group('Your place', field('name', 'What’s it called?') + field('address', 'Address', { w: 'h' }) + field('opened', 'Year it opened', { w: 's', opt: 1, more: ' inputmode="numeric"' }) + field('story', 'Tell us the good parts', { rows: 7, help: 'Old stories, loyal regulars, the strange thing on the wall. We’ll do the writing.' }))
       + group('Three photos', photo3(), 'Yours to use, please. An old one is worth ten new ones.', 'photo') + group('Your Facebook page', field('page', 'So we can tag you as the paid partner', { opt: 1 }))
@@ -194,6 +199,16 @@
       + group('When can we come?', field('d1', 'First choice', { type: 'date', w: 'h', more: ' min="' + M.visitFrom + '"' }) + field('t1', 'Time', { type: 'time', w: 'h' }) + field('d2', 'Second choice', { type: 'date', w: 'h', more: ' min="' + M.visitFrom + '"' }) + field('t2', 'Time', { type: 'time', w: 'h' }) + field('ask', 'Who should our writer ask for?') + field('notes', 'Anything they should know?', { rows: 3, opt: 1 }), 'Give us two dates. We’ll confirm one within three business days, or you get your money back.')
       + (fixing ? '' : group('Send a photographer too?', '<label class="choice"><input type="checkbox" data-k="photographer"' + (V.photographer ? ' checked' : '') + '><span class="c">Yes, send one</span><span class="r">' + usd(M.prices.photographer) + ' more</span></label>', 'You can use the photos afterward. Otherwise, send us yours.'))
       + (V.photographer ? '' : group('Your photos', photo3(), 'Three is plenty. You can also send them later.', 'photo'));
+  }
+  /* What the listing's owner gets for the money, and the listing itself, exactly as they sent it. */
+  function upIntro() {
+    var o = up, d = o.details, row = function (k, v) { return v ? '<dt>' + k + '</dt><dd>' + v + '</dd>' : ''; }, pic0 = (o.photos[0] || {}).url;
+    return '<section class="group"><h2>What ' + usd(M.prices.classified) + ' gets you</h2><ul class="gets">'
+      + '<li><b>A classified in our email newsletter</b>A photo, forty words and a button, sent to more than ' + num(M.subscribers) + ' subscribers.</li>'
+      + '<li><b>A pinned “editor’s pick” on ' + ourCal(o) + '</b>At the top of the calendar from the day the email goes out until your event is over, for up to a month.</li>'
+      + '<li><b>The numbers</b>A week after it runs, we send you how it did.</li></ul></section>'
+      + '<section class="group"><h2>Your event, as you sent it</h2><p class="sub">We use the same name, date, place and photo. You can change any of it after you book.</p>'
+      + '<div class="card page sent">' + (pic0 ? '<img class="hero-pic" src="' + h(pic0) + '" alt="">' : '') + '<div class="in"><p class="t">' + h(o.title) + '</p><dl>' + row('When', h([span(d.starts, d.ends), clock(d.time)].filter(Boolean).join(', '))) + row('Where', h([d.venue, d.address].filter(Boolean).join(', '))) + row('Price', h(d.price)) + '</dl><p class="b">' + h(d.blurb) + '</p></div></div></section>';
   }
   var total = function () { return M.prices[P] + (P === 'feature' && V.photographer ? M.prices.photographer : 0); };
   var picked = function () { return (P === 'photo' ? M.weeks : M.emails).filter(function (s) { return String(s.id) === String(V.slot); })[0]; };
@@ -214,7 +229,7 @@
   }
   function titleBar(sub, withSteps) {
     var w = WORD[P], n = step === 'pay' ? 2 : 1;
-    return '<a class="back" href="' + (gift || (fix && fix.own) ? h(priv('order', query.get('o'))) + '">Back to your order' : to('') + '">Back to the menu') + '</a><div class="title"><h1><span class="big ' + w[1] + '">' + w[0] + '</span> <span class="sub">' + sub + '</span></h1>' + (withSteps ? '<ol class="steps" aria-label="Steps">' + ['Details', 'Pay', 'Booked'].map(function (x, i) { return '<li' + (i + 1 === n ? ' aria-current="step"' : '') + '>' + (i + 1) + '. ' + x + '</li>'; }).join('') + '</ol>' : '') + '</div>';
+    return '<a class="back" href="' + (up ? h(priv('order', query.get('o'))) + '">Back to your listing' : gift || (fix && fix.own) ? h(priv('order', query.get('o'))) + '">Back to your order' : to('') + '">Back to the menu') + '</a><div class="title"><h1><span class="big ' + w[1] + '">' + w[0] + '</span> <span class="sub">' + sub + '</span></h1>' + (withSteps ? '<ol class="steps" aria-label="Steps">' + ['Details', 'Pay', 'Booked'].map(function (x, i) { return '<li' + (i + 1 === n ? ' aria-current="step"' : '') + '>' + (i + 1) + '. ' + x + '</li>'; }).join('') + '</ol>' : '') + '</div>';
   }
   var fix = null;                                                             // the order being fixed, when Saul asked for a change. fix.own: the buyer is changing it on their own
   function top() { var y = host.getBoundingClientRect().top + window.scrollY - 12; if (window.scrollY > y || !atHome) window.scrollTo(0, atHome ? y : 0); }
@@ -224,7 +239,7 @@
     var cta = own ? '<div class="btns"><button type="button" class="btn ink" data-send>Save changes</button>' + moreBtns(fix, 'details') + '</div><p class="fine">' + (live ? 'We already approved this one, so Saul reads your changes before they go up. Until he has, the version he approved stays ' + (P === 'listing' ? 'on the calendar.' : 'where it is, and your spot is still yours.') : 'We haven’t read it yet, so your changes go straight in.') + '</p>'
       : fix ? '<button type="button" class="btn ink" data-send>Send it back</button>' : free ? '<button type="button" class="btn ink" data-send>Send it in</button><p class="fine">' + (gift ? 'There’s nothing to pay. We read every ad before it goes out.' : 'We read every one before it goes up.') + '</p>' : '<button type="button" class="btn ink" data-go="pay">Continue to payment' + (P === 'feature' ? ', ' + usd(total()) : '') + '</button>';
     flow.innerHTML = titleBar(own ? 'Your ' + NOUN[P] : fix ? 'Fix your ' + WORD[P][2].replace(/^An? /, '') : sub, !free && !fix) + (fix && fix.note ? '<p class="note"><b>Saul’s note</b>' + h(fix.note) + '</p>' : '') + '<p class="oops" id="oops" role="alert"></p>'
-      + (step === 'pay' ? '<div class="cols"><div>' + payStep() + '</div><aside>' + summary() + '</aside></div>' : '<form class="cols" novalidate><div>' + (own ? orderBox(fix) : '') + details(!!fix) + ((fix && !own) || gift || (own && fix.from) ? '' : youGroup()) + cta + '</div><aside class="stick" id="preview">' + preview() + '</aside></form>');
+      + (step === 'pay' ? '<div class="cols"><div>' + payStep() + '</div><aside>' + summary() + '</aside></div>' : '<form class="cols" novalidate><div>' + (own ? orderBox(fix) : '') + details(!!fix) + ((fix && !own) || gift || up || (own && fix.from) ? '' : youGroup()) + cta + '</div><aside class="stick" id="preview">' + preview() + '</aside></form>');
     words(); buttons(); if (keep) window.scrollTo(0, y); else top();
   }
   function words() { var el = $('#h-blurb'); if (!el || P !== 'classified') return; var c = count(); el.textContent = c.over > 0 ? c.n + ' words. Cut ' + c.over + ' to continue.' : c.n + ' of 40 words'; el.classList.toggle('over', c.over > 0); }
@@ -250,7 +265,7 @@
     });
   }
   function check() {                                                          // the store checks everything again; this saves a trip and names all of it at once
-    var ev = [['name', 'What’s it called?', 'What it’s called'], ['starts', 'When is it?', 'The date'], ['venue', 'Where is it?', 'The name of the place'], ['address', 'What’s the address?', 'The address'], ['category', 'What kind of event is it?', 'What kind of event it is']];
+    var ev = [['name', 'What’s it called?', 'What it’s called'], ['starts', 'When is it?', 'The date'], ['address', 'What’s the address?', 'The address'], ['category', 'What kind of event is it?', 'What kind of event it is']];
     var ad = [['blurb', 'Write your ad. You get forty words.', 'Your forty words'], ['link', 'Where should the button go?', 'A link for the button'], ['photo', 'Add a photo.', 'A photo'], ['slot', 'Pick an email.', 'Which email it runs in']];
     var need = { listing: ev.concat([['blurb', 'Tell people what it is.', 'A description'], ['photo', 'Add a photo.', 'A photo']]),
       classified: V.kind === 'place' ? [['name', 'What’s it called?', 'What it’s called'], ['address', 'What’s the address?', 'The address']].concat(ad) : ev.concat(ad),
@@ -327,8 +342,11 @@
     if (o.status === 'declined' && o.from) return done('Not that one.', 'We’re not running this ad, but you still have a classified coming. Check your email for a note from us.', [], '<a class="btn ink" href="' + h(priv('ad', o.from.key)) + '">Write another one</a>');
     if (o.status === 'declined') return done('Not this time.', 'We’re not running ' + t + '. Check your email for a note from us.', []);
     if (p === 'listing' && o.event && o.status === 'review') return done('Your change is with Saul.', 'He reads changes before they go up. Until he has, ' + t + ' stays on ' + ourCal(o) + ' the way he approved it.', [], '<a class="btn ink" href="' + h(o.event) + '">See your listing</a>');
-    if (p === 'listing') return o.event ? done('You’re up.', t + ' is on ' + ourCal(o) + '.', [['Want more eyes on it?', 'The same event, near the top of our next email and pinned to the top of the calendar. We have more than ' + num(M.subscribers) + ' subscribers.']], '<a class="btn ink" href="' + h(o.event) + '">See your listing</a><a class="btn" href="' + to('classified') + '">Make it a classified, ' + usd(M.prices.classified) + '</a>')
-      : done('Got it.', 'We’ll look over ' + t + ' and email ' + e + ' when it’s up.', [['Want more eyes on it?', 'The same event, near the top of our next email and pinned to the top of the calendar. We have more than ' + num(M.subscribers) + ' subscribers.']], '<a class="btn" href="' + to('classified') + '">Make it a classified, ' + usd(M.prices.classified) + '</a>');
+    var more = o.up ? [['Your classified', (o.up.status === 'changes' ? 'Saul has a note for you.' : 'The same event runs in our email ' + h(o.up.run) + ', and gets pinned to the top of ' + ourCal(o) + '.') + ' <a href="' + h(priv('order', o.up.key)) + '">See it</a>']]
+      : [['Want more eyes on it?', 'The same event, near the top of our next email and pinned to the top of the calendar. We have more than ' + num(M.subscribers) + ' subscribers.']];
+    var upBtn = o.up ? '' : '<a class="btn" href="' + h(priv('upgrade', query.get('o'))) + '">Make it a classified in our newsletter, ' + usd(M.prices.classified) + '</a>';
+    if (p === 'listing') return o.event ? done('You’re up.', t + ' is on ' + ourCal(o) + '.', more, '<a class="btn ink" href="' + h(o.event) + '">See your listing</a>' + upBtn)
+      : done('Got it.', 'We’ll look over ' + t + ' and email ' + e + ' when it’s up.', more, upBtn);
     var first = ['Today', paid ? 'Your receipt is on its way to ' + e + '.' : 'Your invoice is on its way to ' + e + '. Pay it by ' + h(o.held) + ' and the date is yours.'], head = paid ? 'You’re booked.' : 'Your date is held.', btn = !paid && o.invoice ? '<a class="btn ink" href="' + h(o.invoice) + '">Pay the invoice</a>' : '';
     if (o.status === 'ran' || o.status === 'done') return done('It’s out.', t + ' ran.' + (o.status === 'ran' ? ' We’ll send you the numbers in a week.' : ' Your numbers are in your inbox.'), adLine ? [adLine] : [], adBtn + (o.url ? '<a class="btn ink" href="' + h(o.url) + '">See it</a>' : ''));
     if (o.from) return done('Got it.', 'Your classified runs ' + run + '.', [['Before then', 'We read it. If something needs fixing, we’ll write to ' + e + '.'], [run, 'It goes out in the email.' + pinLine(o)], ['A week later', 'We send you the numbers.']], '<a class="btn" href="' + h(priv('order', o.from.key)) + '">See your ' + BIG[o.from.product] + '</a>');
@@ -554,7 +572,7 @@
   window.addEventListener('hashchange', function () { if (atHome && here() !== page) open(here(), true); });
   function open(next, back) {                                                 // shows the menu, or starts one of the other pages fresh
     if (back && !page) menuY = menuY || window.scrollY;
-    page = next; P = null; V = {}; step = 'details'; order = null; fix = null; gift = null; busy = 0;
+    page = next; P = null; V = {}; step = 'details'; order = null; fix = null; gift = null; up = null; busy = 0;
     if (page) host.setAttribute('data-flow', ''); else host.removeAttribute('data-flow');
     document.title = TITLE; flow.innerHTML = page ? '<p class="wait">One second.</p>' : '';
     if (!page) { window.scrollTo(0, menuY); menuY = 0; } else top();
@@ -587,6 +605,19 @@
     }
     if (page === 'talk') { document.title = 'Talk to Saul — The Bold Italic'; V = { how: query.get('how') === 'call' || !query.get('how') ? 'call' : 'write' }; if (!M.calls.length) V.how = 'write'; return talkDraw(); }
     if (page === 'order') return api('mine', { o: query.get('o') }).then(function (o) { if (query.get('paid')) { try { sessionStorage.removeItem(DRAFT + o.product); } catch (e) {} } if (!astray(o)) orderPage(o); });
+    if (page === 'upgrade') return api('mine', { o: query.get('o') }).then(function (o) {                    // a free listing, on its way to being a classified
+      if (astray(o)) return;
+      if (o.up) return location.replace(priv('order', o.up.key));               // they already did
+      if (o.product !== 'listing' || ['review', 'done'].indexOf(o.status) < 0) return orderPage(o);
+      if (!M.open || M.off.indexOf('classified') >= 0) return stop('Not right now.', 'We’re not taking these at the moment. <a href="' + to('talk') + '">Talk to Saul</a> and he’ll sort you out.');
+      if (!M.card) return stop('Almost open.', 'We’re setting up card payments. <a href="' + to('talk') + '">Talk to Saul</a> and he’ll book you in himself.');
+      var d = o.details, k = query.get('o');
+      P = 'classified'; up = o; V = load(); document.title = 'Make it a classified — The Bold Italic';
+      if (V.up !== k) V = { up: k, kind: 'event', city: d.city === 'la' ? 'la' : 'sf', name: o.title.slice(0, 90), starts: d.starts, ends: d.ends || '', time: d.time || '', venue: d.venue || '', address: d.address || '', category: d.category, price: d.price || '', link: d.link || '', blurb: d.blurb || '', you: o.name, email: o.email };
+      if (!picked()) { var s = M.emails.filter(function (x) { return x.left; })[0]; V.slot = s ? String(s.id) : ''; }
+      save(); draw();
+      if (!pic(0) && o.photos[0]) fetch(o.photos[0].url).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b && !pic(0) && up) choose(0, b); }, function () {});      // their photo, cut for the email too
+    });
     if (page === 'details') return api('mine', { o: query.get('o') }).then(function (o) { if (!astray(o)) detailsPage(o); });
     if (page === 'receipt') return api('mine', { o: query.get('o'), receipt: 1 }).then(function (o) { if (!astray(o)) receiptPage(o); });
     if (page === 'ad') return api('mine', { o: query.get('o') }).then(function (o) {                         // writing the classified that came with something bigger
