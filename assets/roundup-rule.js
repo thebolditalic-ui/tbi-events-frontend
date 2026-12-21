@@ -4,7 +4,8 @@
    What the rule does is written up in index.html above its copy, and in MAINTENANCE.md under "Weekly roundups".
 
    roundupWeek(headline, when it was put in the box) gives { last: 'YYYY-MM-DD' or '', over: true/false }.
-   last is '' when the headline is not a weekly roundup. */
+   last is '' when the headline is not a weekly roundup.
+   roundupNow(...) finds the roundup that goes into box 1 by itself, and roundupTakesBox1(...) says whether it does. */
 (function () {
 /* ROUNDUP RULE START */
 function roundupWeek(title, published) {
@@ -31,6 +32,45 @@ function roundupWeek(title, published) {
   return { last: last, over: !!last && day(new Date()) > last };
 }
 function roundupIsOver(title, published) { return roundupWeek(title, published).over; }
-/* ROUNDUP RULE END */
+/* The roundup that belongs in box 1 right now, or null. Asks Ghost for the newest published stories whose headline
+   starts "What to do" and says "this week", and takes the newest one whose week is not over. la = true looks only at
+   Los Angeles stories (hidden tag #la), false only at the rest. If Ghost can't be reached the answer is null and the
+   page carries on as if there were no roundup. */
+function roundupNow(ghostUrl, ghostKey, la) {
+  var url = ghostUrl + '/ghost/api/content/posts/?key=' + ghostKey +
+    '&filter=' + encodeURIComponent("title:~^'What to do'+title:~'this week'+tag:" + (la ? '' : '-') + 'hash-la') +
+    '&order=' + encodeURIComponent('published_at desc') + '&limit=5&fields=slug,title,url,feature_image,custom_excerpt,published_at';
+  return fetch(url).then(function (resp) { return resp.json(); }).then(function (data) {
+    var posts = (data && data.posts) || [];
+    for (var i = 0; i < posts.length; i++) {
+      var p = posts[i], t = String(p.title || '').toLowerCase();
+      if (!/^\s*what to do\b/.test(t) || !/\bthis week/.test(t)) continue;
+      var wk = roundupWeek(p.title, p.published_at);
+      if (wk.last && !wk.over) return { slug: p.slug, title: p.title, url: p.url, image: p.feature_image || '', excerpt: p.custom_excerpt || '', published: p.published_at, last: wk.last };
+    }
+    return null;
+  }).catch(function () { return null; });
+}
+/* Does that roundup take box 1? picks = what is in the slots now, finished roundups already left out; each has
+   slot, source_id, url and updated_at.
+     'none'    no roundup is running
+     'placed'  the roundup is already in a slot by hand: that arrangement stands
+     'pick'    something was put in slot 1 after the roundup was published: that pick stands
+     'auto'    the roundup takes box 1, and whatever is in slot 1 waits until the week is over */
+function roundupTakesBox1(picks, roundup) {
+  if (!roundup) return 'none';
+  function bare(u) { return String(u || '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase(); }
+  var one = null;
+  for (var i = 0; i < (picks || []).length; i++) {
+    var p = picks[i];
+    if (p.source_id === roundup.slug || (p.url && bare(p.url) === bare(roundup.url))) return 'placed';
+    if (+p.slot === 1) one = p;
+  }
+  if (one && new Date(one.updated_at).getTime() > new Date(roundup.published).getTime()) return 'pick';
+  return 'auto';
+}
+/* END ROUNDUP RULE */
 window.tbiRoundupWeek = roundupWeek;
+window.tbiRoundupNow = roundupNow;
+window.tbiRoundupTakesBox1 = roundupTakesBox1;
 })();

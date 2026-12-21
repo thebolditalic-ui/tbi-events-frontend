@@ -645,18 +645,27 @@ body { font-family: var(--font); background: var(--cream); color: var(--dark); m
     var slots = await sb.from('featured_slots').select('slot,title,image_url,url,source_type,source_id,updated_at').order('slot', { ascending: true });
     if (slots.error) { host.textContent = slots.error.message; return; }
     var srows = slots.data || [];
-    out += '<table><tbody>' + (srows.length ? srows.map(function (s) {
+    /* This week's roundup takes box 1 by itself once it is published (rule: assets/roundup-rule.js). */
+    function rowWeek(s) { return window.tbiRoundupWeek ? window.tbiRoundupWeek(s.title || String(s.source_id || '').replace(/-/g, ' '), s.updated_at) : { last: '', over: false }; }
+    function dayLabel(ymd) { return new Date(ymd + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+    var roundup = null;
+    try { roundup = window.tbiRoundupNow ? await window.tbiRoundupNow(GHOST_ADMIN, GHOST_CONTENT_KEY, false) : null; } catch (e) { roundup = null; }
+    var autoPinned = !!(window.tbiRoundupTakesBox1 && window.tbiRoundupTakesBox1(srows.filter(function (s) { return !rowWeek(s).over; }), roundup) === 'auto');
+    var autoRow = !autoPinned ? '' : ('<tr><td style="width:34px;color:#8a8178;font-size:12px">#1</td><td style="width:60px">' + (roundup.image ? ('<img class="feat-thumb" src="' + esc(roundup.image) + '" alt="">') : '') + '</td><td><a href="' + esc(roundup.url) + '" target="_blank" rel="noopener">' + esc(roundup.title) + '</a><div style="color:#8a8178;font-size:12px">This week\'s roundup. In box 1 by itself until ' + esc(dayLabel(roundup.last)) + ' is over.</div></td></tr>');
+    out += '<table><tbody>' + autoRow + (srows.length ? srows.map(function (s) {
       var link = s.url || (s.source_type === 'supabase' ? ('https://events.thebolditalic.com/' + s.source_id + '/') : '#');
       var img = s.image_url ? ('<img class="feat-thumb" src="' + esc(s.image_url) + '" alt="">') : '';
       /* A weekly roundup comes off the events page by itself when its week is over (rule: assets/roundup-rule.js). */
-      var wk = window.tbiRoundupWeek ? window.tbiRoundupWeek(s.title || String(s.source_id || '').replace(/-/g, ' '), s.updated_at) : { last: '', over: false };
+      var wk = rowWeek(s);
       var wkNote = '';
       if (wk.last) {
-        var wkDay = new Date(wk.last + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        var wkDay = dayLabel(wk.last);
         wkNote = '<div style="color:#8a8178;font-size:12px">' + (wk.over ? 'Week ended ' + esc(wkDay) + '. No longer on the events page.' : 'Comes off the events page by itself after ' + esc(wkDay) + '.') + '</div>';
       }
+      if (autoPinned && +s.slot === 1 && wk.over) return ''; // last week's roundup, still in the slot's row: the new one is showing
+      if (autoPinned && +s.slot === 1 && !wk.over) wkNote += '<div style="color:#8a8178;font-size:12px">Waiting behind this week\'s roundup. Comes back when the week ends.</div>';
       return '<tr><td style="width:34px;color:#8a8178;font-size:12px">#' + esc(s.slot) + '</td><td style="width:60px">' + img + '</td><td><a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(s.title || s.source_id) + '</a>' + wkNote + '</td></tr>';
-    }).join('') : '<tr><td class="emptymsg">All three slots are empty.</td></tr>') + '</tbody></table>';
+    }).join('') : (autoRow ? '' : '<tr><td class="emptymsg">All three slots are empty.</td></tr>')) + '</tbody></table>';
 
     var today = new Date().toISOString().slice(0, 10);
     var picks = await sb.from('events').select('title,slug,event_date,venue').eq('editors_pick', true).gte('event_date', today).order('event_date', { ascending: true }).limit(5);

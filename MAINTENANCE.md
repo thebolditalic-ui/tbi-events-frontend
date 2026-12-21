@@ -160,6 +160,20 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 
 ## Weekly roundups (Los Angeles since 2026-12-16, San Francisco since 2026-12-20)
 
+- **It goes up by itself.** Once a story whose headline starts "What to do" and says "this week" is published in Ghost,
+  it takes box 1 on that city's events page until its week is over. No tag and nothing to do in the admin. Los Angeles
+  takes the stories with the hidden tag `#la`; San Francisco takes the rest. If two are running, the newest one wins.
+- Whatever was in slot 1 waits and comes back when the week ends. Slots 2 and 3 stay as they are.
+- It does not take box 1 in two cases: the same story is already in a slot by hand (that arrangement stands), or
+  something was put in slot 1 after the roundup was published (that pick stands). So to show something else in box 1
+  during a roundup's week, assign it to Slot 1 in the admin; to let the roundup back in, clear the slot.
+- The admin (Events, Featured slots) and the dashboard show the roundup in Slot 1 while it is up by itself, with the
+  pick that is waiting behind it. Los Angeles has no slot screen in the admin.
+- What it costs: nothing extra. The page already asked Ghost for stories tagged `#featuredevent` on every visit and never
+  used the answer (about 130 KB of story text). That request is gone and the roundup lookup, about 1.5 KB, took its
+  place. The `#featuredevent` tag still does its job in the admin: it is how a story gets onto the list to assign.
+- To switch the going-up off: in `initListPage` in `index.html`, delete the three lines that call `roundupTakesBox1`, and
+  run `node tools/build-la.js`. Roundups put in a slot by hand still come down by themselves.
 - A story titled like "What to do in San Francisco this week: Dec. 18 to 24, 2026" comes down by itself when its last day is
   over, Pacific time: out of its box at the top of the events page. The picks in the other boxes move left and the page
   fills the last box from editor's picks and listings, like any empty one. No new roundup is needed.
@@ -172,12 +186,13 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 - Its row stays in `featured_slots` / `la_featured_slots` until something else is put in that box. In the admin (Events,
   Featured slots) and on the dashboard the San Francisco box says when the roundup comes down, and after that says its week
   has ended, so the admin matches what readers see.
-- Where the rule lives: the two functions marked ROUNDUP RULE in `index.html` (`roundupWeek`, `roundupIsOver`). `la.html`
+- Where the rule lives: the functions marked ROUNDUP RULE in `index.html` (`roundupWeek` down to `END ROUNDUP RULE`:
+  `roundupWeek`, `roundupIsOver`, `roundupNow`, `roundupTakesBox1`). `la.html`
   gets them from there when it is built. `assets/roundup-rule.js` is a second copy for `admin.html` and `dashboard.html`,
   kept word for word the same; `node tools/build-la.js` stops if the two differ. The Ghost theme has its own copies for Los
   Angeles: `partials/tbi/edition-home-la.hbs` (round 26 on) and `assets/tbi/tbi-site.js` §12 (round 30 on). A change to the
-  rule has to be made in the theme by hand too.
-- To switch it off for San Francisco: delete the line in `fetchFeaturedSlots` in `index.html` that calls `roundupIsOver`,
+  rule has to be made in the theme by hand too. The theme only takes roundups down; it does not put them up.
+- To switch the coming-down off for San Francisco: delete the line in `fetchFeaturedSlots` in `index.html` that calls `roundupIsOver`,
   add it back for Los Angeles as a swap in `tools/build-la.js`, and run the build.
 
 ## The Ghost theme that is live (since 2026-12-17)

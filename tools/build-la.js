@@ -22,8 +22,8 @@
    names the swap, and la.html is left as it was. Nothing is ever half-applied.
 
    The two cities share no data. LA reads la_events / la_events_public /
-   la_featured_slots, the rows marked "la" in store_pins, and Ghost posts tagged
-   #la-featuredevent / #la-editorspick.
+   la_featured_slots, the rows marked "la" in store_pins, Ghost posts tagged #la-editorspick,
+   and weekly roundups tagged #la.
    ============================================================ */
 'use strict';
 const fs = require('fs');
@@ -51,8 +51,9 @@ const LA_HEADER_CSS = '<style>\n' +
   '    .site-header .logo a img { -webkit-backface-visibility: hidden; backface-visibility: hidden; -webkit-transition: all 300ms ease; transition: all 300ms ease; }\n' +
   '  </style>\n';
 
-/* Weekly roundups ("What to do in Los Angeles this week: Dec. 14 to 20, 2026") leave their box once their last day
-   is over. The rule is the two functions marked ROUNDUP RULE in index.html, so la.html gets it like everything else
+/* Weekly roundups ("What to do in Los Angeles this week: Dec. 14 to 20, 2026") go into box 1 by themselves when they
+   are published and leave once their last day is over. The rule is the functions marked ROUNDUP RULE in index.html
+   (roundupWeek down to END ROUNDUP RULE), so la.html gets it like everything else
    and both cities behave the same. The admin pages use a second copy, assets/roundup-rule.js; ruleCopiesMatch()
    below stops the build if the two have drifted apart. The Ghost theme has its own copies for the Los Angeles
    front page and story pages (partials/tbi/edition-home-la.hbs, assets/tbi/tbi-site.js section 12): a change to
@@ -60,9 +61,9 @@ const LA_HEADER_CSS = '<style>\n' +
 const RULE_ASSET = path.join(ROOT, 'assets', 'roundup-rule.js');
 function ruleText(text, name) {
   const a = text.indexOf('function roundupWeek(title, published) {');
-  const tail = 'function roundupIsOver(title, published) { return roundupWeek(title, published).over; }';
+  const tail = '/* END ROUNDUP RULE */';
   const b = text.indexOf(tail);
-  if (a === -1 || b === -1 || b < a) throw new Error('The roundup rule (roundupWeek / roundupIsOver) is missing from ' + name + '.');
+  if (a === -1 || b === -1 || b < a) throw new Error('The roundup rule (roundupWeek down to END ROUNDUP RULE) is missing from ' + name + '.');
   return text.slice(a, b + tail.length).split('\n').map(function (l) { return l.trim(); }).join('\n');
 }
 function ruleCopiesMatch(indexSrc) {
@@ -147,7 +148,9 @@ const SWAPS = [
     "query += '&source_name=not.in.(Meetup,Partiful)';\n      query += '&order=event_date.asc&limit=' + (limit || 3);", 1],
   ['featured slots table', '/rest/v1/featured_slots?', '/rest/v1/la_featured_slots?', 1],
   /* Weekly roundups leave their box when their week is over: that rule is in index.html now, so it needs no swap.
-     The row stays in la_featured_slots until something else is put in that box. */
+     The row stays in la_featured_slots until something else is put in that box.
+     They also go up by themselves once published. This page takes Los Angeles's (Ghost stories tagged #la). */
+  ['roundup city', 'var ROUNDUP_LA = false;', 'var ROUNDUP_LA = true;', 1],
   /* Pinned editor's picks from the ad store: each calendar shows only its own city's. */
   ['pinned picks', "var PIN_CITY = 'sf';", "var PIN_CITY = 'la';", 1],
   /* The two pills under the intro open the ad store's Los Angeles page (a Ghost page tagged #la, like la-maps). */
@@ -156,9 +159,8 @@ const SWAPS = [
   /* This one had been typed straight into la.html; it lives here now so a rebuild keeps it. */
   ['live reader address', "path: 'events.thebolditalic.com/' + slug + '/',",
     "path: 'events.thebolditalic.com/la/' + slug + '/', // LA listings live under /la/; the dashboard links to this path", 1],
-  ['Ghost featured tag', "'&filter=tag:hash-featuredevent'", "'&filter=tag:hash-la-featuredevent'", 1],
   ['Ghost editors-pick tag', "'&filter=tag:hash-editorspick'", "'&filter=tag:hash-la-editorspick'", 1],
-  ['internal tag names (featured)', "'#featuredevent'", "'#la-featuredevent'", 2],
+  ['internal tag names (featured)', "'#featuredevent'", "'#la-featuredevent'", 1],
   ['internal tag names (editors pick)', "'#editorspick'", "'#la-editorspick'", 1],
 
   /* ---- every link lives under /la/ ---- */
@@ -281,6 +283,7 @@ function build() {
   if (/href=\\?["']\/(?!la\/)["'a-z]/.test(out)) leaks.push('a link outside /la/');
   if (leaks.length) throw new Error('la.html would still use ' + leaks.join(', ') + '. Not built.');
   if (out.indexOf('!roundupIsOver(r.title') === -1) throw new Error('la.html would no longer take a finished weekly roundup out of its box. Not built.');
+  if (out.indexOf('roundupNow(GHOST_URL, GHOST_CONTENT_KEY, ROUNDUP_LA)') === -1 || out.indexOf('var ROUNDUP_LA = true;') === -1) throw new Error('la.html would no longer put the Los Angeles roundup in box 1 by itself. Not built.');
 
   const stamp = crypto.createHash('sha1').update(src).digest('hex').slice(0, 12);
   const banner = '<!-- GENERATED FILE. Do not edit la.html by hand: change index.html or tools/build-la.js,\n' +

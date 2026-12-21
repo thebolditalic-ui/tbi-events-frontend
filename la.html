@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <!-- GENERATED FILE. Do not edit la.html by hand: change index.html or tools/build-la.js,
-     then run: node tools/build-la.js     (built from index.html eff823c00389) -->
+     then run: node tools/build-la.js     (built from index.html 7f1615a84cee) -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1589,8 +1589,14 @@
      is read from the headline, so nobody sets a date or a tag. The headline has to say "this week" or start with
      "What to do", with the dates in it; with "What to do", "this week" and no dates it gets seven days from when it
      was put in the box. Any other headline never comes down. Its row stays in the slots table.
-     ROUNDUP RULE: the two functions below are also in assets/roundup-rule.js (for the admin pages), word for word.
-     tools/build-la.js stops if the two differ. la.html gets them from here. See MAINTENANCE.md, "Weekly roundups". */
+     It also goes up by itself: once a story whose headline starts "What to do" and says "this week" is published in
+     Ghost, it takes box 1 until its week is over (roundupNow, roundupTakesBox1; used in initListPage). Whatever was in
+     slot 1 waits and comes back afterwards. It does not take the box if the same story is already in a slot by hand,
+     or if something was put in slot 1 after it was published.
+     ROUNDUP RULE: the functions from roundupWeek down to END ROUNDUP RULE are also in assets/roundup-rule.js (for the
+     admin pages), word for word. tools/build-la.js stops if the two differ. la.html gets them from here. See
+     MAINTENANCE.md, "Weekly roundups". */
+  var ROUNDUP_LA = true; // which city's roundups this page takes: false = San Francisco, true = Los Angeles (set by tools/build-la.js)
   function roundupWeek(title, published) {
     function day(d) { var g = {};
       new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' })
@@ -1615,6 +1621,49 @@
     return { last: last, over: !!last && day(new Date()) > last };
   }
   function roundupIsOver(title, published) { return roundupWeek(title, published).over; }
+  /* The roundup that belongs in box 1 right now, or null. Asks Ghost for the newest published stories whose headline
+     starts "What to do" and says "this week", and takes the newest one whose week is not over. la = true looks only at
+     Los Angeles stories (hidden tag #la), false only at the rest. If Ghost can't be reached the answer is null and the
+     page carries on as if there were no roundup. */
+  function roundupNow(ghostUrl, ghostKey, la) {
+    var url = ghostUrl + '/ghost/api/content/posts/?key=' + ghostKey +
+      '&filter=' + encodeURIComponent("title:~^'What to do'+title:~'this week'+tag:" + (la ? '' : '-') + 'hash-la') +
+      '&order=' + encodeURIComponent('published_at desc') + '&limit=5&fields=slug,title,url,feature_image,custom_excerpt,published_at';
+    return fetch(url).then(function (resp) { return resp.json(); }).then(function (data) {
+      var posts = (data && data.posts) || [];
+      for (var i = 0; i < posts.length; i++) {
+        var p = posts[i], t = String(p.title || '').toLowerCase();
+        if (!/^\s*what to do\b/.test(t) || !/\bthis week/.test(t)) continue;
+        var wk = roundupWeek(p.title, p.published_at);
+        if (wk.last && !wk.over) return { slug: p.slug, title: p.title, url: p.url, image: p.feature_image || '', excerpt: p.custom_excerpt || '', published: p.published_at, last: wk.last };
+      }
+      return null;
+    }).catch(function () { return null; });
+  }
+  /* Does that roundup take box 1? picks = what is in the slots now, finished roundups already left out; each has
+     slot, source_id, url and updated_at.
+       'none'    no roundup is running
+       'placed'  the roundup is already in a slot by hand: that arrangement stands
+       'pick'    something was put in slot 1 after the roundup was published: that pick stands
+       'auto'    the roundup takes box 1, and whatever is in slot 1 waits until the week is over */
+  function roundupTakesBox1(picks, roundup) {
+    if (!roundup) return 'none';
+    function bare(u) { return String(u || '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase(); }
+    var one = null;
+    for (var i = 0; i < (picks || []).length; i++) {
+      var p = picks[i];
+      if (p.source_id === roundup.slug || (p.url && bare(p.url) === bare(roundup.url))) return 'placed';
+      if (+p.slot === 1) one = p;
+    }
+    if (one && new Date(one.updated_at).getTime() > new Date(roundup.published).getTime()) return 'pick';
+    return 'auto';
+  }
+  /* END ROUNDUP RULE */
+  /* The running roundup as a card for box 1. */
+  function roundupCard(r) {
+    return { title: r.title, slug: r.slug, url: r.url, image: r.image || CATEGORY_IMAGES['Events'], category: 'Events',
+      catColor: CATEGORY_COLORS['Events'] || '#cdd6f4', excerpt: stripHTML(r.excerpt), featured_order: 1, slot: 1, source_id: r.slug };
+  }
   async function fetchFeaturedSlots() {
     try {
       var url = SUPABASE_URL + '/rest/v1/la_featured_slots?select=*&order=slot.asc';
@@ -1634,7 +1683,8 @@
           category: category,
           catColor: CATEGORY_COLORS[category] || '#cdd6f4',
           excerpt: r.excerpt || '',
-          featured_order: r.slot
+          featured_order: r.slot,
+          slot: r.slot, source_id: r.source_id, updated_at: r.updated_at
         };
       });
       /* Clean excerpts and enrich slots with missing/garbage excerpts from event data */
@@ -1666,36 +1716,6 @@
     }
   }
 
-  async function fetchFeaturedFromGhost() {
-    try {
-      var url = GHOST_URL + '/ghost/api/content/posts/?key=' + GHOST_CONTENT_KEY
-        + '&filter=tag:hash-la-featuredevent'
-        + '&limit=3&include=tags&formats=html'
-        + '&fields=id,slug,title,url,feature_image,custom_excerpt,html';
-      var resp = await fetch(url);
-      var data = await resp.json();
-      if (!data.posts || data.posts.length === 0) return [];
-      return data.posts.map(function(post) {
-        var category = 'Events';
-        (post.tags || []).forEach(function(t) {
-          if (t.name.charAt(0) === '#' && t.name !== '#la-featuredevent' && t.name !== '#eventscal' && t.name !== '#events' && t.name !== '#hidden') {
-            category = t.name.slice(1);
-          }
-        });
-        return {
-          title: post.title,
-          url: post.url,
-          image: post.feature_image || '',
-          category: category,
-          catColor: CATEGORY_COLORS[category] || '#cdd6f4',
-          excerpt: post.custom_excerpt || ''
-        };
-      });
-    } catch (err) {
-      console.warn('Failed to fetch featured posts from Ghost:', err);
-      return [];
-    }
-  }
   /* ---------- Editor's Picks from Ghost ---------- */
   async function fetchEditorsPicksFromGhost() {
     try {
@@ -3054,19 +3074,23 @@
       renderSkeleton();
       var results = await Promise.all([
         fetchFeaturedSlots(),
-        fetchFeaturedFromGhost(),
+        roundupNow(GHOST_URL, GHOST_CONTENT_KEY, ROUNDUP_LA),
         fetchEditorsPicks(),
         fetchCategoryCounts(),
         fetchAvailableMonths()
       ]);
       var slotsFeatured = results[0];
-      var ghostFeatured = results[1];
+      var roundup = results[1];
       var editorsPicks = results[2];
       var categoryCounts = results[3];
       var monthData = results[4];
 
       // Featured slots: start with the admin picks, then top up to 3 -- first with editor's
       // picks (soonest), then the soonest upcoming events. Deduped by slug.
+      /* This week's roundup goes into box 1 by itself (ROUNDUP RULE, above fetchFeaturedSlots). The slot-1 pick waits. */
+      if (roundupTakesBox1(slotsFeatured, roundup) === 'auto') {
+        slotsFeatured = [roundupCard(roundup)].concat((slotsFeatured || []).filter(function(f) { return +f.slot !== 1; }));
+      }
       var featured = (slotsFeatured || []).slice(0, 3);
       if (featured.length < 3) {
         var haveSlugs = {};

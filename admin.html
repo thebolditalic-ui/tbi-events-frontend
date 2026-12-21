@@ -791,6 +791,8 @@ body {
 .feat-slot-note.over { color: #999; }
 .feat-slot.filled.expired { border-style: dashed; border-color: var(--border); }
 .feat-slot.expired .feat-slot-content { opacity: 0.5; }
+.feat-slot-note + .feat-slot-note { margin-top: 6px; }
+.feat-slot-clear.feat-slot-clear-inline { position: static; font-size: 11px; color: #999; text-decoration: underline; padding: 0; }
 .feat-slot-empty {
   color: #bbb;
   font-size: 13px;
@@ -2228,6 +2230,7 @@ body {
   // ---- Featured Slots Manager ----
   var ghostFeaturedPosts = [];
   var currentSlots = {};
+  var currentRoundup = null; // this week's roundup while one is running; it takes box 1 by itself (assets/roundup-rule.js)
 
   async function fetchGhostFeaturedPosts() {
     try {
@@ -2273,9 +2276,11 @@ body {
   async function loadFeaturedManager() {
     var $mgr = document.getElementById('featured-manager');
     if (!$mgr) return;
-    var results = await Promise.all([fetchGhostFeaturedPosts(), loadFeaturedSlots()]);
+    var results = await Promise.all([fetchGhostFeaturedPosts(), loadFeaturedSlots(),
+      window.tbiRoundupNow ? window.tbiRoundupNow(GHOST_URL, GHOST_CONTENT_KEY, false) : null]);
     ghostFeaturedPosts = results[0];
     currentSlots = results[1];
+    currentRoundup = results[2] || null;
     // Get Supabase events marked as feature candidates
     var { data: featEvents } = await sb.from('events').select('*').eq('featured', true);
     var supabaseCandidates = (featEvents || []).map(function(ev) {
@@ -2295,10 +2300,29 @@ body {
 
   function renderFeaturedManager(ghostPosts, supabaseEvents, slots) {
     // Render slots
+    /* This week's roundup takes box 1 by itself once it is published (rule: assets/roundup-rule.js). When it has,
+       slot 1 shows the roundup, with whatever Saul had picked for the slot waiting behind it. */
+    function slotWeek(row) { return (row && window.tbiRoundupWeek) ? window.tbiRoundupWeek(row.title || String(row.source_id || '').replace(/-/g, ' '), row.updated_at) : { last: '', over: false }; }
+    function dayLabel(ymd) { return new Date(ymd + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+    var livePicks = [1, 2, 3].map(function(n) { return slots[n]; }).filter(function(row) { return row && !slotWeek(row).over; });
+    var roundupMode = window.tbiRoundupTakesBox1 ? window.tbiRoundupTakesBox1(livePicks, currentRoundup) : 'none';
     for (var s = 1; s <= 3; s++) {
       var slotEl = document.querySelector('.feat-slot[data-slot="' + s + '"]');
       if (!slotEl) continue;
       var data = slots[s];
+      if (s === 1 && roundupMode === 'auto') {
+        var waiting = (data && !slotWeek(data).over) ? data : null;
+        slotEl.classList.add('filled');
+        slotEl.classList.remove('expired');
+        slotEl.innerHTML = '<div class="feat-slot-label">Slot 1 (Left)</div>'
+          + '<div class="feat-slot-content">'
+          + (currentRoundup.image ? '<img class="feat-slot-img" src="' + esc(currentRoundup.image) + '" onerror="this.style.display=\'none\'">' : '')
+          + '<div class="feat-slot-info"><h4>' + esc(currentRoundup.title) + '</h4>'
+          + '<span class="feat-slot-source">Ghost post &middot; went up by itself</span></div></div>'
+          + '<div class="feat-slot-note">This week\'s roundup. It took box 1 when it was published and comes off after ' + esc(dayLabel(currentRoundup.last)) + '. To show something else here this week, assign it to Slot 1 below.</div>'
+          + (waiting ? '<div class="feat-slot-note over">Waiting behind it: ' + esc(waiting.title || waiting.source_id) + '. It comes back when the week ends. <button class="feat-slot-clear feat-slot-clear-inline" data-slot="1">Clear it</button></div>' : '');
+        continue;
+      }
       if (data) {
         slotEl.classList.add('filled');
         var srcLabel = data.source_type === 'ghost' ? 'Ghost post' : 'Supabase event';
@@ -2312,6 +2336,7 @@ body {
             ? '<div class="feat-slot-note over">Week ended ' + esc(wkDay) + '. No longer on the events page; the gap fills itself.</div>'
             : '<div class="feat-slot-note">Weekly roundup. Comes off the events page by itself after ' + esc(wkDay) + '.</div>';
         }
+        if (s === 1 && roundupMode === 'pick') wkNote += '<div class="feat-slot-note over">This week\'s roundup is published, but this pick was made after it, so the pick stays. Clear this slot to let the roundup in.</div>';
         slotEl.classList.toggle('expired', !!wk.over);
         slotEl.innerHTML = '<div class="feat-slot-label">Slot ' + s + ' (' + ['Left', 'Center', 'Right'][s - 1] + ')</div>'
           + '<button class="feat-slot-clear" data-slot="' + s + '" title="Clear slot">&times;</button>'
