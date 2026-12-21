@@ -1,7 +1,7 @@
 // Stripe: checkout, invoices, refunds, and the messages Stripe sends back.
 // The key is entered by Saul in Supabase as STRIPE_SECRET_KEY. Card numbers never touch this code.
 // deno-lint-ignore-file no-explicit-any
-import { db, env, hmac, insert, isLA, one, order, pageFor, patch, rpc, Say, SB, SITE, usd } from "./lib.ts";
+import { db, env, hmac, insert, one, order, pageFor, patch, rpc, Say, SB, SITE, usd } from "./lib.ts";
 import { gotIt, invoiced, PAGE, runs, toldSaul } from "./mail.ts";
 
 const API = env("STRIPE_API_BASE") || "https://api.stripe.com";
@@ -40,8 +40,10 @@ function lines(o: any, extra: number) {
 }
 
 // Our name and logo on Stripe's page. Saul's Stripe account carries his own name, and it's used for more than ads.
-const look = (o: any) => ({
-  display_name: "The Bold Italic", logo: { type: "url", url: `${SITE}/assets/store/brand/${isLA(o) ? "la" : "sf"}.png` }, icon: { type: "url", url: `${SITE}/assets/store/brand/b.png` },
+// Stripe draws a logo 28 pixels tall at most (and 150 wide on a phone), so it gets the script alone, cut close: with a city
+// line under it the script came out half the size. sf.png and la.png are still the receipts' logos.
+const look = (_o: any) => ({
+  display_name: "The Bold Italic", logo: { type: "url", url: `${SITE}/assets/store/brand/wordmark.png` }, icon: { type: "url", url: `${SITE}/assets/store/brand/b.png` },
   background_color: "#fff6e6", button_color: "#1e1b1b", font_family: "source_sans_pro", border_style: "pill",
 });
 

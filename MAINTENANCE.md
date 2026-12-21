@@ -54,6 +54,12 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   other two at `/advertise/`. Browsers remember these redirects for a year, so a visitor who hit the old one may need a private window.
 - **The look of Stripe's page** (our name, logo, colors) is set by `look()` in `supabase/functions/store/pay.ts`, with pictures in
   `assets/store/brand/`. Saul's Stripe account itself is under his own name. If Stripe ever refuses the look, buyers get a plain page.
+  Stripe draws the logo 28 pixels tall at most (300 wide on a computer, 150 on a phone) and nothing in its settings changes that.
+  So since 2026-12-21 the pay page gets `wordmark.png`, the script alone cut close, for both cities: about twice the size it
+  was with a city line under it. `sf.png` and `la.png` (script plus city) are still the receipts' logos.
+- **Wallets:** Apple Pay and Google Pay need no code here. They ride on "card" and show on Stripe's page when the buyer's
+  browser has one set up. Whether each is offered at all is a switch in Stripe: Settings, Payments, Payment methods, the
+  "Default (Your account)" configuration. Apple Pay was on; Google Pay was off until 2026-12-21.
 - **Page watch:** once an hour the store checks that `/advertise/` and `/la-advertise/` still open, and emails Saul if one redirects or is gone.
 - **Making the Stripe key again:** this link opens Stripe with the name and the nine permissions filled in. Saul clicks Create key,
   copies it, and pastes it in Supabase (Edge Functions, Secrets) as `STRIPE_SECRET_KEY`. Nobody else handles the key.
