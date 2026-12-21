@@ -85,6 +85,25 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   **What it costs:** the pane reads `store_orders` straight from Supabase with the signed-in session (the `admin_all`
   policy), and the buttons call the `store` function on Supabase. No Vercel function, no middleware, and photos come from
   Supabase storage. It looks again every two minutes while the tab is in view. Keep it that way.
+- **An order's own pages (since 2026-12-21):** every order page has "View order details" next to "Back to the menu", and a paid
+  one has "Print receipt". Both are private pages like the order page: `/advertise/details?o=…` and `/advertise/receipt?o=…`.
+  - **Details** shows the order (number, date, what, when it runs, what was paid and how, where it stands) and every field the
+    buyer filled in. They can change the fields and save. What they can't change: the date we run it, the price, the product.
+    The rules live in one place, `canChange()` in `index.ts`, and the page only follows them:
+    not read by us yet → the change goes straight in. Already approved (a classified more than three days from its email, or a
+    listing that isn't over) → the change goes back to Saul, the approved version stays up until he approves again, and a
+    classified waits outside the email's draft meanwhile. Saul gets a "Changed: …" email and the pane marks it "They changed it".
+    Approved photo stories and features, anything within three days of its email, and anything that already ran are read-only
+    and say to email Saul. If Saul asked for a change, the details link opens his note and the fix form instead.
+  - **Receipt** is drawn in the browser from the same order. Print prints only the receipt (the script hides the site around it).
+    Save as PDF writes a real file with `assets/store/vendor/jspdf.umd.min.js` (jsPDF 4.2.1, MIT), which loads only when
+    somebody clicks the button. No Vercel function and nothing on the engine. Its built-in type can't draw emoji or non-Latin
+    alphabets, so a receipt with those opens the print window instead and says so.
+  - The engine keeps a few notes of its own inside `details`: which card paid (brand and last four only), what the photographer
+    cost, how many times the buyer changed it. `KEPT` in `index.ts` lists them; they survive a fix or a change and the buyer's
+    page gets them as separate fields.
+  - Stripe's own emailed receipt takes its "contact us at" address from Stripe: Settings, Business, Public details, Customer
+    support email. It's saul@thebolditalic.com since 2026-12-21. The public business name there is still Saul's own name.
 - **What a listing must have:** a photo, what it's called, the date, the name of the place, the address, what kind of
   event it is, a description, and the sender's name and email. The link is optional. The form (`check()` in
   `store/app.js`) names everything that's missing in one "Not quite yet" box; the engine (`eventBits` and `readOrder` in

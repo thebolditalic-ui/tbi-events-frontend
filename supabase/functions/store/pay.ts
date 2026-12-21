@@ -83,14 +83,22 @@ export async function invoice(o: any, extra: number, due: Date, dueSaid: string)
 export async function paid(o: any, payment: string) {
   const u = await patch("store_orders", `id=eq.${o.id}&paid_at=is.null`, { status: "review", paid_at: new Date().toISOString(), stripe_payment: payment || null, hold_until: null });
   if (!u) return await order(o.id);
-  let fee = Math.round(u.amount_cents * 0.029) + 30;
-  try { const p = await stripe("GET", `payment_intents/${payment}?expand[]=latest_charge.balance_transaction`); fee = p.latest_charge?.balance_transaction?.fee ?? fee; } catch { /* the estimate stands */ }
-  await patch("store_orders", `id=eq.${u.id}`, { fee_cents: fee });
+  let fee = Math.round(u.amount_cents * 0.029) + 30, card = null;
+  try { const p = await stripe("GET", `payment_intents/${payment}?expand[]=latest_charge.balance_transaction`); fee = p.latest_charge?.balance_transaction?.fee ?? fee; card = cardFrom(p.latest_charge); } catch { /* the estimate stands */ }
+  if (card) u.details = { ...u.details, card };                          // which card, for the buyer's receipt. Only the brand and the last four digits.
+  await patch("store_orders", `id=eq.${u.id}`, { fee_cents: fee, ...(card ? { details: u.details } : {}) });
   const slot = u.slot_id ? await one(`store_slots?id=eq.${u.slot_id}`) : null;
   const left = slot ? slot.capacity - await rpc("store_taken", { p_slot: slot.id }) : null;
   await gotIt(u);
   await toldSaul(u, left);
   return u;
+}
+
+const cardFrom = (charge: any) => { const c = charge?.payment_method_details?.card; return c?.last4 ? { brand: String(c.brand || ""), last4: String(c.last4), wallet: String(c.wallet?.type || "") } : null; };
+// For an order paid before we kept this: ask Stripe once, when the buyer opens their receipt.
+export async function cardOf(o: any) {
+  const p = await stripe("GET", `payment_intents/${o.stripe_payment}?expand[]=latest_charge`), card = cardFrom(p.latest_charge);
+  return card ? (await patch("store_orders", `id=eq.${o.id}`, { details: { ...o.details, card } })) || o : o;
 }
 
 // Asks Stripe directly. Used when the buyer lands back on our page and by the ten-minute check, so a lost message never loses an order.

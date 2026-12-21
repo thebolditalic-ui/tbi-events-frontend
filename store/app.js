@@ -63,7 +63,7 @@
   var V = {}, P = null, step = 'details', order = null, busy = 0;            // V: what's been typed. P: which product. order: the buyer's key
   var gift = null;                                                           // the paid order this classified comes with, when there is one
   var DRAFT = 'tbi-store-' + (CITY === 'la' ? 'la-' : ''), KEY = function () { return DRAFT + (gift ? 'ad' : P); };
-  function save() { try { sessionStorage.setItem(KEY(), JSON.stringify(V)); } catch (e) {} }
+  function save() { if (fix) return; try { sessionStorage.setItem(KEY(), JSON.stringify(V)); } catch (e) {} }      // a fix or a change to an order never becomes the next draft
   function load() { try { return JSON.parse(sessionStorage.getItem(KEY())) || {}; } catch (e) { return {}; } }
   function field(id, label, o) {
     o = o || {}; var v = h(V[id]), at = ' id="' + id + '" data-k="' + id + '"' + (o.more || '') + ' aria-describedby="e-' + id + '"', c;
@@ -214,15 +214,17 @@
   }
   function titleBar(sub, withSteps) {
     var w = WORD[P], n = step === 'pay' ? 2 : 1;
-    return '<a class="back" href="' + (gift ? h(priv('order', query.get('o'))) + '">Back to your order' : to('') + '">Back to the menu') + '</a><div class="title"><h1><span class="big ' + w[1] + '">' + w[0] + '</span> <span class="sub">' + sub + '</span></h1>' + (withSteps ? '<ol class="steps" aria-label="Steps">' + ['Details', 'Pay', 'Booked'].map(function (x, i) { return '<li' + (i + 1 === n ? ' aria-current="step"' : '') + '>' + (i + 1) + '. ' + x + '</li>'; }).join('') + '</ol>' : '') + '</div>';
+    return '<a class="back" href="' + (gift || (fix && fix.own) ? h(priv('order', query.get('o'))) + '">Back to your order' : to('') + '">Back to the menu') + '</a><div class="title"><h1><span class="big ' + w[1] + '">' + w[0] + '</span> <span class="sub">' + sub + '</span></h1>' + (withSteps ? '<ol class="steps" aria-label="Steps">' + ['Details', 'Pay', 'Booked'].map(function (x, i) { return '<li' + (i + 1 === n ? ' aria-current="step"' : '') + '>' + (i + 1) + '. ' + x + '</li>'; }).join('') + '</ol>' : '') + '</div>';
   }
-  var fix = null;                                                             // the order being fixed, when Saul asked for a change
+  var fix = null;                                                             // the order being fixed, when Saul asked for a change. fix.own: the buyer is changing it on their own
   function top() { var y = host.getBoundingClientRect().top + window.scrollY - 12; if (window.scrollY > y || !atHome) window.scrollTo(0, atHome ? y : 0); }
   function draw(keep) {
     var y = window.scrollY, free = P === 'listing' || !!gift, sub = WORD[P][2] + ', ' + (gift ? 'included with your ' + BIG[gift.product] : M.prices[P] ? usd(M.prices[P]) : 'free');
-    var cta = fix ? '<button type="button" class="btn ink" data-send>Send it back</button>' : free ? '<button type="button" class="btn ink" data-send>Send it in</button><p class="fine">' + (gift ? 'There’s nothing to pay. We read every ad before it goes out.' : 'We read every one before it goes up.') + '</p>' : '<button type="button" class="btn ink" data-go="pay">Continue to payment' + (P === 'feature' ? ', ' + usd(total()) : '') + '</button>';
-    flow.innerHTML = titleBar(fix ? 'Fix your ' + WORD[P][2].replace(/^An? /, '') : sub, !free && !fix) + (fix && fix.note ? '<p class="note"><b>Saul’s note</b>' + h(fix.note) + '</p>' : '') + '<p class="oops" id="oops" role="alert"></p>'
-      + (step === 'pay' ? '<div class="cols"><div>' + payStep() + '</div><aside>' + summary() + '</aside></div>' : '<form class="cols" novalidate><div>' + details(!!fix) + (fix || gift ? '' : youGroup()) + cta + '</div><aside class="stick" id="preview">' + preview() + '</aside></form>');
+    var own = fix && fix.own, live = own && (fix.status === 'approved' || fix.status === 'done');
+    var cta = own ? '<div class="btns"><button type="button" class="btn ink" data-send>Save changes</button>' + moreBtns(fix, 'details') + '</div><p class="fine">' + (live ? 'We already approved this one, so Saul reads your changes before they go up. Until he has, the version he approved stays ' + (P === 'listing' ? 'on the calendar.' : 'where it is, and your spot is still yours.') : 'We haven’t read it yet, so your changes go straight in.') + '</p>'
+      : fix ? '<button type="button" class="btn ink" data-send>Send it back</button>' : free ? '<button type="button" class="btn ink" data-send>Send it in</button><p class="fine">' + (gift ? 'There’s nothing to pay. We read every ad before it goes out.' : 'We read every one before it goes up.') + '</p>' : '<button type="button" class="btn ink" data-go="pay">Continue to payment' + (P === 'feature' ? ', ' + usd(total()) : '') + '</button>';
+    flow.innerHTML = titleBar(own ? 'Your ' + NOUN[P] : fix ? 'Fix your ' + WORD[P][2].replace(/^An? /, '') : sub, !free && !fix) + (fix && fix.note ? '<p class="note"><b>Saul’s note</b>' + h(fix.note) + '</p>' : '') + '<p class="oops" id="oops" role="alert"></p>'
+      + (step === 'pay' ? '<div class="cols"><div>' + payStep() + '</div><aside>' + summary() + '</aside></div>' : '<form class="cols" novalidate><div>' + (own ? orderBox(fix) : '') + details(!!fix) + ((fix && !own) || gift || (own && fix.from) ? '' : youGroup()) + cta + '</div><aside class="stick" id="preview">' + preview() + '</aside></form>');
     words(); buttons(); if (keep) window.scrollTo(0, y); else top();
   }
   function words() { var el = $('#h-blurb'); if (!el || P !== 'classified') return; var c = count(); el.textContent = c.over > 0 ? c.n + ' words. Cut ' + c.over + ' to continue.' : c.n + ' of 40 words'; el.classList.toggle('over', c.over > 0); }
@@ -253,7 +255,7 @@
     var need = { listing: ev.concat([['blurb', 'Tell people what it is.', 'A description'], ['photo', 'Add a photo.', 'A photo']]),
       classified: V.kind === 'place' ? [['name', 'What’s it called?', 'What it’s called'], ['address', 'What’s the address?', 'The address']].concat(ad) : ev.concat(ad),
       photo: [['name', 'What’s it called?', 'What it’s called'], ['address', 'What’s the address?', 'The address'], ['story', 'Tell us the good parts.', 'The good parts'], ['photo', 'We need three photos.', 'Three photos'], ['slot', 'Pick a week.', 'Which week it runs']],
-      feature: [['name', 'What should we come see?', 'What we should come see'], ['where', 'Where is it?', 'Where it is'], ['d1', 'Pick a date.', 'A first-choice date'], ['t1', 'What time?', 'A first-choice time'], ['d2', 'Pick a date.', 'A second-choice date'], ['t2', 'What time?', 'A second-choice time'], ['ask', 'Who should our writer ask for?', 'Who our writer should ask for']] }[P].concat(fix || gift ? [] : [['you', 'What’s your name?', 'Your name'], ['email', 'We need an email address.', 'Your email']]);
+      feature: [['name', 'What should we come see?', 'What we should come see'], ['where', 'Where is it?', 'Where it is'], ['d1', 'Pick a date.', 'A first-choice date'], ['t1', 'What time?', 'A first-choice time'], ['d2', 'Pick a date.', 'A second-choice date'], ['t2', 'What time?', 'A second-choice time'], ['ask', 'Who should our writer ask for?', 'Who our writer should ask for']] }[P].concat((fix && !(fix.own && !fix.from)) || gift ? [] : [['you', 'What’s your name?', 'Your name'], ['email', 'We need an email address.', 'Your email']]);
     $$('.err').forEach(function (e) { e.textContent = ''; }); $$('.bad').forEach(function (e) { e.classList.remove('bad'); });
     var miss = need.filter(function (n) { var k = n[0]; return k === 'photo' ? (V.photos || []).filter(Boolean).length < (P === 'photo' ? 3 : 1) : k === 'slot' ? !fix && !picked() : !String(V[k] || '').trim(); });
     if (miss.length) { miss.slice(1).forEach(function (n) { said(n[0], n[1]); }); show(miss[0][0], miss[0][1], miss.map(function (n) { return n[2]; })); return false; }
@@ -264,8 +266,12 @@
     if (busy) return;
     var mine = turn; busy++; buttons(); var o = $('#oops'); if (o) o.textContent = '';
     var body = Object.assign({}, V, { product: P, photos: (V.photos || []).filter(Boolean), o: fix ? query.get('o') : gift ? undefined : order, with: gift ? query.get('o') : undefined });
-    api(fix ? 'fix' : 'order', body).then(function (d) {
+    api(fix ? (fix.own ? 'edit' : 'fix') : 'order', body).then(function (d) {
       if (mine !== turn) return;
+      if (fix && fix.own) {
+        var k = query.get('o'), btns = '<a class="btn ink" href="' + h(priv('order', k)) + '">Back to your order</a><a class="btn line" href="' + h(priv('details', k)) + '">View order details</a>';
+        done('Saved.', d.review ? 'Saul reads changes before they go up. Until he has, the version he approved stays ' + (P === 'listing' ? 'on the calendar.' : 'where it is, and your spot' + (fix.run ? ' in the ' + h(fix.run.replace(/^Week of/, 'week of')) + (P === 'photo' ? '' : ' email') : '') + ' is still yours.') : 'Your changes are in.', [], btns); busy = 0; return;
+      }
       if (fix) { done('Thank you.', 'Saul will take another look. Your spot is still yours.', []); busy = 0; return; }
       if (d.go) { order = d.o; V.o = d.o; save(); location.href = d.go; return; }
       try { sessionStorage.removeItem(KEY()); } catch (e) {}
@@ -297,13 +303,22 @@
   window.addEventListener('popstate', function (e) { if (here() !== page) return open(here(), true); if (P && step === 'pay' && !(e.state && e.state.step === 'pay')) { step = 'details'; draw(); } else if (P && e.state && e.state.step === 'pay') { step = 'pay'; draw(); } });
 
   /* ---------- after the order ---------- */
+  var tail = '';                                                              // an order's own buttons, which orderPage puts after "Back to the menu"
   function done(title, intro, items, after) {
     document.title = title.replace(/\.$/, '') + ' — The Bold Italic';
-    flow.innerHTML = '<div class="done"><h1>' + title + STAR + '</h1><p class="intro">' + intro + '</p>' + (items.length ? '<ol>' + items.map(function (x) { return '<li><b>' + x[0] + '</b><span>' + x[1] + '</span></li>'; }).join('') + '</ol>' : '') + '<div class="btns">' + (after || '') + '<a class="btn ' + (after ? 'line' : '') + '" href="' + to('') + '">Back to the menu</a></div></div>'; top();
+    flow.innerHTML = '<div class="done"><h1>' + title + STAR + '</h1><p class="intro">' + intro + '</p>' + (items.length ? '<ol>' + items.map(function (x) { return '<li><b>' + x[0] + '</b><span>' + x[1] + '</span></li>'; }).join('') + '</ol>' : '') + '<div class="btns">' + (after || '') + '<a class="btn ' + (after ? 'line' : '') + '" href="' + to('') + '">Back to the menu</a>' + tail + '</div></div>'; tail = ''; top();
+  }
+  /* Every order has a details page; a paid one has a receipt. here: the page we're on, so it doesn't offer itself. */
+  function moreBtns(o, here) {
+    var k = query.get('o'), out = '';
+    if (here !== 'details' && ['pending', 'expired'].indexOf(o.status) < 0) out += '<a class="btn line" href="' + h(priv('details', k)) + '">View order details</a>';
+    if (here !== 'receipt' && o.paid_on && o.cents > 0) out += '<a class="btn line" href="' + h(priv('receipt', k)) + '">Print receipt</a>';
+    return out;
   }
   var lower = function (s) { return s.replace(/^Week/, 'the week'); };
   var pinLine = function (o) { return ' It goes to the top of ' + ourCal(o) + ' too, as a pinned editor’s pick, and stays there ' + (o.kind === 'place' ? 'for a month.' : 'until it’s over or for a month.') + (o.details.map_name ? ' Your pin goes on our ' + h(o.details.map_name) + ' the same day.' : ''); };
   function orderPage(o) {
+    tail = moreBtns(o);
     var t = h(o.title), e = h(o.email), paid = ['review', 'changes', 'approved', 'ran', 'done'].indexOf(o.status) >= 0, run = h(o.run), p = o.product, adLine = o.ad === undefined ? null : ['Your classified', !o.ad ? 'A photo, forty words and a button in our email, then pinned to the top of our calendar. It comes with this, so there’s nothing more to pay.' : (o.ad.status === 'changes' ? 'Saul has a note for you.' : 'It runs ' + h(o.ad.run) + '.') + ' <a href="' + h(priv('order', o.ad.key)) + '">See it</a>'], adBtn = o.ad === false ? '<a class="btn ink" href="' + h(priv('ad', query.get('o'))) + '">Write your classified</a>' : '', again = h(priv(SLUG[p], query.get('o')));
     if (o.status === 'changes') return done('One thing to fix.', 'Saul has a note about ' + t + ': ' + h(o.note), [], '<a class="btn ink" href="' + h(priv('fix', query.get('o'))) + '">Fix it</a>');
     if (o.status === 'pending') return done('Almost.', 'We’re holding ' + (run ? lower(run) : 'your spot') + ' for a few minutes, but we haven’t seen a payment yet. If you just paid, give it a minute and reload this page.', [], '<a class="btn ink" href="' + again + '">Finish paying</a>');
@@ -311,6 +326,7 @@
     if (o.status === 'refunded') return done('Refunded.', 'All ' + h(o.total) + ' for ' + t + ' went back to your card. It can take five to ten days to show up.', []);
     if (o.status === 'declined' && o.from) return done('Not that one.', 'We’re not running this ad, but you still have a classified coming. Check your email for a note from us.', [], '<a class="btn ink" href="' + h(priv('ad', o.from.key)) + '">Write another one</a>');
     if (o.status === 'declined') return done('Not this time.', 'We’re not running ' + t + '. Check your email for a note from us.', []);
+    if (p === 'listing' && o.event && o.status === 'review') return done('Your change is with Saul.', 'He reads changes before they go up. Until he has, ' + t + ' stays on ' + ourCal(o) + ' the way he approved it.', [], '<a class="btn ink" href="' + h(o.event) + '">See your listing</a>');
     if (p === 'listing') return o.event ? done('You’re up.', t + ' is on ' + ourCal(o) + '.', [['Want more eyes on it?', 'The same event, near the top of our next email and pinned to the top of the calendar. We have more than ' + num(M.subscribers) + ' subscribers.']], '<a class="btn ink" href="' + h(o.event) + '">See your listing</a><a class="btn" href="' + to('classified') + '">Make it a classified, ' + usd(M.prices.classified) + '</a>')
       : done('Got it.', 'We’ll look over ' + t + ' and email ' + e + ' when it’s up.', [['Want more eyes on it?', 'The same event, near the top of our next email and pinned to the top of the calendar. We have more than ' + num(M.subscribers) + ' subscribers.']], '<a class="btn" href="' + to('classified') + '">Make it a classified, ' + usd(M.prices.classified) + '</a>');
     var first = ['Today', paid ? 'Your receipt is on its way to ' + e + '.' : 'Your invoice is on its way to ' + e + '. Pay it by ' + h(o.held) + ' and the date is yours.'], head = paid ? 'You’re booked.' : 'Your date is held.', btn = !paid && o.invoice ? '<a class="btn ink" href="' + h(o.invoice) + '">Pay the invoice</a>' : '';
@@ -319,6 +335,156 @@
     if (p === 'classified') return done(head, 'Your classified runs ' + run + '.', [first, ['Two days before', 'We’ve read it by now. If something needs fixing, we’ve written to you.'], [run, 'It goes out in the email.' + pinLine(o)], ['A week later', 'We send you the numbers.']], btn);
     if (p === 'photo') return done(head, 'Your photo story runs ' + lower(run) + '.', [first].concat(adLine ? [adLine] : [], [['In a few days', 'We send you a draft so you can fix any facts.'], [run, 'It goes up on Facebook with you tagged, and on X, Instagram and Threads.'], ['A week later', 'We send you the numbers.']]), btn + adBtn);
     return done(head, 'A writer is coming to see ' + t + '.', [first].concat(adLine ? [adLine] : [], [['Within three business days', o.visit ? 'Done. It’s ' + h(o.visit) + '.' : 'We confirm one of your two dates and introduce you to your writer.'], ['The visit', 'They ask for ' + h(String(o.details.ask || '').replace(/,.*$/, '')) + '. You do what you normally do.'], ['About a week later', 'You get a draft so you can fix any facts. Then it runs, and goes out to the whole list.'], ['A week after that', 'We send you the numbers.']]), btn + adBtn);
+  }
+
+  /* ---------- an order, spelled out: its details page and its receipt ---------- */
+  var NOUN = { listing: 'listing', classified: 'classified', photo: 'photo story', feature: 'feature' };
+  var ITEM = { listing: 'A listing on our calendar', classified: 'A classified in The Bold Italic, pinned on our calendar', photo: 'A photo story from The Bold Italic, with a classified pinned on our calendar', feature: 'A feature in The Bold Italic, with a photo story and a pinned classified' };
+  var CARDS = { visa: 'Visa', mastercard: 'Mastercard', amex: 'American Express', discover: 'Discover', diners: 'Diners Club', jcb: 'JCB', unionpay: 'UnionPay' };
+  var dated = function (d) { return d ? short(d) + ', ' + d.slice(0, 4) : ''; };                                  // Dec. 21, 2026
+  var spanY = function (a, b) { var x = span(a, b); return !x || /\d{4}$/.test(x) ? x : x + ', ' + (b || a).slice(0, 4); };      // a receipt always says which year
+  var runSaid = function (o) { return o.run ? lower(o.run) + (o.run_on ? ', ' + o.run_on.slice(0, 4) : '') : ''; };
+  function paidHow(o) { var c = o.card; return o.pay === 'invoice' ? 'by invoice' : !c ? 'by card' : 'with ' + (CARDS[c.brand] ? CARDS[c.brand] + ' ending in ' : 'the card ending in ') + c.last4 + (c.wallet === 'apple_pay' ? ', through Apple Pay' : c.wallet === 'google_pay' ? ', through Google Pay' : ''); }
+  function stateSaid(o) {
+    var p = o.product, s = o.status;
+    return s === 'pending' ? 'Waiting for payment' : s === 'invoiced' ? 'Invoice sent. Your date is held until ' + o.held + '.' : s === 'changes' ? 'Saul asked for a change'
+      : s === 'review' ? (o.edits ? 'Your changes are waiting for Saul' : 'Waiting for us to read it')
+      : s === 'approved' ? (p === 'classified' ? 'Approved. It runs ' + o.run + '.' : p === 'photo' ? 'Approved. It runs ' + lower(o.run) + '.' : 'Approved.' + (o.visit ? ' The visit is ' + o.visit + '.' : ''))
+      : s === 'ran' ? 'It ran. Your numbers come a week later.' : s === 'done' ? (p === 'listing' ? 'On ' + ourCal(o) : 'It ran, and your numbers are in your inbox.')
+      : s === 'refunded' ? 'Refunded ' + dated(o.refunded_on) : s === 'declined' ? 'Not running' : 'Timed out. Nothing was charged.';
+  }
+  /* Everything they typed, the way they'd say it back. */
+  function fieldsOf(o) {
+    var d = o.details, r = [], add = function (k, v) { if (v) r.push([k, String(v)]); }, kind = function (id) { return ((M.kinds || []).filter(function (x) { return x.id === id; })[0] || {}).name || id; };
+    if (o.product === 'listing' || o.product === 'classified') {
+      add(o.kind === 'place' ? 'Name of the place' : 'Name', o.title);
+      if (o.kind === 'place') { add('Address', d.address); add('Map', d.map_name); }
+      else { add('Date', spanY(d.starts, d.ends)); add('Start time', clock(d.time)); add('Where', d.venue); add('Address', d.address); add('Kind', kind(d.category)); add('Price', d.price); }
+      add(o.product === 'classified' ? 'Your forty words' : 'Description', d.blurb); add('Link', d.link); add('Calendar', d.city === 'la' ? 'Los Angeles' : 'SF Bay Area');
+    }
+    if (o.product === 'photo') { add('Name', o.title); add('Address', d.address); add('Year it opened', d.opened); add('The good parts', d.story); add('Facebook page', d.page); }
+    if (o.product === 'feature') { add('What', o.title); add('Where', d.where); add('First choice', d.d1_said); add('Second choice', d.d2_said); add('Ask for', d.ask); add('Notes', d.notes); add('Photographer', d.photographer ? 'Yes' : 'No'); }
+    add('Your name', o.name); add('Your email', o.email);
+    return r;
+  }
+  function moneySaid(o) {
+    if (o.from) return 'Included with your ' + BIG[o.from.product];
+    if (!o.cents) return 'Free';
+    if (o.status === 'refunded') return o.total + ', refunded ' + dated(o.refunded_on);
+    return o.total + (o.paid_on ? ', paid ' + dated(o.paid_on) + ' ' + paidHow(o) : o.status === 'invoiced' ? ', invoice sent' : o.status === 'expired' ? ', never charged' : ', not paid yet');
+  }
+  function orderBox(o) {
+    var r = [['Order', o.code], ['Placed', dated(o.placed)], ['What', o.from ? 'A classified in our email, pinned on ' + ourCal(o) : ITEM[o.product]]];
+    if (o.run) r.push(['Runs', o.run + (o.run_on ? ', ' + o.run_on.slice(0, 4) : '')]);
+    if (o.extra) r.push(['Photographer', usd(o.extra) + ', in the total']);
+    r.push(['Total', moneySaid(o)], ['Status', stateSaid(o)]);
+    return '<div class="sum ob"><h2>Your order</h2><dl>' + r.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + h(x[1]) + '</dd></div>'; }).join('') + '</dl></div>';
+  }
+  var factsOf = function (o) { return '<dl class="facts">' + fieldsOf(o).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + (/^https?:\/\/\S+$/.test(x[1]) ? '<a href="' + h(x[1]) + '" target="_blank" rel="noopener">' + h(x[1]) + '</a>' : h(x[1])) + '</dd>'; }).join('') + '</dl>'; };
+  var picsOf = function (o) { var list = (o.photos || []).filter(function (p, i) { return p && p.url && !(o.product === 'classified' && i === 1); }); return list.length ? '<div class="pics">' + list.map(function (p) { return '<a href="' + h(p.url) + '" target="_blank" rel="noopener"><img src="' + h(p.url) + '" alt="A photo you sent"></a>'; }).join('') + '</div>' : ''; };      // a classified's second photo is only the square cut of its first
+
+  /* "View order details": the order, and every field they filled in. They can change the fields while that still makes sense. */
+  function detailsPage(o) {
+    var k = query.get('o'); o.can = o.can || { how: '', why: '' };
+    if (o.can.how === 'fix') return location.replace(priv('fix', k));         // Saul asked for a change: his note and the same form live there
+    P = o.product; V = Object.assign({}, o.details, { name: o.title, kind: o.kind, photos: o.photos, slot: o.slot, you: o.name, email: o.email }); V.city = V.city || 'sf';
+    if (o.can.how === 'edit') { fix = o; fix.own = true; draw(); document.title = 'Your order — The Bold Italic'; return; }
+    document.title = 'Your order — The Bold Italic'; fix = o; fix.own = true;   // read-only: same heading, no form
+    flow.innerHTML = titleBar('Your ' + NOUN[P]) + '<div class="narrow wide">' + orderBox(o) + (o.can.why ? '<p class="note" style="margin-top:22px!important"><b>Need to change something?</b>' + h(o.can.why) + '</p>' : '')
+      + '<h2 class="ph" style="margin-top:28px">What you sent us</h2>' + factsOf(o) + picsOf(o) + '<div class="btns">' + moreBtns(o, 'details') + '<a class="btn' + (moreBtns(o, 'details') ? ' line' : '') + '" href="' + h(priv('order', k)) + '">Back to your order</a></div></div>';
+    top();
+  }
+
+  /* The receipt. On screen it's a sheet of paper; Print sends only that sheet to the printer, and Save as PDF writes a real file. */
+  function itemsOf(o) {
+    var out = [[ITEM[o.product], o.title + (runSaid(o) ? ', ' + runSaid(o) : ''), o.cents - (o.extra || 0)]];
+    if (o.extra) out.push(['A photographer for the visit', '', o.extra]);
+    return out;
+  }
+  function printOnly() {                                                      // on paper: the receipt, and none of the site around it
+    if (!document.getElementById('tbi-print')) { var st = document.createElement('style'); st.id = 'tbi-print'; st.textContent = '@media print{[data-tbi-noprint]{display:none!important}html,body{background:#fff!important}@page{margin:14mm}}'; document.head.appendChild(st); }
+    for (var el = host; el && el.parentElement && el !== document.body; el = el.parentElement) Array.prototype.forEach.call(el.parentElement.children, function (x) { if (x !== el && !/^(SCRIPT|STYLE|LINK)$/.test(x.tagName)) x.setAttribute('data-tbi-noprint', ''); });
+  }
+  function receiptPage(o) {
+    var k = query.get('o'), la = o.details.city === 'la', back = false;
+    if (!(o.paid_on && o.cents > 0)) return orderPage(o);                     // nothing was paid, so there's no receipt to show
+    back = o.status === 'refunded'; document.title = 'Receipt ' + o.code + ' — The Bold Italic';
+    flow.innerHTML = '<div class="rwrap"><div class="btns noprint"><button type="button" class="btn ink" data-print>Print</button><button type="button" class="btn" data-pdf>Save as PDF</button>' + moreBtns(o, 'receipt') + '<a class="btn line" href="' + h(priv('order', k)) + '">Back to your order</a></div><p class="oops noprint" id="oops" role="status"></p>'
+      + '<article class="rcpt"><header><img class="logo" src="' + IMG + 'brand/' + (la ? 'la' : 'sf') + '.png" alt="The Bold Italic' + (la ? ' Los Angeles' : '') + '"><div class="id"><h1>Receipt</h1><p>Order ' + h(o.code) + '</p><p>Paid ' + dated(o.paid_on) + '</p>' + (back ? '<p><b>Refunded ' + dated(o.refunded_on) + '</b></p>' : '') + '</div></header>'
+      + '<div class="parties"><div><h2>From</h2><p>The Bold Italic<br>thebolditalic.com<br>saul@thebolditalic.com</p></div><div><h2>For</h2><p>' + h(o.name) + '<br>' + h(o.email) + '</p></div></div>'
+      + '<table class="lines"><thead><tr><th scope="col">What you bought</th><th scope="col">Amount</th></tr></thead><tbody>' + itemsOf(o).map(function (x) { return '<tr><td><b>' + h(x[0]) + '</b>' + (x[1] ? '<span>' + h(x[1]) + '</span>' : '') + '</td><td>' + usd(x[2]) + '</td></tr>'; }).join('') + '</tbody>'
+      + '<tfoot><tr><th scope="row">Total paid</th><td>' + h(o.total) + '</td></tr>' + (back ? '<tr><th scope="row">Refunded ' + dated(o.refunded_on) + '</th><td>\u2212' + h(o.total) + '</td></tr>' : '') + '</tfoot></table>'
+      + '<p class="paidby">Paid ' + dated(o.paid_on) + ' ' + h(paidHow(o)) + '.' + (back ? ' All of it went back the same way.' : '') + '</p>'
+      + '<h2>What you sent us</h2>' + factsOf(o) + picsOf(o) + '<footer>Questions? Write to saul@thebolditalic.com.</footer></article></div>';
+    top(); printOnly();
+    if (!receiptPage.wired) { receiptPage.wired = true; window.addEventListener('beforeprint', printOnly); }
+    $('[data-print]').onclick = function () { printOnly(); window.print(); };
+    $('[data-pdf]').onclick = function () { savePdf(o, this); };
+  }
+  /* The PDF is written here in the browser, so it costs the site nothing. The drawing library loads only when somebody asks for one.
+     Its built-in type covers English and the accented Latin alphabets. Anything else (emoji, Chinese, Greek) would come out as
+     nonsense, so those receipts go to the print window, where "Save as PDF" is one of the choices. */
+  var PLAIN = /^[\n\r\t\x20-\x7e\xa0-\xff\u20ac\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u017d\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u017e\u0178]*$/;
+  function pdfLib() {
+    if (window.jspdf) return Promise.resolve(window.jspdf.jsPDF);
+    return new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = FILES + '/assets/store/vendor/jspdf.umd.min.js'; sc.onload = function () { if (window.jspdf) ok(window.jspdf.jsPDF); else no(new Error('no library')); }; sc.onerror = function () { no(new Error('no library')); }; document.head.appendChild(sc); });
+  }
+  function jpegOf(url, edge, exact) {                                         // a picture, small and on white, the way a PDF likes it. Never fails: no picture is fine. exact: no JPEG haze, for the logo
+    return fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(decode).then(function (img) {
+      var w = img.width || img.naturalWidth, ht = img.height || img.naturalHeight, k = Math.min(1, edge / Math.max(w, ht)), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(ht * k);
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
+      return { data: exact ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.86), kind: exact ? 'PNG' : 'JPEG', w: c.width, h: c.height };
+    }).catch(function () { return null; });
+  }
+  function savePdf(o, btn) {
+    var note = $('#oops'), was = btn.textContent, la = o.details.city === 'la', items = itemsOf(o), rows = fieldsOf(o), back = o.status === 'refunded';
+    var viaPrint = function (why) { btn.disabled = false; btn.textContent = was; note.textContent = why + ' The print window is opening instead. Choose “Save as PDF” there.'; printOnly(); setTimeout(function () { window.print(); }, 60); };
+    var all = [o.name, o.email, o.code].concat(items.map(function (x) { return x[0] + x[1]; }), rows.map(function (x) { return x[1]; })).join('\n');
+    note.textContent = ''; if (!PLAIN.test(all)) return viaPrint('This receipt has letters or symbols our PDF maker can’t draw.');
+    btn.disabled = true; btn.textContent = 'One second…';
+    var pics = (o.photos || []).filter(function (p, i) { return p && p.url && !(o.product === 'classified' && i === 1); }).slice(0, 5);
+    Promise.all([pdfLib(), jpegOf(IMG + 'brand/' + (la ? 'la' : 'sf') + '.png', 520, true), Promise.all(pics.map(function (p) { return jpegOf(p.url, 360); }))]).then(function (got) {
+      var Doc = got[0], logo = got[1], shots = got[2].filter(Boolean), doc = new Doc({ unit: 'pt', format: 'letter' }), L = 54, R = 558, y = 54, INK = [30, 27, 27], MUTE = [107, 99, 96], LINE = [211, 197, 172];
+      var font = function (f, style, size, c) { doc.setFont(f, style); doc.setFontSize(size); doc.setTextColor.apply(doc, c || INK); };
+      var room = function (need) { if (y + need > 730) { doc.addPage(); y = 60; } };
+      var rule = function (c) { doc.setDrawColor.apply(doc, c || LINE); doc.setLineWidth(0.75); doc.line(L, y, R, y); };
+      doc.setProperties({ title: 'Receipt ' + o.code + ', The Bold Italic', subject: o.title, author: 'The Bold Italic' });
+      var lh = 0; if (logo) { lh = 172 * logo.h / logo.w; doc.addImage(logo.data, logo.kind, L, y, 172, lh, undefined, 'FAST'); } else { font('times', 'bolditalic', 20); doc.text('The Bold Italic', L, y + 20); lh = 26; }
+      font('times', 'bolditalic', 26); doc.text('Receipt', R, y + 20, { align: 'right' });
+      font('helvetica', 'normal', 10, MUTE); doc.text('Order ' + o.code, R, y + 37, { align: 'right' }); doc.text('Paid ' + dated(o.paid_on), R, y + 51, { align: 'right' });
+      if (back) { font('helvetica', 'bold', 10); doc.text('Refunded ' + dated(o.refunded_on), R, y + 65, { align: 'right' }); }
+      y += Math.max(lh, back ? 70 : 56) + 26;
+      [['From', ['The Bold Italic', 'thebolditalic.com', 'saul@thebolditalic.com'], L], ['For', [o.name, o.email], 306]].forEach(function (b) {
+        font('helvetica', 'bold', 9, MUTE); doc.text(b[0], b[2], y); font('helvetica', 'normal', 10.5); b[1].forEach(function (t, i) { doc.text(doc.splitTextToSize(t, 240)[0], b[2], y + 15 + i * 14); });
+      });
+      y += 15 + 3 * 14 + 16;
+      font('helvetica', 'bold', 9, MUTE); doc.text('What you bought', L, y); doc.text('Amount', R, y, { align: 'right' }); y += 7; rule(INK); y += 17;
+      items.forEach(function (x) {
+        font('helvetica', 'bold', 10.5); var name = doc.splitTextToSize(x[0], 400); font('helvetica', 'normal', 9.5); var about = x[1] ? doc.splitTextToSize(x[1], 400) : [];
+        room(name.length * 14 + about.length * 12.5 + 14);
+        font('helvetica', 'bold', 10.5); doc.text(name, L, y); font('helvetica', 'normal', 10.5); doc.text(usd(x[2]), R, y, { align: 'right' }); y += name.length * 14;
+        if (about.length) { font('helvetica', 'normal', 9.5, MUTE); doc.text(about, L, y - 1); y += about.length * 12.5; }
+        y += 4; rule(); y += 17;
+      });
+      room(60); font('times', 'bold', 13); doc.text('Total paid', L, y + 2); doc.text(o.total, R, y + 2, { align: 'right' }); y += 20;
+      if (back) { font('helvetica', 'normal', 10.5); doc.text('Refunded ' + dated(o.refunded_on), L, y); doc.text('-' + o.total, R, y, { align: 'right' }); y += 16; }
+      font('helvetica', 'normal', 10, MUTE); doc.text('Paid ' + dated(o.paid_on) + ' ' + paidHow(o) + '.' + (back ? ' All of it went back the same way.' : ''), L, y); y += 34;
+      room(60); font('times', 'bold', 13); doc.text('What you sent us', L, y); y += 8; rule(INK); y += 18;
+      rows.forEach(function (x) {
+        font('helvetica', 'normal', 10); var val = doc.splitTextToSize(x[1], R - L - 132);
+        val.forEach(function (ln, i) { room(14); if (!i) { font('helvetica', 'normal', 9.5, MUTE); doc.text(x[0], L, y); } font('helvetica', 'normal', 10); doc.text(ln, L + 132, y); y += 13.5; });
+        y += 5;
+      });
+      if (shots.length) {
+        var sh = 78; room(sh + 20); y += 6; var x0 = L + 132;
+        shots.forEach(function (p) { var w = Math.min(130, sh * p.w / p.h), ht = w * p.h / p.w; if (x0 + w > R) { x0 = L + 132; y += sh + 8; room(sh + 8); } doc.addImage(p.data, 'JPEG', x0, y, w, ht); x0 += w + 8; });
+        y += sh + 10;
+      }
+      var n = doc.getNumberOfPages();
+      for (var i = 1; i <= n; i++) { doc.setPage(i); font('helvetica', 'normal', 9, MUTE); doc.text('Questions? Write to saul@thebolditalic.com.', L, 756); doc.text(n > 1 ? 'Page ' + i + ' of ' + n : 'thebolditalic.com', R, 756, { align: 'right' }); }
+      doc.save('The-Bold-Italic-receipt-' + o.code + '.pdf');
+      btn.disabled = false; btn.textContent = was; note.textContent = 'Saved. Look in your downloads for The-Bold-Italic-receipt-' + o.code + '.pdf.';
+    }).catch(function () { viaPrint('We couldn’t make the file just now.'); });
   }
 
   /* ---------- Talk to Saul ---------- */
@@ -421,6 +587,8 @@
     }
     if (page === 'talk') { document.title = 'Talk to Saul — The Bold Italic'; V = { how: query.get('how') === 'call' || !query.get('how') ? 'call' : 'write' }; if (!M.calls.length) V.how = 'write'; return talkDraw(); }
     if (page === 'order') return api('mine', { o: query.get('o') }).then(function (o) { if (query.get('paid')) { try { sessionStorage.removeItem(DRAFT + o.product); } catch (e) {} } if (!astray(o)) orderPage(o); });
+    if (page === 'details') return api('mine', { o: query.get('o') }).then(function (o) { if (!astray(o)) detailsPage(o); });
+    if (page === 'receipt') return api('mine', { o: query.get('o'), receipt: 1 }).then(function (o) { if (!astray(o)) receiptPage(o); });
     if (page === 'ad') return api('mine', { o: query.get('o') }).then(function (o) {                         // writing the classified that came with something bigger
       if (astray(o)) return;
       if (o.ad === undefined) return orderPage(o);

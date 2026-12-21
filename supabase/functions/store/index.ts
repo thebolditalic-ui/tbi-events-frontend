@@ -10,9 +10,9 @@
 // and everything under "admin" needs the signed-in owner.
 // deno-lint-ignore-file no-explicit-any
 import { addDays, ADMIN, clock, code, cors, day, daysTo, db, email, env, insert, isCron, isOwner, json, key, limit, link, long, moment, one, order, orderBy, patch, q, rows, rpc, Say, SAUL, SB, settings, short, SVC, text, time, today, usd, whenSaid, words } from "./lib.ts";
-import { adBox, adPlain, draftMail, mailReady, talkMail, tellSaul } from "./mail.ts";
-import { checkout, closeSession, connect, connected, heard, invoice, liveMode, payReady, settle } from "./pay.ts";
-import { answer, approve, ask, borrow, editor, eventUrl, ghost, gotIt, includedAd, locate, move, offCalendar, offer, prep, ran, results, sent, tick, toldSaul, turnDown, undo } from "./run.ts";
+import { adBox, adPlain, draftMail, lastDay, mailReady, talkMail, tellSaul } from "./mail.ts";
+import { cardOf, checkout, closeSession, connect, connected, heard, invoice, liveMode, payReady, settle } from "./pay.ts";
+import { answer, approve, ask, borrow, editor, eventUrl, ghost, gotIt, includedAd, locate, move, offCalendar, offer, prep, ran, results, sent, syncDraft, tick, toldSaul, turnDown, undo } from "./run.ts";
 
 // The calendar's own categories, and what a buyer would call them.
 const KINDS = [
@@ -129,11 +129,32 @@ async function readOrder(b: any, fixing = false) {
   }
   throw new Say("Pick something from the menu first.");
 }
+// Notes the store keeps inside an order's details. The buyer never typed them, so they ride along when the buyer changes something.
+const KEPT = ["asked", "drafts", "card", "edits", "photographer_cents"];
+const kept = (d: any) => Object.fromEntries(KEPT.filter((k) => d?.[k] !== undefined && d[k] !== null).map((k) => [k, d[k]]));
+const typed = (d: any) => Object.fromEntries(Object.entries(d || {}).filter(([k]) => !KEPT.includes(k)));
+// The same thing written the same way, whatever order the database handed its parts back in.
+const canon = (v: unknown): string => JSON.stringify(v, (_k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x);
+// What a buyer can still change by themselves, and why not when they can't. Before we've read it, anything goes.
+// Once it's approved, a change waits for Saul and the approved version stays up. Close to the date, and once people are working on it, it's set.
+function canChange(o: any): { how: "" | "fix" | "edit"; why: string } {
+  const s = o.status, yes = { how: "edit" as const, why: "" }, no = (why: string) => ({ how: "" as const, why });
+  if (s === "changes") return { how: "fix", why: "" };
+  if (s === "review" || s === "invoiced") return yes;
+  if (s === "pending") return no("Finish paying first. You can change anything on the way.");
+  if (s === "approved" && o.product === "classified") return daysTo(o.run_on) >= CLOSES.classified ? yes : no(`It goes out ${long(o.run_on)}, so it’s set now. If something is wrong, email ${SAUL}.`);
+  if (s === "done" && o.product === "listing") return lastDay(o) >= today() ? yes : no("This one is over, so there’s nothing left to change.");
+  if (s === "approved") return no(`We’re already working on this one. To change something, email ${SAUL}.`);
+  if (s === "ran" || s === "done") return no(`This one already ran. If something is wrong, email ${SAUL}.`);
+  return no("");
+}
+const dayOf = (iso: string | null) => iso ? today(new Date(iso)) : "";
 // What a buyer may see of their own order.
 const mine = (o: any) => ({
-  code: o.code, product: o.product, kind: o.kind, status: o.status, title: o.title, name: o.buyer_name, email: o.buyer_email, details: { ...o.details, asked: undefined }, photos: o.photos,
+  code: o.code, product: o.product, kind: o.kind, status: o.status, title: o.title, name: o.buyer_name, email: o.buyer_email, details: typed(o.details), photos: o.photos,
   slot: o.slot_id, run_on: o.run_on, run: o.run_on ? (o.product === "photo" ? `Week of ${short(o.run_on)}` : long(o.run_on)) : "", pay: o.pay_by, total: usd(o.amount_cents), cents: o.amount_cents,
   held: o.hold_until ? long(today(new Date(o.hold_until))) : "", invoice: o.stripe_invoice_url, note: o.status === "changes" ? o.note : "", visit: o.visit, event: eventUrl(o), url: o.run_url, fb: o.fb_url,
+  placed: dayOf(o.created_at), paid_on: dayOf(o.paid_at), refunded_on: dayOf(o.refunded_at), card: o.details?.card || null, extra: o.details?.photographer_cents || 0, edits: o.details?.edits || 0, can: canChange(o),
 });
 // The same, plus how it's tied to its other half. ad: false means it's paid for and nobody has written it yet.
 async function whole(o: any) {
@@ -191,7 +212,7 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
     let row: any;
     for (let i = 0; !row; i++) {
       try {
-        [row] = await rpc("store_place", { o: { code: code(), product: o.product, kind: o.kind, status: free ? "review" : pay_by === "card" ? "pending" : "invoiced", title: o.title, buyer_name, buyer_email, details: o.details, photos: o.photos,
+        [row] = await rpc("store_place", { o: { code: code(), product: o.product, kind: o.kind, status: free ? "review" : pay_by === "card" ? "pending" : "invoiced", title: o.title, buyer_name, buyer_email, details: extra ? { ...o.details, photographer_cents: extra } : o.details, photos: o.photos,
           slot_id: o.slot?.id ?? null, pay_by, amount_cents: amount, hold_until: hold?.toISOString() ?? null, parent_id: host?.id ?? null, buyer_key: key(), saul_key: key(), replaces: old?.status === "pending" ? old.id : null } });
       } catch (e) {
         if (/store_orders_one_included/.test(String(e))) throw new Say("You already sent this one in. Check your email.", 409);
@@ -218,6 +239,7 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
     let o = await orderBy("buyer_key", b.o);
     if (!o) throw new Say("We can’t find that order.", 404);
     if (["pending", "invoiced"].includes(o.status)) o = await settle(o).catch(() => o);
+    if (b.receipt && o.paid_at && o.stripe_payment && !o.details?.card) o = await cardOf(o).catch(() => o);      // paid before we kept which card it was
     return await whole(o);
   },
 
@@ -231,9 +253,37 @@ const open: Record<string, (b: any, req: Request) => Promise<unknown>> = {
     await seen(n.photos);
     const left = o.event_slug && ((n.details as any).city || "sf") !== (o.details.city || "sf");                   // they switched cities, so it comes off the first calendar
     if (left) await offCalendar(o);
-    const u = await patch("store_orders", `id=eq.${o.id}&status=eq.changes`, { status: "review", title: n.title, photos: n.photos, details: { ...n.details, asked: o.details.asked }, ...(left ? { event_slug: null } : {}) });
+    const u = await patch("store_orders", `id=eq.${o.id}&status=eq.changes`, { status: "review", title: n.title, photos: n.photos, details: { ...n.details, ...kept(o.details) }, ...(left ? { event_slug: null } : {}) });
     if (u) await toldSaul(u, null, true);
     return { ok: true };
+  },
+
+  // The buyer changing their own order from its details page, without being asked. Same limits as a fix: the date we run it, the price and the
+  // product stay put. If we already approved it, the change goes back to Saul and the approved version stays up until he says yes.
+  async edit(b, req) {
+    const o = await orderBy("buyer_key", b.o);
+    if (!o) throw new Say("We can’t find that order.", 404);
+    const can = canChange(o);
+    if (can.how !== "edit") throw new Say(can.how === "fix" ? "Saul asked for a change on this one. Use the link in his email." : can.why || "This one can’t be changed anymore.", 409);
+    await limit(req, "fix", 20);
+    const who = o.parent_id ? {} : { buyer_name: text(b.you, "you", 80, "What’s your name?"), buyer_email: email(b.email) };      // an included classified goes by its bigger order's name
+    const n = await readOrder({ city: o.details.city, ...b, product: o.product, kind: o.kind, slot: o.slot_id, photographer: o.details.photographer }, true);
+    await seen(n.photos);
+    const same = canon([n.title, n.photos, n.details]) === canon([o.title, o.photos, typed(o.details)]);
+    const live = ["approved", "done"].includes(o.status);                  // we said yes to the old version already
+    if (same || !live) {
+      const u = await patch("store_orders", `id=eq.${o.id}&status=eq.${o.status}`, { ...who, ...(same ? {} : { title: n.title, photos: n.photos, details: { ...n.details, ...kept(o.details) } }) });
+      if (!u) throw new Say("This order just changed on our end. Reload the page and try again.", 409);
+      return { ok: true, review: false };
+    }
+    const left = o.event_slug && ((n.details as any).city || "sf") !== (o.details.city || "sf");                   // they switched cities, so it comes off the first calendar
+    if (left) await offCalendar(o);
+    const u = await patch("store_orders", `id=eq.${o.id}&status=eq.${o.status}`, { ...who, status: "review", title: n.title, photos: n.photos,
+      details: { ...n.details, ...kept(o.details), edits: Number(o.details.edits || 0) + 1 }, ...(left ? { event_slug: null } : {}) });
+    if (!u) throw new Say("This order just changed on our end. Reload the page and try again.", 409);
+    await toldSaul(u, null, "edit");
+    if (o.status === "approved" && o.product === "classified") await syncDraft(o.slot_id);      // the old words wait outside the email's draft until Saul has read the new ones
+    return { ok: true, review: true };
   },
 
   async talk(b, req) {

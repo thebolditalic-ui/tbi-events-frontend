@@ -31,7 +31,7 @@
     + '.pq-pic.none{display:flex;align-items:center;justify-content:center;color:#b3261e;font-size:11.5px;font-weight:600;text-align:center;padding:6px;box-sizing:border-box}'
     + '.pq-t{font-family:Georgia,serif;font-size:17px;line-height:1.25;color:#1a1a1a;margin:0 0 3px;overflow-wrap:anywhere}'
     + '.pq-k{display:inline-block;margin:0 6px 4px 0;padding:1px 8px;border-radius:20px;background:#FFD682;color:#1a1a1a;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap}'
-    + '.pq-k.paid{background:#a6e3a1}.pq-k.la{background:#cdd6f4}'
+    + '.pq-k.paid{background:#a6e3a1}.pq-k.la{background:#cdd6f4}.pq-k.changed{background:#f4b8a4}'
     + '.pq-f{margin:0;color:#4a443d;overflow-wrap:anywhere}.pq-f b{font-weight:600;color:#1a1a1a}'
     + '.pq-f a{color:#1a1a1a}'
     + '.pq-warn{color:#8a5a00}'
@@ -101,7 +101,7 @@
 
     function row(o) {
       var d = o.details || {}, la = d.city === 'la', paid = o.amount_cents > 0, pic = (o.photos || [])[0], words = d.blurb || d.story || d.notes || '';
-      var kind = '<span class="pq-k' + (paid ? ' paid' : '') + '">' + esc(NAME[o.product] || o.product) + (paid ? ', ' + usd(o.amount_cents) + ' paid' : o.parent_id ? ', included' : '') + '</span>' + (la ? '<span class="pq-k la">Los Angeles</span>' : '');
+      var kind = '<span class="pq-k' + (paid ? ' paid' : '') + '">' + esc(NAME[o.product] || o.product) + (paid ? ', ' + usd(o.amount_cents) + ' paid' : o.parent_id ? ', included' : '') + '</span>' + (la ? '<span class="pq-k la">Los Angeles</span>' : '') + (d.edits ? '<span class="pq-k changed" title="You approved an earlier version. That one stays up until you approve this.">They changed it</span>' : '');
       var look = SITE + '/advertise/review?k=' + encodeURIComponent(o.saul_key) + (la ? '&city=la' : '');
       var h = '<div class="pq-item" data-id="' + esc(o.id) + '">'
         + (pic && pic.url ? '<a class="pq-pic" href="' + esc(pic.url) + '" target="_blank" rel="noopener" title="Open the photo"><img src="' + esc(pic.url) + '" alt="" loading="lazy"></a>' : '<span class="pq-pic none">No photo</span>')

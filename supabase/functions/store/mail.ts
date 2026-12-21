@@ -121,14 +121,16 @@ export function facts(o: any): [string, string][] {
   if (o.product === "photo" || o.product === "feature") add("City", isLA(o) ? "Los Angeles" : "");
   return rowsOut;
 }
-export async function toldSaul(o: any, left: number | null, again = false) {
+// again: true when the buyer fixed what Saul asked for; "edit" when they changed something on their own that he had already approved.
+export async function toldSaul(o: any, left: number | null, again: boolean | "edit" = false) {
   const c = await settings(), w = WHAT[o.product], paid = o.amount_cents > 0, from = o.parent_id ? await order(o.parent_id) : null;
-  const head = again ? `Fixed: ${o.title}` : paid ? `Paid: ${w}, ${usd(o.amount_cents)}` : from ? `Classified to read: ${o.title}` : `Free listing: ${o.title}`;
+  const edit = again === "edit", up = o.product === "listing" ? "on the calendar" : "where it is";
+  const head = edit ? `Changed: ${o.title}` : again ? `Fixed: ${o.title}` : paid ? `Paid: ${w}, ${usd(o.amount_cents)}` : from ? `Classified to read: ${o.title}` : `Free listing: ${o.title}`;
   const want = o.product === "listing" ? `${o.buyer_name} would like this on the ${isLA(o) ? "Los Angeles " : ""}calendar.`
     : o.product === "feature" ? `${o.buyer_name} wants a writer at ${o.title}.${isLA(o) ? " It’s in Los Angeles, so you’ll need somebody down there." : ""}`
     : `${o.buyer_name} wants ${runs(o)}.${left === null ? "" : left < 0 ? " Careful: that date is already full, because this payment came in late. Move it or refund it." : left === 0 && o.product === "classified" ? " That’s the last spot in that email." : ""}${from ? ` It came with their ${WHAT[from.product]}.` : ""}${!isLA(o) ? "" : o.product === "classified" ? " It’s for the Los Angeles calendar." : " It’s in Los Angeles."}`;
-  await send(`${o.id}:saul:${again ? "fixed:" + Date.now() : "new"}`, c.alert_email, head, [
-    { h: head }, { p: again ? `${o.buyer_name} made the change you asked for.` : want },
+  await send(`${o.id}:saul:${again ? (edit ? "edit:" : "fixed:") + Date.now() : "new"}`, c.alert_email, head, [
+    { h: head }, { p: edit ? `${o.buyer_name} changed their ${w} after you approved it. The version you approved stays ${up} until you approve this one.${o.product === "classified" ? ` It’s out of the ${long(o.run_on)} email until you do.` : ""}` : again ? `${o.buyer_name} made the change you asked for.` : want },
     ...(o.product === "classified" ? [{ ad: o } as Block] : []),
     ...(o.product === "classified" ? [] : [{ facts: facts(o) } as Block]),
     ...(o.product === "listing" ? [{ quote: o.details.blurb } as Block] : []),
