@@ -158,17 +158,27 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 - **To undo all of it:** delete that block from the site header. Until 2026-12-15 only About did this, with its own script,
   kept in `ghost/old/about-la-header-2026-12-14.html`.
 
-## Weekly roundups in Los Angeles (since 2026-12-16)
+## Weekly roundups (Los Angeles since 2026-12-16, San Francisco since 2026-12-20)
 
-- A story titled like "What to do in Los Angeles this week: Dec. 14 to 20, 2026" comes down by itself when its last day is
-  over, Pacific time: out of its box at the top of `/la/`, and out of Featured stories on thebolditalic.com/la and out of the Featured Articles row on Los Angeles stories. It stays
-  under The latest there. No new roundup is needed: the box fills itself from listings, like any empty one.
+- A story titled like "What to do in San Francisco this week: Dec. 18 to 24, 2026" comes down by itself when its last day is
+  over, Pacific time: out of its box at the top of the events page. The picks in the other boxes move left and the page
+  fills the last box from editor's picks and listings, like any empty one. No new roundup is needed.
+- In Los Angeles it also leaves Featured stories on thebolditalic.com/la and the Featured Articles row on Los Angeles
+  stories, and stays under The latest there. On the San Francisco side only the events page does this: the main site's
+  own featured rows are not touched.
 - The last day is read from the headline, so nobody sets a date or a tag. The headline has to say "this week" or start with
-  "What to do", with the dates in it. With "What to do", "this week" and no dates, it gets seven days.
-- The rule is `roundupIsOver` in three places: `tools/build-la.js` here, and in the Ghost theme
-  `partials/tbi/edition-home-la.hbs` (round 26 on) and `assets/tbi/tbi-site.js` §12 (round 30 on, for the Featured Articles
-  row on Los Angeles stories). Change all three. Its row stays in `la_featured_slots` until something else is put in that box.
-- San Francisco is not affected.
+  "What to do", with the dates in it. With "What to do", "this week" and no dates, it gets seven days from when it was put
+  in the box.
+- Its row stays in `featured_slots` / `la_featured_slots` until something else is put in that box. In the admin (Events,
+  Featured slots) and on the dashboard the San Francisco box says when the roundup comes down, and after that says its week
+  has ended, so the admin matches what readers see.
+- Where the rule lives: the two functions marked ROUNDUP RULE in `index.html` (`roundupWeek`, `roundupIsOver`). `la.html`
+  gets them from there when it is built. `assets/roundup-rule.js` is a second copy for `admin.html` and `dashboard.html`,
+  kept word for word the same; `node tools/build-la.js` stops if the two differ. The Ghost theme has its own copies for Los
+  Angeles: `partials/tbi/edition-home-la.hbs` (round 26 on) and `assets/tbi/tbi-site.js` §12 (round 30 on). A change to the
+  rule has to be made in the theme by hand too.
+- To switch it off for San Francisco: delete the line in `fetchFeaturedSlots` in `index.html` that calls `roundupIsOver`,
+  add it back for Los Angeles as a swap in `tools/build-la.js`, and run the build.
 
 ## The Ghost theme that is live (since 2026-12-17)
 

@@ -51,33 +51,26 @@ const LA_HEADER_CSS = '<style>\n' +
   '    .site-header .logo a img { -webkit-backface-visibility: hidden; backface-visibility: hidden; -webkit-transition: all 300ms ease; transition: all 300ms ease; }\n' +
   '  </style>\n';
 
-/* Is this a weekly roundup whose week is over? "What to do in Los Angeles this week: Dec. 14 to 20, 2026" is over
-   once Dec. 20 has passed in Los Angeles. The last day is read from the headline, so nobody has to set a date or a
-   tag; with no dates in the headline it gets seven days from when it was put up. Any other headline: never over.
-   This runs in the reader's browser, not here: the "roundup rule" swap below writes it into la.html. The Featured
-   stories on thebolditalic.com/la use the same rule (theme: partials/tbi/edition-home-la.hbs), and so does the Featured
-   Articles row on Los Angeles stories (theme: assets/tbi/tbi-site.js, section 12). Change all three. */
-function roundupIsOver(title, published) {
-  function day(d) { var g = {};
-    new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' })
-      .formatToParts(d).forEach(function (x) { g[x.type] = x.value; });
-    return g.year + '-' + g.month + '-' + g.day; }
-  var t = String(title || '').toLowerCase(), week = /\bthis week/.test(t), todo = /^\s*what to do\b/.test(t);
-  if (!week && !todo) return false;
-  var mon = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?\\s+';
-  var m = new RegExp('\\b' + mon + '(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s*20\\d\\d)?\\s*(?:to|through|thru|and|&|-|\\u2013|\\u2014)\\s*' +
-    '(?:[a-z]+day,?\\s+)?(?:' + mon + ')?(\\d{1,2})(?!\\d)(?:st|nd|rd|th)?(?:,?\\s*(20\\d\\d))?').exec(t);
-  var pub = new Date(published || NaN), pubDay = isNaN(pub) ? '' : day(pub), last = '';
-  if (m) {
-    var mm = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf((m[3] || m[1]).slice(0, 3)) / 3 + 1;
-    var tail = '-' + ('0' + mm).slice(-2) + '-' + ('0' + m[4]).slice(-2), y = m[5] || pubDay.slice(0, 4);
-    if (!y) return false;
-    last = y + tail;
-    if (!m[5] && last < pubDay) last = (+y + 1) + tail;
-  } else if (week && todo && pubDay) {
-    last = day(new Date(pub.getTime() + 6 * 864e5));
+/* Weekly roundups ("What to do in Los Angeles this week: Dec. 14 to 20, 2026") leave their box once their last day
+   is over. The rule is the two functions marked ROUNDUP RULE in index.html, so la.html gets it like everything else
+   and both cities behave the same. The admin pages use a second copy, assets/roundup-rule.js; ruleCopiesMatch()
+   below stops the build if the two have drifted apart. The Ghost theme has its own copies for the Los Angeles
+   front page and story pages (partials/tbi/edition-home-la.hbs, assets/tbi/tbi-site.js section 12): a change to
+   the rule has to be made there by hand too. */
+const RULE_ASSET = path.join(ROOT, 'assets', 'roundup-rule.js');
+function ruleText(text, name) {
+  const a = text.indexOf('function roundupWeek(title, published) {');
+  const tail = 'function roundupIsOver(title, published) { return roundupWeek(title, published).over; }';
+  const b = text.indexOf(tail);
+  if (a === -1 || b === -1 || b < a) throw new Error('The roundup rule (roundupWeek / roundupIsOver) is missing from ' + name + '.');
+  return text.slice(a, b + tail.length).split('\n').map(function (l) { return l.trim(); }).join('\n');
+}
+function ruleCopiesMatch(indexSrc) {
+  const asset = fs.readFileSync(RULE_ASSET, 'utf8');
+  if (ruleText(indexSrc, 'index.html') !== ruleText(asset, 'assets/roundup-rule.js')) {
+    throw new Error('The roundup rule in index.html and the copy in assets/roundup-rule.js are no longer the same.\n' +
+      'Make them word for word the same (the admin pages use the second one), then run this again.');
   }
-  return !!last && day(new Date()) > last;
 }
 
 /* [what it is, text in index.html, replacement, times it must appear] */
@@ -153,15 +146,8 @@ const SWAPS = [
     "query += '&order=event_date.asc&limit=' + (limit || 3);",
     "query += '&source_name=not.in.(Meetup,Partiful)';\n      query += '&order=event_date.asc&limit=' + (limit || 3);", 1],
   ['featured slots table', '/rest/v1/featured_slots?', '/rest/v1/la_featured_slots?', 1],
-  /* A weekly roundup leaves its box when its week is over, and the box fills itself from listings like any empty one.
-     Its row stays in la_featured_slots until something else is put in that box. */
-  ['roundup rule', '  async function fetchFeaturedSlots() {\n',
-    '  /* Weekly roundups leave their box once their last day is over (from tools/build-la.js). */\n' +
-    roundupIsOver.toString().replace(/^/gm, '  ') + '\n  async function fetchFeaturedSlots() {\n', 1],
-  ['featured boxes drop a finished roundup',
-    '      if (!rows || rows.length === 0) return [];\n      var slots = rows.map(function(r) {\n',
-    "      if (Array.isArray(rows)) rows = rows.filter(function(r) { return !roundupIsOver(r.title || String(r.source_id || '').replace(/-/g, ' '), r.updated_at); });\n" +
-    '      if (!rows || rows.length === 0) return [];\n      var slots = rows.map(function(r) {\n', 1],
+  /* Weekly roundups leave their box when their week is over: that rule is in index.html now, so it needs no swap.
+     The row stays in la_featured_slots until something else is put in that box. */
   /* Pinned editor's picks from the ad store: each calendar shows only its own city's. */
   ['pinned picks', "var PIN_CITY = 'sf';", "var PIN_CITY = 'la';", 1],
   /* The two pills under the intro open the ad store's Los Angeles page (a Ghost page tagged #la, like la-maps). */
@@ -286,6 +272,7 @@ function buildDisclosures() {
 
 function build() {
   const src = fs.readFileSync(SRC, 'utf8');
+  ruleCopiesMatch(src);
   const out = applySwaps(src, SWAPS, 'index.html', 'la.html');
   /* Nothing on the LA page may still point at the SF data or the SF root. */
   const leaks = [];
@@ -293,6 +280,7 @@ function build() {
   if (/hash-featuredevent|hash-editorspick/.test(out)) leaks.push('a San Francisco Ghost tag');
   if (/href=\\?["']\/(?!la\/)["'a-z]/.test(out)) leaks.push('a link outside /la/');
   if (leaks.length) throw new Error('la.html would still use ' + leaks.join(', ') + '. Not built.');
+  if (out.indexOf('!roundupIsOver(r.title') === -1) throw new Error('la.html would no longer take a finished weekly roundup out of its box. Not built.');
 
   const stamp = crypto.createHash('sha1').update(src).digest('hex').slice(0, 12);
   const banner = '<!-- GENERATED FILE. Do not edit la.html by hand: change index.html or tools/build-la.js,\n' +
