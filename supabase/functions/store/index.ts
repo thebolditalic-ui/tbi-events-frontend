@@ -101,8 +101,8 @@ async function readOrder(b: any, fixing = false) {
   if (product === "listing") return { product, kind: "event", title: name(), photos: pics(b.photos, 1, "Add a photo."), slot: null,
     details: { city, ...eventBits(b), link: link(b.link, "link"), blurb: text(b.blurb, "blurb", 1500, "Tell people what it is.") } };
   if (product === "classified") {
-    const s = await slotOf("email", "Pick an email."), blurb = text(b.blurb, "blurb", 400, "Write your ad. You get forty words."), n = words(blurb);
-    if (n > 40) throw new Say(`That’s ${n} words. Cut ${n - 40}.`, 400, "blurb");
+    const s = await slotOf("email", "Pick an email."), blurb = text(b.blurb, "blurb", 500, "Write your ad. You get fifty words."), n = words(blurb);
+    if (n > 50) throw new Say(`That’s ${n} words. Cut ${n - 50}.`, 400, "blurb");
     const base = { title: name(90), photos: pics(b.photos, 1, "Add a photo."), slot: s }, url = link(b.link, "link", "Where should the button go?");
     if (b.kind !== "place") return { product, kind: "event", ...base, details: { city, ...eventBits(b, s.run_on), link: url, blurb } };
     // Every place gets the pick on the calendar. A spot on one of our San Francisco maps is extra, when one is open and fits.

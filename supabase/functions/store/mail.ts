@@ -159,13 +159,13 @@ export const gotIt = (o: any) => toBuyer(o, "got", o.product === "listing" ? `We
     : o.product === "photo" ? `Your photo story runs ${runs(o)}. In a few days you’ll get a draft so you can fix any facts.`
     : `A writer is coming to see ${o.title}. Within three business days we’ll confirm one of your two dates and introduce you.`) },
   ...(o.amount_cents ? [{ p: `You paid ${usd(o.amount_cents)}. Your receipt comes separately, from Stripe.` } as Block] : []),
-  ...(o.product === "photo" || o.product === "feature" ? [{ p: "Two more things come with this: a classified in our email, and a pinned editor’s pick on our calendar. Write one ad and we’ll use it for both. It’s a photo, forty words and a button, and it takes about two minutes." } as Block, { btn: "Write your classified", url: adPage(o) } as Block] : []),
+  ...(o.product === "photo" || o.product === "feature" ? [{ p: "Two more things come with this: a classified in our email, and a pinned editor’s pick on our calendar. Write one ad and we’ll use it for both. It’s a photo, fifty words and a button, and it takes about two minutes." } as Block, { btn: "Write your classified", url: adPage(o) } as Block] : []),
   { btn: "See your order", url: orderPage(o), line: true },
   { small: "Questions? Reply to this and you’ll get Saul." },
 ]);
 export const adNudge = (o: any, n: 1 | 2) => toBuyer(o, `ad:${n}`, n === 1 ? `You still have a classified: ${o.title}` : `Last nudge about your classified: ${o.title}`, [
   { h: n === 1 ? "You still have a classified." : "Last nudge." },
-  { p: `Hi, ${first(o)}. ` + (n === 1 ? `A spot in our email and a pinned editor’s pick on our calendar came with your ${WHAT[o.product]}, and you haven’t used them yet. One ad covers both: a photo, forty words and a button.` : `The classified that came with your ${WHAT[o.product]} is still waiting for its forty words, and so is your pinned editor’s pick. We won’t ask again, but the link keeps working.`) },
+  { p: `Hi, ${first(o)}. ` + (n === 1 ? `A spot in our email and a pinned editor’s pick on our calendar came with your ${WHAT[o.product]}, and you haven’t used them yet. One ad covers both: a photo, fifty words and a button.` : `The classified that came with your ${WHAT[o.product]} is still waiting for its fifty words, and so is your pinned editor’s pick. We won’t ask again, but the link keeps working.`) },
   { btn: "Write your classified", url: adPage(o) }, { small: "Questions? Reply to this and you’ll get Saul." },
 ]);
 export const invoiced = (o: any, by: string) => toBuyer(o, "invoice", `Your invoice for ${o.title}`, [

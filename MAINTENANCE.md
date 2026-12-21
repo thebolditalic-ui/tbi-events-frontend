@@ -106,7 +106,7 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
     support email. It's saul@thebolditalic.com since 2026-12-21. The public business name there is still Saul's own name.
 - **A free listing made into a classified (since 2026-12-21):** a listing's page has "Make it a classified in our
   newsletter, $100". It opens `/advertise/upgrade?o=<the listing's key>`, a private page that says what the $100 buys,
-  shows the event as they sent it, and asks only for what a classified adds: forty words, a link for the button, which
+  shows the event as they sent it, and asks only for what a classified adds: fifty words, a link for the button, which
   email. Name, date, place and photo come from the listing. Paying makes an ordinary classified order whose
   `upgrade_of` column points at the listing's order.
   - The two share one spot on the calendar. Approve the classified and the listing is settled with it (no second email
