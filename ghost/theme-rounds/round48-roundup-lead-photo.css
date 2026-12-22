@@ -1,0 +1,10 @@
+/* Round 48: a photo inside a card (the lead pick's photo, or one in the Free this week card) sits inside the card's
+   padding, on phones too, where story photos otherwise run edge to edge. The long selectors are there to outrank the
+   theme's own photo rules, which are written against main#single. */
+.post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-ru figure.tbi-ru-mid, .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-ru figure.tbi-ru-end { margin: 0 !important; padding: 6px 28px 14px !important; width: auto !important; max-width: none !important; background: #fff !important; box-sizing: border-box !important; }
+.post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-ru figure.tbi-ru-end { padding-bottom: 20px !important; }
+.post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-ru figure.tbi-ru-mid img.kg-image, .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-ru figure.tbi-ru-end img.kg-image { display: block !important; width: 100% !important; max-width: 100% !important; height: auto !important; margin: 0 !important; border-radius: 8px !important; box-shadow: none !important; }
+.post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-ru figure.tbi-ru-mid figcaption, .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-ru figure.tbi-ru-end figcaption { margin: 8px 0 0 !important; padding: 0 !important; }
+@media (max-width: 720px) {
+  .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-ru figure.tbi-ru-mid, .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-ru figure.tbi-ru-end { padding: 4px 18px 12px !important; }
+}
