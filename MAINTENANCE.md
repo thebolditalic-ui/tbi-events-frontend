@@ -275,14 +275,22 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   Los Angeles, and adds any listings those stories need. Web only; it cannot email.
 - **Always in:** the galas, openings, performances and parties from "How to party like it's the Met Gala in San
   Francisco" and Saul's other arts coverage, plus a matching Los Angeles list. Both lists are written into the task.
-- **No browser:** it reaches Ghost through the Supabase edge function `roundup-publish` (list, upload a picture from a
-  web address, make a draft, replace the body, schedule). Two SQL helpers call it without exposing the service key:
+- **No browser:** it reaches Ghost through the Supabase edge function `roundup-publish` (list, read a roundup's full text, upload a picture
+  from a web address, make a draft, replace the body, schedule). `read` came in version 2, 2026-12-22. Two SQL helpers call it without exposing the service key:
   `roundup_publish(jsonb)` and `roundup_reply(request id)`. It only touches posts titled "What to do in San Francisco /
   Los Angeles this week: ...".
 - **It needs** the Supabase connector to be usable by scheduled tasks without asking each time.
 - **To change what it does:** edit the task's instructions in Claude (Scheduled). To stop it: delete the task there.
-- Its instructions do not say where in the story the photo goes (as of 2026-12-22). The theme puts the photo in the
-  right card either way; see "Photos in a roundup" above.
+- **It studies the earlier roundups first** (added 2026-12-22 at Saul's word). Before choosing a pick, each run reads
+  in full the three roundups before the week it will write, for each city, scheduled ones included. It notes their
+  form, voice, what has been used, and the balance of picks. It may not repeat a lead pick, a photo subject, an
+  intro's opening idea or a sentence; a standing weekly event may not run two weeks in a row (must-cover events are
+  exempt); a long run already written up gets one new line under "Running all week" or "Last call". It checks each
+  draft against the previous week's roundup once more before scheduling.
+- **Where the photo goes** is in its instructions too since 2026-12-22: right after its pick's details line, with a
+  caption that starts with the pick's name. See "Photos in a roundup" above.
+- **When Saul gives a new roundup rule in chat, write it into the task's instructions in the same sitting.** He asked
+  for that on 2026-12-22. The task knows only what is written in it; it does not read this file or the chat.
 - Migration: `roundup_publish_helpers`. The function's source is in Supabase, not in this repo.
 
 ## Listings that stories link to are kept (since 2026-12-21)
@@ -453,6 +461,9 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 
 ## Health checks
 
+- 2026-12-22: The 08:00 UTC crawl did not run. `tbi-events-crawl` fired, but the content engine on Render answered
+  "429 Too Many Requests" to the refresh call (visible in `net._http_response`), so nothing reached the database. The
+  host answered normally an hour later. The link guard was not involved. One re-check is set for after the 16:00 UTC crawl.
 - 2026-12-22: After theme round 50, all 12 roundups (4 published, 8 scheduled) checked on desktop and phone: 32
   event photos, each inside its own pick's card; no card in two pieces; no paragraph left outside its card. Bullets
   match paragraph size on six stories checked live; the What It's Like card is unchanged.
