@@ -469,9 +469,16 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 
 ## Health checks
 
-- 2026-12-22: The 08:00 UTC crawl did not run. `tbi-events-crawl` fired, but the content engine on Render answered
-  "429 Too Many Requests" to the refresh call (visible in `net._http_response`), so nothing reached the database. The
-  host answered normally an hour later. The link guard was not involved. One re-check is set for after the 16:00 UTC crawl.
+- 2026-12-22: **The scheduled refresh call was refused twice, at 08:00 and 16:00 UTC.** `tbi-events-crawl` fired both
+  times, and the content engine's host answered "429 Too Many Requests" (see `net._http_response`). The 00:00 UTC call
+  and all three the day before went through. Cause not found: the engine's code and Render's logs are not readable
+  from here. The listings refreshed anyway, because the engine crawls whenever its host wakes up: San Francisco at
+  08:56, 09:48, 13:29 and 16:52 UTC, Los Angeles at 13:34 UTC. The wake-ups came from the keep-alive ping and from
+  two health checks made by hand. So the refresh currently depends on the host being woken, not on the 8-hour clock.
+  Not fixed; raised with Saul.
+- 2026-12-22: **Link guard and keep-forever guard proven on real crawls.** Across those five crawls every write
+  returned 200, 201 or 204. Afterwards the five hand-set links still held, no crawler row had been flagged as
+  hand-set, the 47 Manual rows were untouched and none hidden, and the 88 kept listings were intact.
 - 2026-12-22: After theme round 50, all 12 roundups (4 published, 8 scheduled) checked on desktop and phone: 32
   event photos, each inside its own pick's card; no card in two pieces; no paragraph left outside its card. Bullets
   match paragraph size on six stories checked live; the What It's Like card is unchanged.
