@@ -350,7 +350,15 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2026-12-22 the live theme is `edger-7-round50-roundup-photos-bullets`.** It is round 49 with §14 in
+- **As of 2026-12-22 (later) the live theme is `edger-7-round51-roundup-heading-stars`.** It is round 50 with one rule
+  added to the end of `assets/tbi/tbi-site.css`: on a weekly roundup, the theme's four-pointed star (the pink one beside
+  the byline, the theme's `.dot`) sits in front of every section heading: "If you only do one thing", "Free this
+  week", the day headings, "Running all week", "The rest of the calendar". The lead pick's name and the picks' names
+  get none, and no other kind of story is touched. The star is sized from the heading (0.82em), so it shrinks with it
+  on phones. To change its size or spacing, edit that one rule; to remove it, delete the rule or activate round 50.
+  The rule is kept in `ghost/theme-rounds/round51-roundup-heading-stars.css`. The site draws the star, so nothing about
+  it goes in the monthly task's instructions.
+- **Round 50** (`edger-7-round50-roundup-photos-bullets`) is round 49 with §14 in
   `assets/tbi/tbi-site.js` rewritten and four rules edited in `assets/tbi/tbi-site.css`:
   - Every pick's photo is inside that pick's card, under the details line, wherever it sits in the editor. In order:
     it is already under a details line; its caption or alt text names a pick; it sits between two picks, and goes with

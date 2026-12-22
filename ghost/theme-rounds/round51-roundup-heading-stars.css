@@ -1,0 +1,6 @@
+/* Round 51 (2026-12-22): added to the very end of assets/tbi/tbi-site.css. Stylesheet only; the script did not change. */
+/* Round 51: the theme's four-pointed star (the one beside the byline) in front of each section heading on a weekly
+   roundup: "If you only do one thing", "Free this week", the day headings, "Running all week", "The rest of the
+   calendar". The lead pick's name, which is the title of its card, gets none. The star is the same drawing as the
+   theme's .dot, sized from the heading so it follows the heading on phones. To remove: delete this block. */
+.post-template .main-content.tbi-ru h2:not(.tbi-ru-lead)::before { content: ""; display: inline-block; width: 0.82em; height: 0.82em; margin-right: 0.3em; vertical-align: -0.07em; background: url("data:image/svg+xml,%3Csvg width='15' height='15' viewBox='0 0 15 15' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8.75841 6.06067L8.79481 6.20616L8.9403 6.24253L13.9697 7.50008L8.94026 8.75841L8.79481 8.79481L8.75841 8.94026L7.49992 13.9703L6.24064 8.94022L6.20424 8.79481L6.05881 8.75842L1.03017 7.50008L6.05878 6.24253L6.20424 6.20616L6.24064 6.06071L7.49992 1.02987L8.75841 6.06067Z' fill='%23FEBDD0' stroke='black' stroke-width='0.5'/%3E%3C/svg%3E") center / contain no-repeat; }
