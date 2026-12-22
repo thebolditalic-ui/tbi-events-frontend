@@ -238,8 +238,9 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   over, Pacific time: out of its box at the top of the events page. The picks in the other boxes move left and the page
   fills the last box from editor's picks and listings, like any empty one. No new roundup is needed.
 - In Los Angeles it also leaves Featured stories on thebolditalic.com/la and the Featured Articles row on Los Angeles
-  stories, and stays under The latest there. On the San Francisco side only the events page does this: the main site's
-  own featured rows are not touched.
+  stories, and stays under The latest there. Since theme round 46
+  (2026-12-21) the San Francisco homepage does the same: a finished roundup leaves Featured stories and stays under
+  The latest. Story pages on the San Francisco side are not touched.
 - The last day is read from the headline, so nobody sets a date or a tag. The headline has to say "this week" or start with
   "What to do", with the dates in it. With "What to do", "this week" and no dates, it gets seven days from when it was put
   in the box.
@@ -250,13 +251,80 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   `roundupWeek`, `roundupIsOver`, `roundupNow`, `roundupTakesBox1`). `la.html`
   gets them from there when it is built. `assets/roundup-rule.js` is a second copy for `admin.html` and `dashboard.html`,
   kept word for word the same; `node tools/build-la.js` stops if the two differ. The Ghost theme has its own copies for Los
-  Angeles: `partials/tbi/edition-home-la.hbs` (round 26 on) and `assets/tbi/tbi-site.js` §12 (round 30 on). A change to the
+  Angeles: `partials/tbi/edition-home-la.hbs` (round 26 on) and `assets/tbi/tbi-site.js` §12 (round 30 on). San Francisco's copy is in
+  `partials/home-blocks/grid-posts-featured.hbs` (round 46 on). A change to the
   rule has to be made in the theme by hand too. The theme only takes roundups down; it does not put them up.
 - To switch the coming-down off for San Francisco: delete the line in `fetchFeaturedSlots` in `index.html` that calls `roundupIsOver`,
   add it back for Los Angeles as a swap in `tools/build-la.js`, and run the build.
+- **Getting a San Francisco roundup onto the homepage** works like any story: the Featured switch on in Ghost, and the tag
+  Homepage Story among its tags (never the first one). It is first in Featured stories for 24 hours, then sits in the mix
+  for its week. Los Angeles roundups need the hidden tag `#la` instead.
+- **The listings a roundup links to are kept for good.** See the next section.
+
+## Listings that stories link to are kept (since 2026-12-21)
+
+- **Why:** the crawler clears a listing out of Supabase 90 days after it ends (one delete at the end of every crawl, on
+  `events` and on `la_events`). After that its page says "Event not found." A story in Ghost stays up for good, so a weekly
+  roundup would end up with twenty dead links three months later. Now any listing a published story links to stays.
+  Everything else is still cleared at 90 days.
+- **It happens by itself.** Every day at 09:20 UTC (1:20 a.m. Pacific in winter) the pg_cron job
+  `keep-story-linked-events` calls the Supabase edge function `keep-linked-events`. It reads the stories published in the
+  last 400 days from Ghost, finds every link to `events.thebolditalic.com/<listing>/` or `/la/<listing>/`, and sets
+  `keep_forever` on that row. `keep_note` says which story. Nobody tags or clicks anything: link a listing in a story and
+  the next morning it is kept. It covers every story, not only roundups.
+- **The cleanup passes over kept rows.** The triggers `events_skip_cleanup_of_kept` and `la_events_skip_cleanup_of_kept`
+  (function `skip_cleanup_of_kept_event`) make a service-key delete skip any row with `keep_forever`. The crawler itself
+  was not changed.
+- **Deleting a kept listing by hand** still works from the admin page and in SQL. It does not work through
+  `/api/update-event`: that route uses the service key, so it answers "Deleted 0". Set `keep_forever` to false first.
+- **A scheduled story** is not seen until it is published. It is picked up the next morning, months before anything it
+  links to would be cleared.
+- **A hidden listing can be kept too.** One hidden as a duplicate still opens from its link, so stories that link to it
+  keep working.
+- **The log:** `story_link_runs` gets one row per run: stories read, links found, newly kept, and `missing`, the links
+  whose listing does not exist (a typo, or a listing cleared before this was built). Rows older than 90 days are dropped.
+  To see that it is running: `select * from story_link_runs order by id desc limit 3;`
+- **What it adds:** about 45 rows a week with two roundups, roughly 2,300 a year.
+- **What it does not do:**
+  - It never un-keeps a listing, even if the story is later deleted.
+  - A kept page still shows the presenter's own photo and links to the presenter's own page. If those go away, the page
+    stays up with the stock picture.
+  - A story published more than 400 days ago that gets a new listing link is not read again. Call the function once with
+    `{"days": 800}` (or more) to reach it.
+- **First run, 2026-12-21:** 122 stories, 94 links, 88 listings kept. Three links were already dead. The two in the June
+  story about the Sunset District now go to the SF Symphony's and Broadway Bares SF's own pages. The one in the March
+  Superfair story is still dead.
+- **To switch it off:** `select cron.unschedule('keep-story-linked-events');` stops new listings being kept. To let the
+  cleanup take kept rows again: `alter table public.events disable trigger events_skip_cleanup_of_kept;` and the same on
+  `la_events` with `la_events_skip_cleanup_of_kept`. To release one listing:
+  `update events set keep_forever = false where slug = '...';`
+- Where it lives: migration `keep_story_linked_events` (columns, triggers, the log table and the database function
+  `keep_events_linked_from_stories`), and the edge function `keep-linked-events` in Supabase. Neither is in this repo.
+
+## "More tickets & info" links set by hand stay (since 2026-12-21)
+
+- **Why:** the crawler rewrites every listing it knows three times a day, and it was putting an aggregator's link back over
+  one that had been fixed by hand.
+- **Now a link a person sets is remembered** (`ticket_url_by_hand` on `events` and `la_events`), and the crawler's update
+  leaves that one field alone. Everything else on the row still updates.
+- **What counts as by hand:** saving in the admin page, plain SQL, and a service-key PATCH (the site's
+  `/api/update-event`). The crawler's own writes (service-key POST) never count. A listing entered by hand with a link
+  starts out remembered.
+- **To hand a link back to the crawler:** clear the link by hand. The next crawl fills it in.
+- Where it lives: triggers `events_keep_hand_set_ticket_url` and `la_events_keep_hand_set_ticket_url`, function
+  `keep_hand_set_ticket_url`, migration `keep_hand_set_ticket_url`. Not in this repo.
+- **To switch it off:** `alter table public.events disable trigger events_keep_hand_set_ticket_url;` and the same on
+  `la_events` with `la_events_keep_hand_set_ticket_url`.
 
 ## The Ghost theme that is live (since 2026-12-17)
 
+- **As of 2026-12-21 the live theme is `edger-7-round46-sf-roundup-ends`.** Rounds 31 to 45 are not written up in this
+  file; the notes below start at round 30 and are kept for what they explain. Round 46 is round 45
+  (`edger-7-round45-what-its-like-card-lines-tighter`) with one file changed,
+  `partials/home-blocks/grid-posts-featured.hbs`: the script that arranges Featured stories on the San Francisco homepage
+  now leaves out a weekly roundup whose week is over. It reads the last day from the headline, with `roundupIsOver`
+  copied word for word from the Los Angeles partial. The roundup stays under The latest. To undo: activate round 45 again
+  in Ghost. The 20 design settings were the same before and after.
 - The active theme in Ghost is **`edger-7-round30-la-featured-articles`**. It is round 29 with one file changed,
   `assets/tbi/tbi-site.js`, which gained §12 at its end:
   - **On a Los Angeles story, the Featured Articles row shows Los Angeles stories.** The theme draws that row from the
@@ -316,6 +384,8 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 
 ## Health checks
 
+- 2026-12-21: Kept-listings scan switched on: the first run read 122 stories and 94 listing links, and kept 88
+  listings. The guard for hand-set "More tickets & info" links went in the same day.
 - 2026-10-07 — Full audit. Render service up, 653 upcoming events, all four
   live sites returning 200. Bluesky, Substack, Threads and X all delivering.
   Supabase management token found expired and needs rotating.
