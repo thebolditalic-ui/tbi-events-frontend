@@ -333,7 +333,16 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2026-12-21 the live theme is `edger-7-round46-sf-roundup-ends`.** Rounds 31 to 45 are not written up in this
+- **As of 2026-12-21 (late) the live theme is `edger-7-round47-roundup-cards`.** It is round 46 with text added to the
+  end of two files, `assets/tbi/tbi-site.css` (§17) and `assets/tbi/tbi-site.js` (§14): on a weekly roundup the lead
+  pick, the "Free this week" list and every other pick are drawn as white, round-cornered cards, in the look of the What
+  It's Like card. The script only adds classes and two labels; it moves nothing, so ads land where they did before, and a
+  roundup is still plain headings and paragraphs in the editor. What was added is kept in `ghost/theme-rounds/`.
+  Known gap: when a photo sits between the "Free this week" line and its list, the list is left outside the card.
+  To undo: activate round 46 again in Ghost. The 20 design settings were the same before and after.
+  The Supabase edge function `theme-round` was an attempt to build rounds without a browser. Ghost does not let an API
+  key read themes, so it cannot work and can be deleted; rounds are still built in a signed-in Ghost admin tab.
+- **Round 46** (`edger-7-round46-sf-roundup-ends`): Rounds 31 to 45 are not written up in this
   file; the notes below start at round 30 and are kept for what they explain. Round 46 is round 45
   (`edger-7-round45-what-its-like-card-lines-tighter`) with one file changed,
   `partials/home-blocks/grid-posts-featured.hbs`: the script that arranges Featured stories on the San Francisco homepage
