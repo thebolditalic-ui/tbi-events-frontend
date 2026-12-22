@@ -293,7 +293,7 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
     `{"days": 800}` (or more) to reach it.
 - **First run, 2026-12-21:** 122 stories, 94 links, 88 listings kept. Three links were already dead. The two in the June
   story about the Sunset District now go to the SF Symphony's and Broadway Bares SF's own pages. The one in the March
-  Superfair story is still dead.
+  Superfair story had its link taken off; the sentence around it stayed.
 - **To switch it off:** `select cron.unschedule('keep-story-linked-events');` stops new listings being kept. To let the
   cleanup take kept rows again: `alter table public.events disable trigger events_skip_cleanup_of_kept;` and the same on
   `la_events` with `la_events_skip_cleanup_of_kept`. To release one listing:
