@@ -1,0 +1,38 @@
+
+/* ============================================================
+   §17  Weekly roundups: each pick in a white card (2026-12-21)
+   Goes with §14 in tbi-site.js, which only adds the classes used here. On a story titled like
+   "What to do in San Francisco this week: ..." the lead pick, the "Free this week" list and every
+   other pick sit in white, round-cornered cards with the same hairline and tan label as the What
+   It's Like card. Nothing is moved or wrapped: a card is the pick's own heading and paragraphs
+   drawn edge to edge, so ads go exactly where they went before. If an ad lands inside a pick, the
+   card closes above the ad and opens again below it (the two :has / sibling rules).
+   The values to change: #e4dac6 hairline, #f3dcae label tint, #5f5647 details line, 14px corners.
+   To undo it, delete this whole §17 block and §14 in tbi-site.js; roundups go back to plain text.
+   ============================================================ */
+.post-template .main-content.tbi-ru .tbi-ru-top,
+.post-template .main-content.tbi-ru .tbi-ru-mid,
+.post-template .main-content.tbi-ru .tbi-ru-end { background: #fff; border-left: 1px solid #e4dac6; border-right: 1px solid #e4dac6; box-sizing: border-box; margin: 0 !important; width: auto; max-width: none; padding-left: 28px; padding-right: 28px; }
+.post-template .main-content.tbi-ru .tbi-ru-top { border-top: 1px solid #e4dac6; border-radius: 14px 14px 0 0; padding-top: 22px; padding-bottom: 6px; margin-top: 16px !important; }
+.post-template .main-content.tbi-ru h3.tbi-ru-top { font-size: 22px; line-height: 1.25; }
+.post-template .main-content.tbi-ru .tbi-ru-mid { padding-top: 0; padding-bottom: 10px; }
+.post-template .main-content.tbi-ru .tbi-ru-end { border-bottom: 1px solid #e4dac6; border-radius: 0 0 14px 14px; padding-top: 0; padding-bottom: 20px; margin-bottom: 16px !important; }
+.post-template .main-content.tbi-ru p.tbi-ru-meta { font-family: var(--epcl-font-family) !important; font-size: 15px !important; line-height: 1.45 !important; color: #5f5647 !important; }
+.post-template .main-content.tbi-ru .tbi-ru-top:has(+ :not(.tbi-ru-mid):not(.tbi-ru-end)),
+.post-template .main-content.tbi-ru .tbi-ru-mid:has(+ :not(.tbi-ru-mid):not(.tbi-ru-end)) { border-bottom: 1px solid #e4dac6; border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; padding-bottom: 18px; }
+.post-template .main-content.tbi-ru :not(.tbi-ru-top):not(.tbi-ru-mid) + .tbi-ru-mid,
+.post-template .main-content.tbi-ru :not(.tbi-ru-top):not(.tbi-ru-mid) + .tbi-ru-end { border-top: 1px solid #e4dac6; border-top-left-radius: 14px; border-top-right-radius: 14px; padding-top: 18px; }
+.post-template .main-content.tbi-ru .tbi-ru-label { display: block; width: fit-content; background: #f3dcae; border-radius: 9px; padding: 7px 22px 6px; margin: 0 0 14px; color: #111; font-family: var(--epcl-font-family); font-size: 13px; line-height: 1.35; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.post-template .main-content.tbi-ru h2.tbi-ru-lead { font-size: 28px; line-height: 1.2; padding-top: 26px; padding-bottom: 8px; margin-top: 26px !important; }
+.post-template .main-content.tbi-ru h2.tbi-ru-free { padding-bottom: 12px; margin-top: 30px !important; }
+.post-template .main-content.tbi-ru h2.tbi-ru-free .tbi-ru-label { margin-bottom: 0; }
+.post-template .main-content.tbi-ru ul.tbi-ru-end { padding-left: 46px; font-family: var(--epcl-font-family); }
+.post-template .main-content.tbi-ru ul.tbi-ru-end li { font-family: var(--epcl-font-family); font-size: 16px; line-height: 1.5; }
+.post-template .main-content.tbi-ru ul.tbi-ru-end li + li { margin-top: 10px; }
+@media (max-width: 720px) {
+  .post-template .main-content.tbi-ru .tbi-ru-top, .post-template .main-content.tbi-ru .tbi-ru-mid, .post-template .main-content.tbi-ru .tbi-ru-end { padding-left: 18px; padding-right: 18px; }
+  .post-template .main-content.tbi-ru .tbi-ru-top { border-radius: 12px 12px 0 0; padding-top: 18px; }
+  .post-template .main-content.tbi-ru .tbi-ru-end { border-radius: 0 0 12px 12px; padding-bottom: 16px; }
+  .post-template .main-content.tbi-ru h2.tbi-ru-lead { font-size: 24px; }
+  .post-template .main-content.tbi-ru ul.tbi-ru-end { padding-left: 36px; }
+}
