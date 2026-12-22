@@ -333,12 +333,19 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2026-12-21 (late) the live theme is `edger-7-round47-roundup-cards`.** It is round 46 with text added to the
+- **As of 2026-12-21 (late) the live theme is `edger-7-round48-roundup-lead-photo`.** It is round 47 with §14 in
+  `assets/tbi/tbi-site.js` rewritten and a few rules added to the end of §17 in `assets/tbi/tbi-site.css`. A card now
+  holds everything that belongs to its heading: the lead pick's card has its details line, its photo and its whole
+  description, and the "Free this week" card has its photo and list. If the game banner or an ad lands in the middle of
+  a pick, the rest of that pick is moved up to its heading so the banner or ad follows the card. The script runs again
+  a few times after the page loads because the banner and ads arrive late. To undo: activate round 47, or round 46 for
+  no cards at all. What rounds 47 and 48 added is in `ghost/theme-rounds/`.
+- **Round 47** (`edger-7-round47-roundup-cards`) is round 46 with text added to the
   end of two files, `assets/tbi/tbi-site.css` (§17) and `assets/tbi/tbi-site.js` (§14): on a weekly roundup the lead
   pick, the "Free this week" list and every other pick are drawn as white, round-cornered cards, in the look of the What
   It's Like card. The script only adds classes and two labels; it moves nothing, so ads land where they did before, and a
   roundup is still plain headings and paragraphs in the editor. What was added is kept in `ghost/theme-rounds/`.
-  Known gap: when a photo sits between the "Free this week" line and its list, the list is left outside the card.
+  Round 48 closed the gap where a photo before the "Free this week" list left the list outside the card.
   To undo: activate round 46 again in Ghost. The 20 design settings were the same before and after.
   The Supabase edge function `theme-round` was an attempt to build rounds without a browser. Ghost does not let an API
   key read themes, so it cannot work and can be deleted; rounds are still built in a signed-in Ghost admin tab.
