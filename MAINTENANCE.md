@@ -261,6 +261,21 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   for its week. Los Angeles roundups need the hidden tag `#la` instead.
 - **The listings a roundup links to are kept for good.** See the next section.
 
+## The monthly roundup run (since 2026-12-21)
+
+- **What it is:** a scheduled Claude task, "TBI weekly roundups, monthly run", on the 15th of every month at 2:17 p.m.
+  Pacific through 2027. Each run writes and schedules the next two weeks that have no roundup, for San Francisco and for
+  Los Angeles, and adds any listings those stories need. Web only; it cannot email.
+- **Always in:** the galas, openings, performances and parties from "How to party like it's the Met Gala in San
+  Francisco" and Saul's other arts coverage, plus a matching Los Angeles list. Both lists are written into the task.
+- **No browser:** it reaches Ghost through the Supabase edge function `roundup-publish` (list, upload a picture from a
+  web address, make a draft, replace the body, schedule). Two SQL helpers call it without exposing the service key:
+  `roundup_publish(jsonb)` and `roundup_reply(request id)`. It only touches posts titled "What to do in San Francisco /
+  Los Angeles this week: ...".
+- **It needs** the Supabase connector to be usable by scheduled tasks without asking each time.
+- **To change what it does:** edit the task's instructions in Claude (Scheduled). To stop it: delete the task there.
+- Migration: `roundup_publish_helpers`. The function's source is in Supabase, not in this repo.
+
 ## Listings that stories link to are kept (since 2026-12-21)
 
 - **Why:** the crawler clears a listing out of Supabase 90 days after it ends (one delete at the end of every crawl, on
