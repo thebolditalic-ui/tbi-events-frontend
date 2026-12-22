@@ -333,7 +333,16 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2026-12-21 (late) the live theme is `edger-7-round48-roundup-lead-photo`.** It is round 47 with §14 in
+- **As of 2026-12-21 (late) the live theme is `edger-7-round49-roundup-one-card`.** It is round 48 with §14 in
+  `assets/tbi/tbi-site.js` rewritten again and a few rules added to the end of §17 in `assets/tbi/tbi-site.css`:
+  - "If you only do one thing" and "Free this week" are plain headings above their cards, like the day headings. The
+    script adds the first one as its own heading and leaves the pick's name as the card's title.
+  - Every card is one container. The pieces of a pick are kept next to each other on the page, so a card can no longer
+    come out as two overlapping boxes when the block at the top of the story or the game banner sat between them.
+  - Any pick's card takes its photo when the photo comes right after the details line, and the description after it.
+    A photo that comes after a pick's description is left between cards.
+  To undo: activate round 48, 47, or 46 (no cards). What each round added is in `ghost/theme-rounds/`.
+- **Round 48** (`edger-7-round48-roundup-lead-photo`) is round 47 with §14 in
   `assets/tbi/tbi-site.js` rewritten and a few rules added to the end of §17 in `assets/tbi/tbi-site.css`. A card now
   holds everything that belongs to its heading: the lead pick's card has its details line, its photo and its whole
   description, and the "Free this week" card has its photo and list. If the game banner or an ad lands in the middle of

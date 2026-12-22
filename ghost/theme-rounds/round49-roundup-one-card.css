@@ -1,0 +1,7 @@
+/* Round 49: "If you only do one thing" and "Free this week" are plain headings above their cards; a card can start with
+   a paragraph; a card made of a single piece is rounded on all four corners. */
+.post-template .main-content.tbi-ru .tbi-ru-top.tbi-ru-end { border-radius: 14px; padding-bottom: 20px; }
+.post-template .main-content.tbi-ru p.tbi-ru-top { padding-top: 20px; padding-bottom: 10px; }
+.post-template .main-content.tbi-ru h2.tbi-ru-lead { margin-top: 14px !important; padding-top: 24px; }
+.post-template .main-content.tbi-ru h2.tbi-ru-head { margin-bottom: 0; }
+@media (max-width: 720px) { .post-template .main-content.tbi-ru .tbi-ru-top.tbi-ru-end { border-radius: 12px; } }
