@@ -1,0 +1,71 @@
+/* Round 50 (2026-12-22), assets/tbi/tbi-site.css. Unlike rounds 47 to 49 this round edited rules in place:
+   four blocks were replaced. Each block below is the new text, under a note of what it replaced.
+   The script half of the round is round50-roundup-photos-bullets.js (the whole of section 14). */
+
+/* ---- 1. The theme's own list rule: lists are the size of the paragraphs. It replaced a rule that set them to 1.1rem.
+   Was:
+     /* Lists * /
+     .post-template .main-content ul,
+     .post-template .main-content ol {
+       margin-left: 2rem;
+       font-size: 1.1rem;
+     }
+   ---- */
+/* Lists: the same size as the story's paragraphs (they were 1.1rem until round 50, 2026-12-21). */
+.post-template .main-content ul,
+.post-template .main-content ol {
+  margin-left: 2rem;
+  font-size: 1.2rem;
+}
+/* The What It's Like facts card sets its own list type in §16. This keeps its list box the size it was. */
+.post-template .main-content .tbi-wil-card ul,
+.post-template .main-content .tbi-wil-card ol {
+  font-size: 1.1rem;
+  line-height: inherit;
+}
+
+/* ---- 2. The phone block: lists match the paragraphs there too, and the bullet dot moves down 2px. It replaced the block that only sized paragraphs.
+   Was:
+       .post-template .main-content p {
+         font-size: 1.18rem !important;
+         line-height: 1.65 !important;
+       }
+     }
+   ---- */
+  .post-template .main-content p {
+    font-size: 1.18rem !important;
+    line-height: 1.65 !important;
+  }
+  .post-template .main-content ul,
+  .post-template .main-content ol {
+    font-size: 1.18rem;
+    line-height: 1.65;
+  }
+  /* The theme's bullet dot, moved down 2px to sit on the taller line. The What It's Like card sets its own dot in §16,
+     further down this file, and that rule wins because it comes later. */
+  .post-template .main-content ul:not([class]) li::before {
+    top: 14px;
+  }
+}
+
+/* ---- 3. Section 17: a list inside a roundup card. It replaced three lines that set the list in the sans face at 16px.
+   Was:
+     .post-template .main-content.tbi-ru ul.tbi-ru-end { padding-left: 46px; font-family: var(--epcl-font-family); }
+     .post-template .main-content.tbi-ru ul.tbi-ru-end li { font-family: var(--epcl-font-family); font-size: 16px; line-height: 1.5; }
+     .post-template .main-content.tbi-ru ul.tbi-ru-end li + li { margin-top: 10px; }
+   ---- */
+/* Round 50: a list inside a card is set like any list in a story: same type and size as the description, small dot,
+   hanging indent. The class the script puts on the list switches off the theme's own bullet rule (it is written for
+   lists with no class), so the dot is drawn again here. */
+.post-template .main-content.tbi-ru ul.tbi-ru-mid, .post-template .main-content.tbi-ru ul.tbi-ru-end { padding-left: 40px; }
+.post-template .main-content.tbi-ru ol.tbi-ru-mid, .post-template .main-content.tbi-ru ol.tbi-ru-end { padding-left: 62px; }
+.post-template .main-content.tbi-ru ul.tbi-ru-mid li, .post-template .main-content.tbi-ru ul.tbi-ru-end li { position: relative; padding-left: 20px; list-style-type: none; }
+.post-template .main-content.tbi-ru ul.tbi-ru-mid li::before, .post-template .main-content.tbi-ru ul.tbi-ru-end li::before { content: ""; position: absolute; left: 0; top: 14px; width: 4px; height: 4px; background: var(--epcl-text-color); border-radius: 50%; }
+.post-template .main-content.tbi-ru ul.tbi-ru-mid li + li, .post-template .main-content.tbi-ru ul.tbi-ru-end li + li, .post-template .main-content.tbi-ru ol.tbi-ru-mid li + li, .post-template .main-content.tbi-ru ol.tbi-ru-end li + li { margin-top: 12px; }
+
+/* ---- 4. Section 17, phone block: the list's indent inside a card. It replaced one line that indented ul.tbi-ru-end by 36px.
+   Was:
+       .post-template .main-content.tbi-ru ul.tbi-ru-end { padding-left: 36px; }
+   ---- */
+  .post-template .main-content.tbi-ru ul.tbi-ru-mid, .post-template .main-content.tbi-ru ul.tbi-ru-end { padding-left: 18px; }
+  .post-template .main-content.tbi-ru ol.tbi-ru-mid, .post-template .main-content.tbi-ru ol.tbi-ru-end { padding-left: 40px; }

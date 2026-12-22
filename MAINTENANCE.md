@@ -259,6 +259,13 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 - **Getting a San Francisco roundup onto the homepage** works like any story: the Featured switch on in Ghost, and the tag
   Homepage Story among its tags (never the first one). It is first in Featured stories for 24 hours, then sits in the mix
   for its week. Los Angeles roundups need the hidden tag `#la` instead.
+- **Photos in a roundup.** In the Ghost editor, put a pick's photo right under its details line (the line with the
+  date · time · place). On the page each pick is a white card, and the photo shows inside its own card, between the
+  details line and the description. A photo put somewhere else still ends up in a card: the pick its caption names,
+  otherwise the pick right after it (theme round 50, below). To check any roundup:
+  `python3 tools/check-roundup-cards.py <its address>` (add `phone` for the phone layout). On 2026-12-22 the eight
+  scheduled roundups (Dec. 25 through Jan. 24) had their photos moved under the details lines in Ghost, block order
+  only; the four already published were left as written, and the theme places theirs.
 - **The listings a roundup links to are kept for good.** See the next section.
 
 ## The monthly roundup run (since 2026-12-21)
@@ -274,6 +281,8 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   Los Angeles this week: ...".
 - **It needs** the Supabase connector to be usable by scheduled tasks without asking each time.
 - **To change what it does:** edit the task's instructions in Claude (Scheduled). To stop it: delete the task there.
+- Its instructions do not say where in the story the photo goes (as of 2026-12-22). The theme puts the photo in the
+  right card either way; see "Photos in a roundup" above.
 - Migration: `roundup_publish_helpers`. The function's source is in Supabase, not in this repo.
 
 ## Listings that stories link to are kept (since 2026-12-21)
@@ -333,14 +342,34 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2026-12-21 (late) the live theme is `edger-7-round49-roundup-one-card`.** It is round 48 with §14 in
+- **As of 2026-12-22 the live theme is `edger-7-round50-roundup-photos-bullets`.** It is round 49 with §14 in
+  `assets/tbi/tbi-site.js` rewritten and four rules edited in `assets/tbi/tbi-site.css`:
+  - Every pick's photo is inside that pick's card, under the details line, wherever it sits in the editor. In order:
+    it is already under a details line; its caption or alt text names a pick; it sits between two picks, and goes with
+    the one after it unless its caption plainly talks about the one before; only one pick is next to it. Bookmark
+    cards, videos and galleries are not moved. Before this round 19 of the 32 event photos across the 12 roundups sat
+    outside their cards.
+  - A pick is the lead, or a small heading whose next paragraph is a details line (it has the " · " dots). A small
+    heading without one, such as a P.S. or a thank-you note at the foot of a story, is plain text again. Rounds 47 to
+    49 drew those as cards, with the first paragraph styled as a details line.
+  - All of a pick's paragraphs stay in its card when an ad lands among them. The script runs again the moment anything
+    is added to the story; it used to wait for fixed times after the page loaded, which could leave a card in two
+    pieces for a few seconds.
+  - **Lists everywhere:** bulleted and numbered lists in a story are the size of its paragraphs (they were a size
+    smaller: 1.1rem against 1.2rem). On phones they take the paragraphs' 1.18rem and line spacing, and the bullet dot
+    sits 2px lower to match. The What It's Like facts card keeps its own list type; its nine elements measured the
+    same before and after, on desktop and phone. A list inside a roundup card is set like any other list.
+  To undo: activate round 49. This round's files are `ghost/theme-rounds/round50-*`. `tools/ghost-theme-round.js` is
+  how a round is installed in a signed-in Ghost admin tab (it was rewritten from memory for each round before; use the
+  file). `tools/check-roundup-cards.py` checks the cards on any roundup.
+- **Round 49** (`edger-7-round49-roundup-one-card`) is round 48 with §14 in
   `assets/tbi/tbi-site.js` rewritten again and a few rules added to the end of §17 in `assets/tbi/tbi-site.css`:
   - "If you only do one thing" and "Free this week" are plain headings above their cards, like the day headings. The
     script adds the first one as its own heading and leaves the pick's name as the card's title.
   - Every card is one container. The pieces of a pick are kept next to each other on the page, so a card can no longer
     come out as two overlapping boxes when the block at the top of the story or the game banner sat between them.
   - Any pick's card takes its photo when the photo comes right after the details line, and the description after it.
-    A photo that comes after a pick's description is left between cards.
+    A photo that comes after a pick's description is left between cards (round 50 changed this).
   To undo: activate round 48, 47, or 46 (no cards). What each round added is in `ghost/theme-rounds/`.
 - **Round 48** (`edger-7-round48-roundup-lead-photo`) is round 47 with §14 in
   `assets/tbi/tbi-site.js` rewritten and a few rules added to the end of §17 in `assets/tbi/tbi-site.css`. A card now
@@ -424,6 +453,9 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 
 ## Health checks
 
+- 2026-12-22: After theme round 50, all 12 roundups (4 published, 8 scheduled) checked on desktop and phone: 32
+  event photos, each inside its own pick's card; no card in two pieces; no paragraph left outside its card. Bullets
+  match paragraph size on six stories checked live; the What It's Like card is unchanged.
 - 2026-12-21: Kept-listings scan switched on: the first run read 122 stories and 94 listing links, and kept 88
   listings. The guard for hand-set "More tickets & info" links went in the same day.
 - 2026-10-07 — Full audit. Render service up, 653 upcoming events, all four
