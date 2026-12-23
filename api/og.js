@@ -19,6 +19,24 @@ function ogImage(url) {
   return url;
 }
 
+// The picture a link preview shows (og:image and twitter:image). A listing's photo comes from the
+// venue's or ticket seller's own server, and some of those hand a preview fetcher something it
+// refuses: See Tickets (Great American Music Hall, The Chapel) labels its WebP files as form data,
+// which Meta's Sharing Debugger rejects as "Invalid Image Content Type", so Threads and Substack
+// showed the card with no picture (23 Dec 2026). Others send WebP or AVIF, or files thousands of
+// pixels wide. So every listing photo that is not on our own Ghost site goes through the wsrv.nl
+// converter, which returns a real JPEG at most 1200 pixels wide. That is the same free service the
+// Bluesky, Threads and LinkedIn posters already use. default=1 makes it send the fetcher on to the
+// original file if it cannot read it. Google's event data (JSON-LD) keeps the original address.
+// Anything that reads this tag must not wrap it in wsrv.nl a second time: the converter refuses
+// its own addresses (the LinkedIn poster skips them; the Bluesky poster falls back to the tag as is).
+function shareCardImage(url) {
+  if (!url || !/^https?:\/\//i.test(url)) return url;
+  if (url.indexOf('/content/images/') !== -1) return url;                 // our Ghost site: already a sized JPEG or the logo
+  if (/^https?:\/\/(wsrv\.nl|images\.weserv\.nl)\//i.test(url)) return url; // already converted
+  return 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=1200&we&output=jpg&q=82&default=1';
+}
+
 // Category-filter slugs (events.thebolditalic.com/<slug>) are list views,
 // not events. A bot crawling one should get a real category share card,
 // not the 'event not found' 404. slug -> display name.
@@ -94,6 +112,7 @@ module.exports = async function handler(req, res) {
     var title = event.title || 'Event';
     var ogTitle = title + ' — The Bold Italic Events';
     var image = ogImage(event.image_url || DEFAULT_IMAGE);
+    var shareImage = shareCardImage(image);
     var dateStr = formatDate(event.event_date);
     if (event.end_date && event.end_date > event.event_date) {
       dateStr += ' – ' + formatDate(event.end_date);
@@ -144,14 +163,14 @@ module.exports = async function handler(req, res) {
       + '<meta property="og:type" content="event">\n'
       + '<meta property="og:title" content="' + escapeHTML(title) + '">\n'
       + '<meta property="og:description" content="' + escapeHTML(metaDesc) + '">\n'
-      + '<meta property="og:image" content="' + escapeHTML(image) + '">\n'
+      + '<meta property="og:image" content="' + escapeHTML(shareImage) + '">\n'
       + '<meta property="og:url" content="' + escapeHTML(canonicalUrl) + '">\n'
       + '<meta property="og:site_name" content="The Bold Italic">\n'
       + '\n<!-- Twitter Card -->\n'
       + '<meta name="twitter:card" content="summary_large_image">\n'
       + '<meta name="twitter:title" content="' + escapeHTML(title) + '">\n'
       + '<meta name="twitter:description" content="' + escapeHTML(metaDesc) + '">\n'
-      + '<meta name="twitter:image" content="' + escapeHTML(image) + '">\n'
+      + '<meta name="twitter:image" content="' + escapeHTML(shareImage) + '">\n'
       + (jsonLd ? '\n<script type="application/ld+json">\n' + jsonLd + '\n</script>\n' : '')
       + '</head>\n'
       + '<body>\n'
