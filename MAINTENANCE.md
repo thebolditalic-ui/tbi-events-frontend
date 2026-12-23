@@ -24,6 +24,48 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
   looks up the slug, logs the click and redirects. If a donate address changes, update it in
   `vercel.json` and in `STATIC_LINKS` in that file.
 
+## Link previews of listings (checked 2026-12-23)
+
+Listing links first went out through the social queue on 21 Dec 2026. The previews looked wrong
+on LinkedIn, Threads and Substack. None of it came from retiring the middleware: Vercel's logs
+show every crawler (Meta, Substack, X, LinkedIn) and the Bluesky poster were sent to `api/og.js`
+and got the listing's own card. Three separate causes:
+
+- **The picture, for See Tickets venues.** A listing's photo lives on the venue's or ticket
+  seller's server. See Tickets (Great American Music Hall, The Chapel) sends WebP files labelled
+  as form data. Meta's Sharing Debugger rejects that as "Invalid Image Content Type", so Threads
+  and Substack drew the card with no picture. Fix: `shareCardImage` in `api/og.js` rewrites a
+  See Tickets address to ask their own image server for a JPEG at most 1200 pixels wide (the
+  address is a base64 request; we add `toFormat: jpeg`). Only `og:image` and `twitter:image` use
+  it. Google's event data keeps the original address. Every other photo host is left alone:
+  Meta accepted the WebP and AVIF photos we tried.
+- **Do not send card pictures through wsrv.nl.** Tried on 23 Dec and taken out after 7 minutes:
+  the converter's JPEGs look right to our own fetches, but Meta's debugger calls them corrupted
+  ("could not be processed as an image"). The posters may still use wsrv.nl to convert a
+  picture they upload themselves (LinkedIn and Bluesky do).
+- **LinkedIn never looks at the page.** Its API takes the title, text and thumbnail from us, so
+  the `linkedin` Supabase function reads the page itself. It used a browser-like name, got the
+  general events page, and cut the title "What's Happening in SF" at the apostrophe: the card
+  said "What" over the logo. Since 23 Dec 2026 (function version 8) it asks as `TBIBot`, the
+  name the Bluesky poster uses, which the bot rules above send to the listing's card. It also
+  reads titles up to the closing quote mark and turns codes like `&#x27;` back into characters
+  (story cards used to say "Facebook&#x27;s"). To check without posting, call the function with
+  `dry_run: true` from the admin Social page: it returns the card it would send.
+- **Threads posts before Meta has read a new link.** The `threads` function publishes as soon
+  as Threads says the post is ready. For a link Meta has never seen, the card is drawn with
+  whatever Meta has by then: nothing on 21 Dec (bare address), the title only on 23 Dec. Hours
+  later Meta's debugger shows the full card. Not fixed yet (waiting on Saul): a fix can only be
+  proven with a real post. Reading a link in Meta's Sharing Debugger beforehand should have
+  the same effect, but that is unproven; the 30 Dec and 1 Jan listings were read there on
+  23 Dec, so those two posts are the test.
+
+Posts already out keep the card they were posted with. Fixing a card means deleting the post
+and posting it again.
+
+To check a preview: Vercel > Logs, search the listing's address (the last hour only on this
+plan) to see who asked and what they were sent, and Meta's Sharing Debugger for what Meta kept.
+The debugger also takes a bare picture address, which is the quickest test of a photo host.
+
 ## The ad store (since 2026-12-14)
 
 - **Where buyers go:** https://www.thebolditalic.com/advertise/. That's a page in Ghost (slug `advertise`) holding one
