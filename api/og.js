@@ -19,6 +19,31 @@ function ogImage(url) {
   return url;
 }
 
+// The picture a link preview shows (og:image and twitter:image). Listings from See Tickets (Great
+// American Music Hall, The Chapel) carry a photo address that is really a request to See Tickets'
+// image server: base64 of {"bucket","key","edits"}. The edits the venue pages use return a WebP
+// file labelled "application/x-www-form-urlencoded" to anything that is not a browser. Meta's
+// Sharing Debugger calls that "Invalid Image Content Type", so Threads and Substack drew the card
+// with no picture (23 Dec 2026). Asking the same server for the same photo with toFormat "jpeg"
+// returns a real JPEG labelled image/jpeg, so the card asks for that instead. Every other photo
+// address is passed through untouched, and Google's event data (JSON-LD) keeps the original.
+// Do NOT route card pictures through wsrv.nl: Meta's Sharing Debugger rejects everything from
+// that converter ("could not be processed as an image"). Tried and taken back out 23 Dec 2026.
+function shareCardImage(url) {
+  var m = /^https:\/\/prod-images\.seetickets\.us\/([A-Za-z0-9+\/_-]+=*)$/.exec(url || '');
+  if (!m) return url;
+  try {
+    var asked = JSON.parse(Buffer.from(m[1], 'base64').toString('utf8'));
+    if (!asked || typeof asked.bucket !== 'string' || typeof asked.key !== 'string') return url;
+    var want = { bucket: asked.bucket, key: asked.key, edits: { resize: { width: 1200, withoutEnlargement: true }, toFormat: 'jpeg' } };
+    var b64 = Buffer.from(JSON.stringify(want), 'utf8').toString('base64');
+    if (/[+\/]/.test(b64)) return url; // would need escaping in a web address; keep the original
+    return 'https://prod-images.seetickets.us/' + b64;
+  } catch (e) {
+    return url;
+  }
+}
+
 // Category-filter slugs (events.thebolditalic.com/<slug>) are list views,
 // not events. A bot crawling one should get a real category share card,
 // not the 'event not found' 404. slug -> display name.
@@ -94,6 +119,7 @@ module.exports = async function handler(req, res) {
     var title = event.title || 'Event';
     var ogTitle = title + ' — The Bold Italic Events';
     var image = ogImage(event.image_url || DEFAULT_IMAGE);
+    var shareImage = shareCardImage(image);
     var dateStr = formatDate(event.event_date);
     if (event.end_date && event.end_date > event.event_date) {
       dateStr += ' – ' + formatDate(event.end_date);
@@ -144,14 +170,14 @@ module.exports = async function handler(req, res) {
       + '<meta property="og:type" content="event">\n'
       + '<meta property="og:title" content="' + escapeHTML(title) + '">\n'
       + '<meta property="og:description" content="' + escapeHTML(metaDesc) + '">\n'
-      + '<meta property="og:image" content="' + escapeHTML(image) + '">\n'
+      + '<meta property="og:image" content="' + escapeHTML(shareImage) + '">\n'
       + '<meta property="og:url" content="' + escapeHTML(canonicalUrl) + '">\n'
       + '<meta property="og:site_name" content="The Bold Italic">\n'
       + '\n<!-- Twitter Card -->\n'
       + '<meta name="twitter:card" content="summary_large_image">\n'
       + '<meta name="twitter:title" content="' + escapeHTML(title) + '">\n'
       + '<meta name="twitter:description" content="' + escapeHTML(metaDesc) + '">\n'
-      + '<meta name="twitter:image" content="' + escapeHTML(image) + '">\n'
+      + '<meta name="twitter:image" content="' + escapeHTML(shareImage) + '">\n'
       + (jsonLd ? '\n<script type="application/ld+json">\n' + jsonLd + '\n</script>\n' : '')
       + '</head>\n'
       + '<body>\n'
