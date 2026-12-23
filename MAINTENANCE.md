@@ -533,6 +533,14 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 - **Helper tables from the pulls** can stay or go: `fb_posts_history`, `ig_posts_history`, `social_history_raw`,
   `social_history_jobs`, `fb_history_job`, `ig_history_job`, `fb_history_view_reqs`. The page does not read them.
 
+## The B logo in the Custom post builder (since 2026-12-23)
+
+- **Where:** admin Social page, Post, Image / Video, Custom post (`social.html`). The circle is drawn by `drawTbiB` from
+  `TBI_B_PATH`, a trace of Saul's `TBI_B.png` on a 1000 x 1000 square. Red (`#ff003a`, the default) or black, per photo.
+- It does not read the icon saved in the browser (`ig_tbi_b64`) or `site-assets/tbi-mark.png`. The other builders (From a
+  story, Collage, Reel, Joke card) are separate code and still show the old "TBI" lettering.
+- **Ombre opacity** (`textBox.ombreOp`, 0 to 1, default 1) scales the ombre's color only, never the text.
+
 ## Health checks
 
 - 2026-12-22: **The scheduled refresh call was refused twice, at 08:00 and 16:00 UTC.** `tbi-events-crawl` fired both

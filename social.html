@@ -541,7 +541,7 @@ p.sub{color:#8a8178;font-size:13px;margin:0 0 18px;line-height:1.5;max-width:70c
       </div><!-- /ig-view-story -->
 
       <div class="ig-view active" id="ig-view-custom">
-      <p class="sub" style="margin-top:4px">A blank slate. Upload your own image &mdash; or several for a carousel &mdash; optionally drop the red TBI circle on top, write or AI-draft the caption. No black box, no badge unless you add them.</p>
+      <p class="sub" style="margin-top:4px">A blank slate. Upload your own image &mdash; or several for a carousel &mdash; optionally drop the TBI circle on top, write or AI-draft the caption. No black box, no badge unless you add them.</p>
       <div class="ig-grid">
         <div class="ig-stage">
           <canvas id="cp-card" width="1080" height="1350"></canvas>
@@ -571,11 +571,12 @@ p.sub{color:#8a8178;font-size:13px;margin:0 0 18px;line-height:1.5;max-width:70c
             <div class="ig-hint">4:5 (tallest) through 1.91:1 (widest) post to your grid; every photo in a carousel shares the ratio. Pick <b>9:16</b> to compose an Instagram <b>Story</b> &mdash; the Post and Send buttons switch to Story mode (one photo).</div>
           </div></div>
           <div id="cp-coverwrap"></div>
-          <div class="set-group"><h3>4 &middot; Red TBI circle</h3><div class="ig-body">
-            <div class="ig-toggle">Show red &ldquo;TBI&rdquo; circle<label class="switch"><input type="checkbox" id="cp-tbi" checked><span class="slider-sw"></span></label></div>
+          <div class="set-group"><h3>4 &middot; TBI circle</h3><div class="ig-body">
+            <div class="ig-toggle">Show TBI circle<label class="switch"><input type="checkbox" id="cp-tbi" checked><span class="slider-sw"></span></label></div>
+            <div class="ig-fld">Color<div class="ig-seg" id="cp-tbicolor"><button data-c="red" class="on">Red</button><button data-c="black">Black</button></div></div>
             <div class="ig-fld">Corner<div class="ig-seg" id="cp-tbipos"><button data-pos="tl">TL</button><button data-pos="tr" class="on">TR</button><button data-pos="bl">BL</button><button data-pos="br">BR</button></div></div>
             <div class="ig-fld">Size <span class="val" id="cp-tbiscaleVal">70%</span><input type="range" id="cp-tbiscale" min="40" max="220" value="70"></div>
-            <div class="ig-hint">Uses the TBI icon you loaded on the Instagram tab if there is one, otherwise the drawn circle. Applied to every photo in a carousel.</div>
+            <div class="ig-hint">The B logo from the website and social accounts. In a carousel, color, corner and size are set photo by photo.</div>
           </div></div>
           <div id="cp-tbwrap"></div>
           <div class="set-group"><h3>5 &middot; Caption</h3><div class="ig-body">
@@ -2341,6 +2342,16 @@ function igBoot(){
   (async function(){ try{ await Promise.all([document.fonts.load('400 120px "Permanent Marker"'), document.fonts.load('italic 800 60px "Playfair Display"'), document.fonts.load('400 40px "Georgia"')]); }catch(e){} render(); })();
   document.fonts.ready.then(render);
 }
+// ===== The B logo (Dec 2026), traced from TBI_B.png on a 1000x1000 square. The circle is that square cropped round, the way the social accounts show it. =====
+var TBI_B_COLORS={ red:'#ff003a', black:'#000000' };
+var TBI_B_PATH='M297 910C296 910 294 909 292 910C290 910 288 909 285 905C282 902 279 900 276 899C266 897 253 882 248 865C245 853 247 814 254 773C256 764 258 751 259 744C259 737 261 730 262 728C263 726 264 723 264 720C264 717 266 708 271 686C272 681 274 672 274 668C275 663 277 655 279 651C280 646 282 638 283 634C284 629 285 621 287 617C288 613 290 605 291 601C292 596 295 582 298 569C302 557 304 546 304 546C304 546 297 547 289 548C270 550 264 550 256 548C250 547 237 535 237 530C237 528 235 525 229 522C220 516 211 504 211 500C211 498 210 497 209 496C207 493 207 490 209 486C211 484 213 484 235 484C259 483 283 482 308 478C322 476 322 476 324 471C325 469 326 465 327 464C328 463 329 460 329 458C329 456 330 450 331 445C333 440 336 430 338 421C340 413 344 400 347 392C349 384 351 375 351 373C351 368 354 360 356 361C356 361 357 359 358 355C359 352 359 349 359 349C358 349 358 347 358 346C367 304 371 291 373 289C374 289 374 285 374 282C374 278 375 273 377 271C378 268 379 262 380 256C381 251 382 242 384 236C385 230 386 221 387 216C387 208 388 207 391 206C396 204 396 204 397 208C398 210 399 211 400 211C403 210 404 213 406 231C409 264 408 305 403 346C402 354 401 364 400 371C399 377 397 392 396 405C394 418 392 429 392 431C392 432 392 434 391 435C390 438 388 452 390 451C392 450 393 453 392 458C391 464 391 464 414 459C444 453 526 427 535 421C538 419 542 417 544 416C552 414 596 390 616 377C681 333 722 264 711 218C702 183 667 158 610 146C584 141 579 140 556 139C544 139 534 138 532 138C531 137 528 137 527 138C522 141 506 143 503 142C500 141 486 143 463 148C457 149 449 151 445 151C441 151 437 152 436 153C433 156 424 159 419 159C417 159 414 159 412 160C411 162 400 166 389 170C348 185 297 207 290 214C288 215 284 218 280 220C262 230 228 256 228 260C228 263 218 277 212 283C210 285 208 288 208 289C208 289 207 291 207 291C207 294 201 298 199 298C198 297 197 299 196 302C194 308 191 309 192 304C192 301 188 299 186 302C185 304 183 303 183 299C184 294 182 294 180 300C172 314 171 315 169 313C165 309 161 323 165 330C167 335 167 340 164 336C162 332 161 335 163 340C164 346 164 346 157 345C146 344 139 341 139 337C139 335 137 333 136 332C133 330 132 322 134 317C136 314 136 313 137 314C139 317 141 312 143 302C144 298 146 292 147 289C149 284 153 275 162 247C164 244 166 240 167 238C172 234 176 224 172 227C170 229 170 221 173 215C180 200 215 166 247 144C275 124 347 87 357 87C358 87 362 85 367 83C371 81 377 79 380 79C388 79 399 76 398 74C397 73 399 73 402 73C405 73 407 72 408 71C408 71 411 70 413 70C416 70 419 69 420 68C421 67 422 67 424 66C425 66 428 65 430 65C433 64 436 63 438 64C440 64 442 64 444 63C446 61 455 59 456 60C456 61 460 61 464 60C468 59 474 59 478 59C482 59 483 58 481 57C480 56 481 56 485 56C488 56 492 56 494 55C496 55 508 55 521 56C551 56 543 58 490 62C475 63 459 68 466 69C472 70 471 70 454 74C448 75 440 77 435 79C430 80 424 82 420 82C417 82 411 84 408 86C404 87 400 88 398 88C396 88 393 88 391 90C388 91 380 95 371 98C363 102 355 105 352 106C350 108 348 109 347 109C344 109 318 122 321 123C322 123 325 122 328 120C330 118 334 117 335 117C337 117 339 116 341 114C342 113 345 111 346 111C349 111 352 110 371 101C380 97 388 94 393 94C395 94 399 93 402 92C405 90 408 89 409 89C410 90 413 89 416 88C424 85 439 80 446 79C449 79 455 77 458 76C461 74 466 73 470 73C474 73 478 72 481 72C483 71 489 70 495 69C501 69 506 68 507 68C515 63 588 69 604 76C607 77 611 79 613 79C618 79 637 91 662 110C751 180 789 275 757 349C753 359 740 379 737 381C736 381 732 386 727 392C715 407 701 420 683 431C679 434 673 438 670 440C668 442 660 447 654 451C640 458 640 459 649 461C652 461 660 464 667 467C674 469 680 471 680 471C685 471 723 491 732 498C737 502 746 509 752 513C762 521 777 537 790 556C793 559 796 563 797 564C801 568 805 574 805 578C805 580 807 584 809 587C811 590 813 593 813 594C813 595 813 597 814 598C819 608 827 644 826 654C826 657 826 665 826 671C826 715 786 761 731 784C725 786 719 788 718 789C716 791 713 792 711 792C708 792 705 793 703 795C701 796 695 798 689 799C684 800 676 802 673 804C669 805 664 806 660 807C657 807 653 808 651 809C649 810 643 811 637 812C631 812 625 813 623 814C621 817 590 821 562 822C555 822 549 823 549 824C548 825 545 826 541 825C537 825 527 825 519 826C490 830 451 827 451 821C451 818 443 817 428 817C416 816 411 814 411 807C411 805 410 802 409 800C405 795 405 791 409 787C413 784 413 784 410 778C404 765 407 763 441 762C456 762 473 761 480 760C487 759 496 759 502 759C507 759 514 758 519 757C532 755 555 751 561 751C569 750 602 743 608 741C610 740 613 740 615 739C617 739 621 738 624 737C640 732 654 727 656 727C665 727 723 695 741 680C804 627 778 563 679 531C671 529 661 526 656 524C651 523 647 522 646 522C645 522 641 522 636 521C627 518 585 513 571 512C547 511 534 509 541 507C542 506 535 506 524 507C511 507 502 508 500 509C498 510 489 513 481 514C473 516 464 518 462 519C458 520 447 522 419 527C410 529 402 530 401 531C401 531 396 532 390 533C377 534 377 534 370 562C364 586 361 599 357 614C355 619 354 624 354 626C354 629 353 636 351 642C349 648 345 664 342 676C339 689 336 700 335 701C335 702 335 703 336 703C337 704 335 713 333 714C332 715 331 717 331 720C331 723 330 726 330 727C329 727 328 732 328 736C327 741 326 748 325 752C325 756 324 761 324 762C323 764 323 767 322 770C321 773 319 784 317 796C316 807 314 819 313 821C313 824 312 828 313 830C313 833 312 834 312 834C311 834 310 836 311 839C311 841 311 844 311 845C309 849 306 874 306 890C306 907 301 917 297 910ZM280 890C280 890 279 887 277 885C276 883 274 880 273 878C272 876 272 876 272 878C271 881 277 891 279 891C279 891 280 891 280 890ZM255 161C264 155 263 156 262 155C262 154 247 164 247 165C247 166 249 165 255 161ZM289 141C293 138 302 132 305 130C307 128 288 138 284 141C280 144 284 143 289 141Z';
+var _tbiBPath=null;
+function drawTbiB(c, cx, cy, D, color){
+  if(!_tbiBPath) _tbiBPath=new Path2D(TBI_B_PATH);
+  c.save(); c.translate(cx-D/2, cy-D/2); c.scale(D/1000, D/1000);
+  c.beginPath(); c.arc(500,500,500,0,Math.PI*2); c.fillStyle=TBI_B_COLORS[color]||TBI_B_COLORS.red; c.fill();
+  c.fillStyle='#ffffff'; c.fill(_tbiBPath,'evenodd'); c.restore();
+}
 // ===== Shared text-box overlay (header + hairline + body; floating or full-bleed) =====
 function tbFontStack(name){
   if(name==='EdsMarket') return '"EdsMarket", "Permanent Marker", cursive';
@@ -2361,7 +2372,7 @@ function tbWrap(c, text, maxW){
   return out;
 }
 function defaultTextBox(){
-  return { on:false, mode:'float', fade:0.5, bg:'#ffffff', bgOn:true, yPos:0.5, xPos:0, widthFrac:0.88, radius:14,
+  return { on:false, mode:'float', fade:0.5, ombreOp:1, bg:'#ffffff', bgOn:true, yPos:0.5, xPos:0, widthFrac:0.88, radius:14,
     header:{ text:'', font:'EdsMarket', color:'#141414', size:0.050, lh:1.04, on:true, align:'left', offX:0 },
     hairlineOn:true, hairlineColor:'#d8d2c8',
     body:{ text:'', font:'Georgia', color:'#2a2a2a', size:0.030, lh:1.45, on:true } };
@@ -2399,8 +2410,8 @@ function drawTextBox(c, W, H, tb){
   if(tb.bgOn!==false){
     var _col=tb.bg||'#ffffff';
     if(ombre){
-      var _oh=(tb.fade==null?0.5:tb.fade), _gTop=Math.round(H*(1-_oh));
-      var _g=c.createLinearGradient(0,_gTop,0,H); _g.addColorStop(0,tbRgba(_col,0)); _g.addColorStop(0.55,tbRgba(_col,1)); _g.addColorStop(1,tbRgba(_col,1));
+      var _oh=(tb.fade==null?0.5:tb.fade), _gTop=Math.round(H*(1-_oh)), _op=(tb.ombreOp==null?1:tb.ombreOp);
+      var _g=c.createLinearGradient(0,_gTop,0,H); _g.addColorStop(0,tbRgba(_col,0)); _g.addColorStop(0.55,tbRgba(_col,_op)); _g.addColorStop(1,tbRgba(_col,_op));
       c.fillStyle=_g; c.fillRect(0,_gTop,W,H-_gTop);
     }
     else if(bleed){ c.fillStyle=_col; c.fillRect(boxX,boxY,boxW,boxH); }
@@ -2524,7 +2535,7 @@ function tbPanelHTML(p, withOmbre){
   return '<div class="set-group"><h3>Text box (optional)</h3><div class="ig-body">'
     +'<div class="ig-toggle">Show text box<label class="switch"><input type="checkbox" id="'+p+'-on"><span class="slider-sw"></span></label></div>'
     +'<div class="ig-fld">Style<div class="ig-seg" id="'+p+'-mode"><button data-m="float" class="on">Floating</button><button data-m="bleed">Full-bleed</button>'+(withOmbre?'<button data-m="ombre">Ombr&eacute;</button>':'')+'</div></div>'
-    +(withOmbre?'<div class="ig-fld" id="'+p+'-faderow" style="display:none">Ombr&eacute; height <span class="val" id="'+p+'-fadeVal">50%</span><input type="range" id="'+p+'-fade" min="25" max="85" value="50"></div>':'')
+    +(withOmbre?'<div class="ig-fld" id="'+p+'-faderow" style="display:none">Ombr&eacute; height <span class="val" id="'+p+'-fadeVal">50%</span><input type="range" id="'+p+'-fade" min="25" max="85" value="50"></div><div class="ig-fld" id="'+p+'-oprow" style="display:none">Ombr&eacute; opacity <span class="val" id="'+p+'-opVal">100%</span><input type="range" id="'+p+'-op" min="0" max="100" value="100"></div>':'')
     +'<div class="ig-toggle">Box background fill<label class="switch"><input type="checkbox" id="'+p+'-bgon" checked><span class="slider-sw"></span></label></div>'
     +'<div class="ig-fld">Box color<input type="color" id="'+p+'-bg" value="#ffffff" class="tb-color"></div>'
     +'<div class="ig-fld">Vertical position <span class="val" id="'+p+'-yVal">middle</span><input type="range" id="'+p+'-y" min="0" max="100" value="50"></div>'
@@ -2549,13 +2560,14 @@ function tbPanelHTML(p, withOmbre){
     +'<div class="ig-fld">Body line height <span class="val" id="'+p+'-blhVal">1.45</span><input type="range" id="'+p+'-blh" min="100" max="220" value="145"></div>'
     +'</div></div>';
 }
-function tbSyncModeRows(p, mode){ mode=mode||'float'; var f=(mode==='float'); var xr=document.getElementById(p+'-xrow'), wr=document.getElementById(p+'-wrow'), fr=document.getElementById(p+'-faderow'); if(xr) xr.style.display=f?'':'none'; if(wr) wr.style.display=f?'':'none'; if(fr) fr.style.display=(mode==='ombre')?'':'none'; }
+function tbSyncModeRows(p, mode){ mode=mode||'float'; var f=(mode==='float'); var xr=document.getElementById(p+'-xrow'), wr=document.getElementById(p+'-wrow'), fr=document.getElementById(p+'-faderow'), or=document.getElementById(p+'-oprow'); if(xr) xr.style.display=f?'':'none'; if(wr) wr.style.display=f?'':'none'; if(fr) fr.style.display=(mode==='ombre')?'':'none'; if(or) or.style.display=(mode==='ombre')?'':'none'; }
 function syncTB(p, tb){
   function S(id){ return document.getElementById(p+'-'+id); }
   if(!tb) return;
   S('on').checked=!!tb.on;
   document.querySelectorAll('#'+p+'-mode button').forEach(function(b){ b.classList.toggle('on', b.dataset.m===(tb.mode||'float')); });
   if(S('fade')){ var fv=Math.round((tb.fade==null?0.5:tb.fade)*100); S('fade').value=fv; if(S('fadeVal')) S('fadeVal').textContent=fv+'%'; }
+  if(S('op')){ var ov=Math.round((tb.ombreOp==null?1:tb.ombreOp)*100); S('op').value=ov; if(S('opVal')) S('opVal').textContent=ov+'%'; }
   S('bgon').checked=tb.bgOn!==false; S('bg').value=tb.bg||'#ffffff';
   var yv=Math.round((tb.yPos==null?0.5:tb.yPos)*100); S('y').value=yv; S('yVal').textContent=yv<34?'top':(yv>66?'bottom':'middle');
   var xv=Math.round((tb.xPos==null?0:tb.xPos)*100); S('x').value=xv; S('xVal').textContent=xv===0?'center':(xv<0?'left':'right');
@@ -2582,6 +2594,7 @@ function wireTB(p, getTB, rerender){
   S('x').oninput=function(e){ var t=getTB(); if(!t) return; var v=+e.target.value; t.xPos=v/100; S('xVal').textContent=v===0?'center':(v<0?'left':'right'); up(); };
   S('w').oninput=function(e){ var t=getTB(); if(!t) return; var v=+e.target.value; t.widthFrac=v/100; S('wVal').textContent=v+'%'; up(); };
   if(S('fade')) S('fade').oninput=function(e){ var t=getTB(); if(!t) return; var v=+e.target.value; t.fade=v/100; if(S('fadeVal')) S('fadeVal').textContent=v+'%'; up(); };
+  if(S('op')) S('op').oninput=function(e){ var t=getTB(); if(!t) return; var v=+e.target.value; t.ombreOp=v/100; if(S('opVal')) S('opVal').textContent=v+'%'; up(); };
   S('hon').onchange=function(e){ var t=getTB(); if(t){ t.header.on=e.target.checked; up(); } };
   S('htext').oninput=function(e){ var t=getTB(); if(t){ t.header.text=e.target.value; up(); } };
   S('hfont').onchange=function(e){ var t=getTB(); if(t){ t.header.font=e.target.value; up(); } };
@@ -2605,17 +2618,13 @@ var cpReady=false;
 function initCP(){ if(cpReady) return; cpReady=true; cpBoot(); }
 function cpBoot(){
   var canvas=$('#cp-card'), ctx=canvas.getContext('2d');
-  var st={ imgs:[], sel:0, W:1080, H:1350, fit:'cover', bg:'#ffffff', tbiCircle:true, tbiCirclePos:'tr', tbiScale:0.7, tbiImg:null, tbiCircleColor:'#f5333f' };
-  try{ var _is=localStorage.getItem('ig_tbi_b64')||TBI_MARK_URL; var _im=new Image(); _im.crossOrigin='anonymous'; _im.onload=function(){ st.tbiImg=_im; cpRender(); }; _im.src=_is; }catch(e){}
-  function cpFont(){ try{ return document.fonts.check('400 40px "EdsMarket"')?'EdsMarket':'Permanent Marker'; }catch(e){ return 'Permanent Marker'; } }
+  var st={ imgs:[], sel:0, W:1080, H:1350, fit:'cover', bg:'#ffffff', tbiCircle:true, tbiCirclePos:'tr', tbiScale:0.7 };
   function paintCircle(c,o,W,H){
     if(!o || !o.tbiCircle) return;
     var pos=o.tbiCirclePos||'tr', sc=(o.tbiScale==null?0.7:o.tbiScale);
     var D=W*0.115*(sc||1), M=W*0.045, rr=D/2, top=M+rr, bot=H-M-rr, left=M+rr, right=W-M-rr, cx, cyc;
     if(pos==='tl'){cx=left;cyc=top;} else if(pos==='bl'){cx=left;cyc=bot;} else if(pos==='br'){cx=right;cyc=bot;} else {cx=right;cyc=top;}
-    if(st.tbiImg){ c.drawImage(st.tbiImg,cx-rr,cyc-rr,D,D); }
-    else { c.beginPath(); c.arc(cx,cyc,rr,0,Math.PI*2); c.fillStyle=st.tbiCircleColor; c.fill();
-      c.fillStyle='#fff'; c.font='400 '+Math.round(D*0.40)+'px "'+cpFont()+'", Arial, sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('TBI',cx,cyc+D*0.04); }
+    drawTbiB(c,cx,cyc,D,o.tbiColor);
   }
   function cpDrawPhoto(c,o,x,y,w,h){
     c.fillStyle=st.bg; c.fillRect(x,y,w,h);
@@ -2642,7 +2651,7 @@ function cpBoot(){
     var cnt=$('#cp-count'); cnt.textContent = st.imgs.length ? (st.imgs.length+' photo'+(st.imgs.length>1?'s':'')+(st.imgs.length>1?' - posts as a carousel':' - posts as a single')) : 'No photos yet.';
     var ord=$('#cp-order'); if(st.imgs.length>1){ ord.style.display='flex'; $('#cp-sel-label').textContent='Photo '+(st.sel+1)+' of '+st.imgs.length; $('#cp-left').disabled=(st.sel===0); $('#cp-right').disabled=(st.sel===st.imgs.length-1); } else { ord.style.display='none'; }
   }
-  function syncSliders(){ var o=st.imgs[st.sel]; var pv=o?Math.round((o.posY||0)*100):0, pxv=o?Math.round((o.posX||0)*100):0, zv=o?Math.round((o.zoom||1)*100):100; $('#cp-pos').value=pv; $('#cp-posVal').textContent=pv===0?'center':(pv<0?'higher':'lower'); $('#cp-posx').value=pxv; $('#cp-posxVal').textContent=pxv===0?'center':(pxv<0?'left':'right'); $('#cp-zoom').value=zv; $('#cp-zoomVal').textContent=zv+'%'; var tcb=$('#cp-tbi'); if(tcb) tcb.checked=o?(o.tbiCircle!==false):true; var scv=o?Math.round((o.tbiScale==null?0.7:o.tbiScale)*100):70; var ts=$('#cp-tbiscale'); if(ts) ts.value=scv; var tsv=$('#cp-tbiscaleVal'); if(tsv) tsv.textContent=scv+'%'; var cpos=o?(o.tbiCirclePos||'tr'):'tr'; document.querySelectorAll('#cp-tbipos button').forEach(function(b){ b.classList.toggle('on', b.dataset.pos===cpos); }); syncCover('cpcov', o?o.cover:null); syncTB('cptb', o?o.textBox:null); }
+  function syncSliders(){ var o=st.imgs[st.sel]; var pv=o?Math.round((o.posY||0)*100):0, pxv=o?Math.round((o.posX||0)*100):0, zv=o?Math.round((o.zoom||1)*100):100; $('#cp-pos').value=pv; $('#cp-posVal').textContent=pv===0?'center':(pv<0?'higher':'lower'); $('#cp-posx').value=pxv; $('#cp-posxVal').textContent=pxv===0?'center':(pxv<0?'left':'right'); $('#cp-zoom').value=zv; $('#cp-zoomVal').textContent=zv+'%'; var tcb=$('#cp-tbi'); if(tcb) tcb.checked=o?(o.tbiCircle!==false):true; var scv=o?Math.round((o.tbiScale==null?0.7:o.tbiScale)*100):70; var ts=$('#cp-tbiscale'); if(ts) ts.value=scv; var tsv=$('#cp-tbiscaleVal'); if(tsv) tsv.textContent=scv+'%'; var cpos=o?(o.tbiCirclePos||'tr'):'tr'; document.querySelectorAll('#cp-tbipos button').forEach(function(b){ b.classList.toggle('on', b.dataset.pos===cpos); }); var ccol=o?(o.tbiColor||'red'):'red'; document.querySelectorAll('#cp-tbicolor button').forEach(function(b){ b.classList.toggle('on', b.dataset.c===ccol); }); syncCover('cpcov', o?o.cover:null); syncTB('cptb', o?o.textBox:null); }
   function selectImg(i){ st.sel=i; syncSliders(); renderThumbs(); cpRender(); }
   function removeImg(i){ var o=st.imgs[i]; if(o&&o.url){ try{URL.revokeObjectURL(o.url);}catch(e){} } st.imgs.splice(i,1); if(st.sel>=st.imgs.length) st.sel=Math.max(0,st.imgs.length-1); syncSliders(); renderThumbs(); cpRender(); }
   function flashCount(msg){ var c=$('#cp-count'), old=c.textContent; c.textContent=msg; setTimeout(function(){ renderThumbs(); },1800); }
@@ -2672,6 +2681,7 @@ function cpBoot(){
   $('#cp-tbi').onchange=function(e){ var o=st.imgs[st.sel]; if(o){ o.tbiCircle=e.target.checked; cpRender(); } };
   $('#cp-tbiscale').oninput=function(e){ var o=st.imgs[st.sel]; if(o){ o.tbiScale=e.target.value/100; } $('#cp-tbiscaleVal').textContent=e.target.value+'%'; cpRender(); };
   document.querySelectorAll('#cp-tbipos button').forEach(function(b){ b.onclick=function(){ var o=st.imgs[st.sel]; if(!o) return; document.querySelectorAll('#cp-tbipos button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); o.tbiCirclePos=b.dataset.pos; cpRender(); }; });
+  document.querySelectorAll('#cp-tbicolor button').forEach(function(b){ b.onclick=function(){ var o=st.imgs[st.sel]; if(!o) return; document.querySelectorAll('#cp-tbicolor button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); o.tbiColor=b.dataset.c; cpRender(); }; });
   $('#cp-left').onclick=function(){ if(st.sel<=0) return; var a=st.imgs, t=a[st.sel-1]; a[st.sel-1]=a[st.sel]; a[st.sel]=t; st.sel--; renderThumbs(); cpRender(); };
   $('#cp-right').onclick=function(){ if(st.sel>=st.imgs.length-1) return; var a=st.imgs, t=a[st.sel+1]; a[st.sel+1]=a[st.sel]; a[st.sel]=t; st.sel++; renderThumbs(); cpRender(); };
   $('#cp-cap-copy').onclick=function(){ navigator.clipboard.writeText($('#cp-caption').value||''); var b=$('#cp-cap-copy'); b.textContent='Copied '+CK; setTimeout(function(){b.textContent='Copy caption';},1400); };
