@@ -1316,10 +1316,17 @@
     'Film & Media': 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&h=600&fit=crop',
     'Events': 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&h=600&fit=crop',
   };
+  /* The holiday page, /holiday/ (also /holidays/): only listings with holiday = true in the events table. Nothing on
+     the site links to it; Saul hands the link out. Its pill shows only on that page. See MAINTENANCE.md.
+     San Francisco only: tools/build-la.js turns it off in la.html. */
+  var HOLIDAY_PAGE = true;
+  CATEGORY_COLORS['holiday'] = '#eba0ac';
   /* Category <-> URL-slug maps for shareable filter links (e.g. /lgbtq). */
   var CATEGORY_SLUGS = { 'Music':'music','Comedy':'comedy','Art & Culture':'art-culture','Art':'art','Food & Drink':'food-drink','Festivals':'festivals','Sports & Recreation':'sports-recreation','Nightlife':'nightlife','Community':'community','Film & Media':'film-media','LGBTQ+':'lgbtq','Events':'events' };
-  var SLUG_TO_CATEGORY = (function(){ var m = {}; for (var k in CATEGORY_SLUGS) { m[CATEGORY_SLUGS[k]] = k; } m['editors-pick'] = 'editors-pick'; return m; })();
-  function catToSlug(cat){ if (!cat || cat === 'all') return ''; if (cat === 'editors-pick') return 'editors-pick'; if (CATEGORY_SLUGS[cat]) return CATEGORY_SLUGS[cat]; return String(cat).toLowerCase().replace(/\+/g,'').replace(/&/g,' ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
+  var SLUG_TO_CATEGORY = (function(){ var m = {}; for (var k in CATEGORY_SLUGS) { m[CATEGORY_SLUGS[k]] = k; } m['editors-pick'] = 'editors-pick'; if (HOLIDAY_PAGE) { m['holiday'] = 'holiday'; m['holidays'] = 'holiday'; } return m; })();
+  /* What a filter is called in headlines. Two filters are not real categories: Editor's Pick and Holiday. */
+  function catLabel(cat){ return cat === 'editors-pick' ? 'Editor\u2019s Pick' : (cat === 'holiday' ? 'Holiday' : cat); }
+  function catToSlug(cat){ if (!cat || cat === 'all') return ''; if (cat === 'editors-pick') return 'editors-pick'; if (cat === 'holiday') return 'holiday'; if (CATEGORY_SLUGS[cat]) return CATEGORY_SLUGS[cat]; return String(cat).toLowerCase().replace(/\+/g,'').replace(/&/g,' ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
   var pendingCat = null;
   var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   var MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -1878,6 +1885,12 @@
       return query;
     }
 
+    /* GLOBAL holiday page: every listing marked holiday, all cities/months */
+    if (filters.category === 'holiday') {
+      query += '&holiday=is.true';
+      return query;
+    }
+
     /* GLOBAL category: match the primary category OR the categories[] jsonb array */
     if (filters.category && filters.category !== 'all' && filters.category !== 'editors-pick') {
       var catEq = encodeURIComponent(filters.category);
@@ -1976,13 +1989,14 @@
   async function fetchCategoryCounts() {
     try {
       var today = pacificToday();
-      var url = SUPABASE_URL + '/rest/v1/events_public?select=category,categories,editors_pick&sold_out=eq.false&or=(event_date.gte.' + today + ',end_date.gte.' + today + ')';
+      var url = SUPABASE_URL + '/rest/v1/events_public?select=category,categories,editors_pick' + (pendingCat === 'holiday' ? ',holiday' : '') + '&sold_out=eq.false&or=(event_date.gte.' + today + ',end_date.gte.' + today + ')';
       var resp = await fetch(url, {
         headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON }
       });
       var rows = await resp.json();
       var counts = {};
       var edPickCount = 0;
+      var holidayCount = 0;
       rows.forEach(function(r) {
         /* Count toward every category an event carries — primary column AND categories[] array, deduped */
         var set = {};
@@ -1992,8 +2006,10 @@
         }
         Object.keys(set).forEach(function(c) { counts[c] = (counts[c] || 0) + 1; });
         if (r.editors_pick) edPickCount++;
+        if (r.holiday) holidayCount++;
       });
       counts['__editorsPick'] = edPickCount;
+      counts['__holiday'] = holidayCount;
       counts['__all'] = rows.length;
       return counts;
     } catch (err) {
@@ -2082,8 +2098,8 @@
   /* Category landing chrome: headline + featured come from pendingCat, which is set
      ONLY by route() on a fresh category-URL landing (e.g. /lgbtq/). In-page pill
      clicks do NOT change pendingCat, so the hero stays put while the list filters. */
-  function catHeadline(cat){ if (cat && cat !== 'all') { return (cat === 'editors-pick' ? 'Editor\u2019s Pick' : cat) + ' Events in SF'; } return 'What\u2019s Happening in SF'; }
-  function featuredLabel(cat){ if (cat && cat !== 'all') { return 'Upcoming ' + (cat === 'editors-pick' ? 'Editor\u2019s Pick' : cat) + ' Events'; } return 'Featured Bay Area Events, Reviews & Guides'; }
+  function catHeadline(cat){ if (cat && cat !== 'all') { return catLabel(cat) + ' Events in SF'; } return 'What\u2019s Happening in SF'; }
+  function featuredLabel(cat){ if (cat && cat !== 'all') { return 'Upcoming ' + catLabel(cat) + ' Events'; } return 'Featured Bay Area Events, Reviews & Guides'; }
   async function fetchSoonestFeatured(limit){
     try {
       var today = pacificToday();
@@ -2102,6 +2118,7 @@
       var query = '?select=title,slug,event_date,end_date,image_url,category,categories,venue,description&sold_out=eq.false&sponsored=not.is.true';
       query += '&or=(event_date.gte.' + today + ',end_date.gte.' + today + ')';
       if (cat === 'editors-pick') { query += '&editors_pick=eq.true'; }
+      else if (cat === 'holiday') { query += '&holiday=is.true'; }
       else { var catEq = encodeURIComponent(cat); var catArr = encodeURIComponent('["' + cat + '"]'); query += '&or=(category.eq.' + catEq + ',categories.cs.' + catArr + ')'; }
       query += '&order=event_date.asc&limit=3';
       var resp = await fetch(SUPABASE_URL + '/rest/v1/events_public' + query, { headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON } });
@@ -2163,9 +2180,12 @@
     filterRowHtml += '<div class="ev-cattab-wrap">';
     var allCount = categoryCounts['__all'] || 0;
     filterRowHtml += '<button class="ev-cattab active" data-cat="all" style="background:#cdd6f4;">All <span class="ev-date-count">' + allCount + '</span></button>';
+    if (pendingCat === 'holiday') {
+      filterRowHtml += '<button class="ev-cattab" data-cat="holiday" style="background:' + CATEGORY_COLORS['holiday'] + ';">Holiday <span class="ev-date-count">' + (categoryCounts['__holiday'] || 0) + '</span></button>';
+    }
     var catOrder = Object.keys(categoryCounts).sort();
     catOrder.forEach(function(cat) {
-      if (cat === 'Events' || cat === '__editorsPick' || cat === '__all') return;
+      if (cat === 'Events' || cat === '__editorsPick' || cat === '__holiday' || cat === '__all') return;
       var pillColor = CATEGORY_COLORS[cat] || '#cdd6f4';
       filterRowHtml += '<button class="ev-cattab" data-cat="' + esc(cat) + '" style="background:' + pillColor + ';">' + esc(cat) + ' <span class="ev-date-count">' + categoryCounts[cat] + '</span></button>';
     });
@@ -3126,7 +3146,7 @@
       initListPage();
     } else if (SLUG_TO_CATEGORY[path.toLowerCase()]) {
       pendingCat = SLUG_TO_CATEGORY[path.toLowerCase()];
-      var _lbl = (pendingCat === 'editors-pick') ? 'Editor\u2019s Pick' : pendingCat;
+      var _lbl = catLabel(pendingCat);
       document.title = _lbl + ' Events in SF \u2014 The Bold Italic';
       initListPage();
     } else {

@@ -26,7 +26,8 @@ const CATEGORY_OG = {
   'music': 'Music', 'comedy': 'Comedy', 'art-culture': 'Art & Culture', 'art': 'Art',
   'food-drink': 'Food & Drink', 'festivals': 'Festivals', 'sports-recreation': 'Sports & Recreation',
   'nightlife': 'Nightlife', 'community': 'Community', 'film-media': 'Film & Media',
-  'lgbtq': 'LGBTQ+', 'events': 'Events', 'editors-pick': 'Editor\u2019s Pick'
+  'lgbtq': 'LGBTQ+', 'events': 'Events', 'editors-pick': 'Editor\u2019s Pick',
+  'holiday': 'Holiday', 'holidays': 'Holiday'
 };
 
 function stripHTML(s) {
@@ -65,7 +66,7 @@ module.exports = async function handler(req, res) {
   // Category-filter URL (e.g. /lgbtq) -> serve a category share card
   // instead of an event lookup (which would 404).
   var catName = CATEGORY_OG[String(slug).toLowerCase()];
-  if (catName) {
+  if (catName && !(isLa && catName === 'Holiday')) { // the holiday page is San Francisco only
     return serveCategoryCard(res, slug, catName, isLa);
   }
 
@@ -181,6 +182,7 @@ module.exports = async function handler(req, res) {
 // SEO posture — filter views aren't indexed, only per-event pages are.
 function serveCategoryCard(res, slug, catName, isLa) {
   var slugLc = String(slug).toLowerCase();
+  if (slugLc === 'holidays') slugLc = 'holiday'; // both addresses open the same page
   var isPick = (slugLc === 'editors-pick');
   var short = isLa ? 'LA' : 'SF';
   var where = isLa ? 'Los Angeles' : 'San Francisco and the Bay Area';
@@ -189,6 +191,8 @@ function serveCategoryCard(res, slug, catName, isLa) {
     : catName + ' Events in ' + short + ' \u2014 The Bold Italic';
   var desc = isPick
     ? 'Our editors\u2019 picks for the best upcoming events in ' + where + '.'
+    : slugLc === 'holiday'
+    ? 'Ice skating, light shows, New Year\u2019s Eve parties and more holiday events in ' + where + '.'
     : 'Upcoming ' + catName + ' events in ' + where + ', curated by The Bold Italic.';
   var canonicalUrl = SITE_URL + (isLa ? '/la/' : '/') + slugLc + '/';
   var html = '<!DOCTYPE html>\n'

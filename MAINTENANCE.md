@@ -218,6 +218,22 @@ middleware as Active CPU, so its three jobs moved to places that cost little or 
 - **To undo all of it:** delete that block from the site header. Until 2026-12-15 only About did this, with its own script,
   kept in `ghost/old/about-la-header-2026-12-14.html`.
 
+## The holiday page (since 2026-12-22)
+
+- **The link:** https://events.thebolditalic.com/holiday/ (`/holidays/` opens it too). It works like `/art-culture/`, but shows
+  only listings with `holiday = true` in `events`. Nothing on the site links to it; Saul hands it out. Its pill shows only
+  on that page. To give everyone the pill, drop the `pendingCat === 'holiday'` checks in `index.html`.
+- **What's on it:** the 116 listings through January 31, 2027 were picked by hand on 2026-12-22: Christmas, solstice, Kwanzaa,
+  New Year's, ice skating, light shows, MLK Day, Lunar New Year and shows on New Year's Eve night. Second copies of the same
+  event, "we're closed" notices and parking rules were left off.
+- **New listings mark themselves.** The trigger `events_mark_new_holiday` runs `looks_like_holiday_event()` once, when a
+  listing first arrives, for dates from November 15 through January 31. It never touches a listing again, so a choice made by
+  hand stays through every crawl. To add or drop one: set `holiday` on its row.
+- **San Francisco only.** `HOLIDAY_PAGE` in `index.html` is switched off for Los Angeles by `tools/build-la.js`. `la_events` has
+  the column to keep the two tables alike. A Los Angeles page would also need the trigger and the column in `la_events_public`.
+- Share card: `CATEGORY_OG` and `serveCategoryCard` in `api/og.js`. Like the other category pages, it's kept out of Google.
+- Migration: `holiday_page_flag`.
+
 ## Weekly roundups (Los Angeles since 2026-12-16, San Francisco since 2026-12-20)
 
 - **It goes up by itself.** Once a story whose headline starts "What to do" and says "this week" is published in Ghost,

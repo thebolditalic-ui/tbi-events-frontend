@@ -163,6 +163,9 @@ const SWAPS = [
   ['internal tag names (featured)', "'#featuredevent'", "'#la-featuredevent'", 1],
   ['internal tag names (editors pick)', "'#editorspick'", "'#la-editorspick'", 1],
 
+  /* The holiday page (/holiday/) is San Francisco only. */
+  ['holiday page off', 'var HOLIDAY_PAGE = true;', 'var HOLIDAY_PAGE = false;', 1],
+
   /* ---- every link lives under /la/ ---- */
   ['listing links', "url: '/' + r.slug + '/'", "url: '/la/' + r.slug + '/'", 5],
   ['category address', "history.pushState({ cat: activeCat }, '', '/' + (_cslug ? _cslug + '/' : ''));",
