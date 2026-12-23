@@ -51,16 +51,24 @@ and got the listing's own card. Three separate causes:
   reads titles up to the closing quote mark and turns codes like `&#x27;` back into characters
   (story cards used to say "Facebook&#x27;s"). To check without posting, call the function with
   `dry_run: true` from the admin Social page: it returns the card it would send.
-- **Threads posts before Meta has read a new link.** The `threads` function publishes as soon
-  as Threads says the post is ready. For a link Meta has never seen, the card is drawn with
-  whatever Meta has by then: nothing on 21 Dec (bare address), the title only on 23 Dec. Hours
-  later Meta's debugger shows the full card. Not fixed yet (waiting on Saul): a fix can only be
-  proven with a real post. Reading a link in Meta's Sharing Debugger beforehand should have
-  the same effect, but that is unproven; the 30 Dec and 1 Jan listings were read there on
-  23 Dec, so those two posts are the test.
+- **Threads: a guess that a test knocked down (23 Dec).** The first reading was that Threads
+  draws a thin card because it posts before Meta has read a link it has never seen. Saul asked
+  for a test: a story link Meta had no record of (checked in the Sharing Debugger first, without
+  pressing Fetch) went out through the queue to Threads only, and had its full card, title and
+  picture, within a minute. So "Meta has not seen it yet" is not what separates stories from
+  listings. Still unexplained: the 21 Dec listing post (Female Trouble) shows a bare address to
+  this day. Supabase's request log shows Meta read that listing's page about 7 seconds into the
+  post, the same as on 23 Dec, the page answered normally, and Meta's debugger shows the full
+  card. One case so far. The 30 Dec and 1 Jan listings were read in the debugger on 23 Dec, so
+  they are not a clean test of a never-seen listing.
 
-Posts already out keep the card they were posted with. Fixing a card means deleting the post
-and posting it again.
+Cards on posts already out:
+
+- **Threads redraws from what Meta holds.** The 23 Dec listing post went out with a title and no
+  picture. After the See Tickets fix and a Scrape Again in the debugger, the same post shows the
+  picture. (The 21 Dec post did not fill in the same way; see above.)
+- **Substack and LinkedIn keep the card they were posted with.** The 23 Dec Substack note still
+  has no picture. Fixing those means deleting the post and posting it again.
 
 To check a preview: Vercel > Logs, search the listing's address (the last hour only on this
 plan) to see who asked and what they were sent, and Meta's Sharing Debugger for what Meta kept.
