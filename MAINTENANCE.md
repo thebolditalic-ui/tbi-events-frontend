@@ -51,16 +51,21 @@ and got the listing's own card. Three separate causes:
   reads titles up to the closing quote mark and turns codes like `&#x27;` back into characters
   (story cards used to say "Facebook&#x27;s"). To check without posting, call the function with
   `dry_run: true` from the admin Social page: it returns the card it would send.
-- **Threads: a guess that a test knocked down (23 Dec).** The first reading was that Threads
-  draws a thin card because it posts before Meta has read a link it has never seen. Saul asked
-  for a test: a story link Meta had no record of (checked in the Sharing Debugger first, without
-  pressing Fetch) went out through the queue to Threads only, and had its full card, title and
-  picture, within a minute. So "Meta has not seen it yet" is not what separates stories from
-  listings. Still unexplained: the 21 Dec listing post (Female Trouble) shows a bare address to
-  this day. Supabase's request log shows Meta read that listing's page about 7 seconds into the
-  post, the same as on 23 Dec, the page answered normally, and Meta's debugger shows the full
-  card. One case so far. The 30 Dec and 1 Jan listings were read in the debugger on 23 Dec, so
-  they are not a clean test of a never-seen listing.
+- **Threads: listing links card properly (two tests, 23 Dec).** The first reading was that
+  Threads draws a thin card because it posts before Meta has read a link it has never seen.
+  Saul asked for tests, and both knocked that down. A story link Meta had no record of (checked
+  in the Sharing Debugger first, without pressing Fetch) went out through the queue to Threads
+  only and had its full card within a minute. Then a listing link Meta had no record of (the
+  Kwanzaa Ujima listing, an ordinary JPEG photo) went out the same way at 6 p.m. and had its
+  title and picture when checked ten minutes later. In every case, good or bad, Supabase's
+  request log shows Meta reading the listing's page about 7 seconds into the post, so timing is
+  not what differs. Left unexplained and seen once: the 21 Dec listing post (Female Trouble)
+  still shows a bare address, with nothing from the page attached to it. Do not build a fix for
+  that unless it happens again.
+- **Reading a Threads card without a browser.** A post's public page carries the card as data.
+  Fetch the permalink with a browser-like user agent and look for `"link_preview_attachment"`:
+  the one whose `raw_url` is our link has `title` and `image_url`. A whole card has both. The
+  bare 21 Dec card has the site's address as its title and no `image_url`.
 
 Cards on posts already out:
 
