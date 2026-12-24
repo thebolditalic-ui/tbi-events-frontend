@@ -546,6 +546,8 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   story, Collage, Reel) are separate code and still show the old "TBI" lettering.
 - **Joke / question card (since 2026-12-24):** same `drawTbiB`. The Red / Black choice shows when Branding is B logo or Both,
   and Save as default keeps it (`badgecolor` in `pipeline_config`, key `joke_card_defaults`).
+  Size, horizontal and vertical sliders move the B anywhere on the card; a corner button puts it back in that corner. The
+  position is kept as a share of the card, so it lands in the same spot on the 9:16 and the 4:5.
 - **Ombre opacity** (`textBox.ombreOp`, 0 to 1, default 1) scales the ombre's color only, never the text.
 
 ## Health checks
