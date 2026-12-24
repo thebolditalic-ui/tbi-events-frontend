@@ -538,12 +538,14 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 - **Helper tables from the pulls** can stay or go: `fb_posts_history`, `ig_posts_history`, `social_history_raw`,
   `social_history_jobs`, `fb_history_job`, `ig_history_job`, `fb_history_view_reqs`. The page does not read them.
 
-## The B logo in the Custom post builder (since 2026-12-23)
+## The B logo in the Custom post and Joke card builders (since 2026-12-23)
 
 - **Where:** admin Social page, Post, Image / Video, Custom post (`social.html`). The circle is drawn by `drawTbiB` from
   `TBI_B_PATH`, a trace of Saul's `TBI_B.png` on a 1000 x 1000 square. Red (`#ff003a`, the default) or black, per photo.
 - It does not read the icon saved in the browser (`ig_tbi_b64`) or `site-assets/tbi-mark.png`. The other builders (From a
-  story, Collage, Reel, Joke card) are separate code and still show the old "TBI" lettering.
+  story, Collage, Reel) are separate code and still show the old "TBI" lettering.
+- **Joke / question card (since 2026-12-24):** same `drawTbiB`. The Red / Black choice shows when Branding is B logo or Both,
+  and Save as default keeps it (`badgecolor` in `pipeline_config`, key `joke_card_defaults`).
 - **Ombre opacity** (`textBox.ombreOp`, 0 to 1, default 1) scales the ombre's color only, never the text.
 
 ## Health checks
