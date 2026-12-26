@@ -444,9 +444,23 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   calendar (expositionpark.ca.gov, which has the museums' galas and festivals a year out but only opens in a real browser,
   so the monthly run cannot read it), the Convention Center, BMO Stadium, Intuit Dome, the Greek, the Wiltern, the Bellwether,
   Blue Note, Boston Court, Akbar's own events page, the Queer Mercado and the LA Frontrunners.
-- **Written so far (as of 2026-12-26):** San Francisco through Sept. 2, 2027. Los Angeles through Sept. 5, 2027. The run
-  carries on from the first week that has none, so until the run of Aug. 15 it is mostly rechecking. The free museum lists
-  start with the weeks of April 16 (San Francisco) and April 19 (Los Angeles).
+- **Written so far (as of 2026-12-26):** all of 2027. San Francisco runs through Jan. 6, 2028 and Los Angeles through
+  Jan. 2, 2028, with no week missing in either city. So the run is a recheck until Dec. 15, 2027, when it fills January 2028.
+  The free museum lists start with the weeks of April 16 (San Francisco) and April 19 (Los Angeles).
+- **The stories from September 2027 on need the most from the recheck.** They were written before most fall and holiday
+  seasons were announced: the symphonies, the operas, the ballets, the big galas, the Union Square tree and ice rink, LA Zoo
+  Lights, and nearly every New Year's Eve party. The task carries the list of what to look for and adds each one, with its
+  listing, when a date and a venue are posted.
+- **Months are spelled out in full** in the headline and the address from August 2027 on ("September 3 to 9, 2027"). Saul's
+  Facebook headline cards and roundup link posts look for that form. The cards also count on certain events staying in
+  their week's story; the task names them. A roundup's excerpt is the text of its Facebook post, and its lead picture is the
+  preview, so a San Francisco lead picture has to be one Facebook will not flag.
+- **To look at a listing page from a script,** use the user agent `facebookexternalhit/1.1`. An ordinary browser gets the
+  same blank app page for every address, with no title or picture of its own.
+- **Where the fall listings came from (2026-12-26):** 235 in San Francisco and 238 in Los Angeles. Beyond the venues' own
+  calendars, Eventbrite's search pages by week were the best source for standing nights that are already on sale a year out
+  (their pictures are stored in Ghost, not linked). Pictures of the Broad, the Rose Parade and the Pasadena City College flea
+  market are from Wikimedia Commons, credited in the story.
 - **When Saul gives a new roundup rule in chat, write it into the task's instructions in the same sitting.** He asked
   for that on 2026-12-22. The task knows only what is written in it; it does not read this file or the chat.
 - Migration: `roundup_publish_helpers`. The function's source is in Supabase, not in this repo.
