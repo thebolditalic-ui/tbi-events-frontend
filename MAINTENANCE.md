@@ -570,7 +570,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2026-12-26 the live theme is `edger-7-round78-map-backdrop`.** Rounds 71, 72 and 74 to 78 are the map stories; see
+- **As of 2026-12-26 the live theme is `edger-7-round79-map-routes`.** Rounds 71, 72 and 74 to 79 are the map stories; see
   "Map stories" below. Round 73 (`edger-7-round73-horoscope-cards`) came from another chat and is carried in all of the later
   ones. Rounds 66 to 70 are not written up here. Always read the active theme's name in Ghost before building the next round:
   several chats change the theme, sometimes on the same day.
@@ -685,7 +685,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **What it does.** On any story tagged Maps that has a map card, the theme redraws the map in the site's look (numbered
   pins, filters, a card that slides up) and turns the write-ups into white cards like the weekly roundups. Nothing in the
   Ghost editor changes. How it works, what a new map needs and the rules for ads are written at the top of
-  `assets/tbi/tbi-map.js`, kept here as `ghost/theme-rounds/round78-tbi-map.js` and `.css`.
+  `assets/tbi/tbi-map.js`, kept here as `ghost/theme-rounds/round79-tbi-map.js` and `.css`.
 - **The rounds.** 71 (`map-stories`) added `tbi-map.js`, `tbi-map.css`, `partials/tbi/map-head.hbs` and two lines in
   `default.hbs`. After that only the two map files changed: 72 (`map-lists`) made "In brief" lists into cards with "See more
   details" and put a G on Directions, because those links open Google Maps. 74 (`photo-pills`) put photo captions in a small
@@ -696,7 +696,8 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   zip codes or neighborhoods: each pin can own a shape, colored like the pin, and tapping the shape opens its card. It is what
   a neighborhood map should use. Maps without shapes draw exactly as they did in round 76 (compared on all 26, phone and computer).
   78 (`map-backdrop`) lets a map shade one area behind the pins with its own line in the key, such as what burned in 1906, holes
-  included; and lets it open without places that are far away (`far`), which stay on the map for anyone who scrolls.
+  included; and lets it open without places that are far away (`far`), which stay on the map for anyone who scrolls. 79
+  (`map-routes`) draws a route for a pin, such as a trail: tapping it zooms to the whole route, and closing the card goes back.
 - **After any change to the map files,** run `tools/map-story/check.js` on every map story, phone and computer, on the live
   site. Round 74 went out without that, and the note was wrong on phones for a little over an hour.
 - **To undo only the maps:** take the two map lines out of `default.hbs` in the newest theme. Going back to round 70 would also
@@ -706,7 +707,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   tab. It only ever saves drafts. Saul reads them and publishes them himself.
   - The other tools in that folder: `photos.py` (Flickr and Wikimedia photos we may use, also by place on the map), `sources.py`
     (pin coordinates from the city's address file, and addresses of Wikimedia pictures), `shapes.py` (outlines for a map of
-    areas), `check.js` (looks at a draft or at every live map), `cards.js` and `cards.py` (a picture of every card on one sheet).
+    areas), `trails.py` (routes with miles and climbing), `routes-check.js` (taps a route and looks), `check.js` (looks at a draft or at every live map), `cards.js` and `cards.py` (a picture of every card on one sheet).
   - Flickr, data.sf.gov, the Census (TIGERweb, Census Reporter), OpenStreetMap (overpass.kumi.systems) and ProPublica's Nonprofit
     Explorer all answer from Claude's workspace. Wikimedia and Wikipedia usually don't; ask them from a tab in Saul's Chrome.
 - **Photos.** Every place gets one. Use TBI's own, CC BY, CC BY-SA, CC0, public domain or "no known restrictions"; never
@@ -732,10 +733,14 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   (this run: 2023). Both come out once a year. 94104 has too few people for a median, and 94188 is only a post office.
 - **1906 map: where the red comes from.** The burned area is the city's own outline, data.sf.gov `ff3a-iqhv`, traced from a 1906
   map by R.J. Waters & Co. It can be off by a building or two, and the note under the map says so.
+- **Hiking map: where the numbers come from.** `tools/map-story/trails.py`: trails from OpenStreetMap, climbing from the same laser
+  survey as the steepest streets. The county line on the Golden Gate Bridge is the Census Bureau's; it sits at the north tower.
+  Sunset Dunes stayed a park after Proposition G lost on Nov. 3, 2026.
 - **Drafts waiting for Saul** (2026-12-26, all in Ghost under his byline, none published): "The Parking Ticket Map of San
   Francisco", "Every Waterfall I Could Find Near San Francisco", "Every Private Club I Could Find in San Francisco, and What It
   Costs to Get In", "The Steepest Streets in San Francisco, Measured by Laser", "San Francisco's Richest Zip Codes, All 27 of
-  Them, Ranked", "Where to Get Dumped in San Francisco" and "What Survived 1906: A Map of the San Francisco That Didn't Burn".
+  Them, Ranked", "Where to Get Dumped in San Francisco", "What Survived 1906: A Map of the San Francisco That Didn't Burn" and "28 Hikes You
+  Can Take Without Leaving San Francisco".
   The idea sheet links to each one. When one publishes, add a line to the older story it follows (named in the sheet's last column).
 - **Pins corrected 2026-12-26**, from the city's address list (`3mea-di5p`): ramen 37, ice cream 83, store cats 16, where famous
   people eat 9, where celebrities drink 7, where to get stoned 5. The places and their new spots are in `ghost/map-pins/`. The
