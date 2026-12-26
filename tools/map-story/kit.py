@@ -7,7 +7,7 @@ How a new map is made (first used for the parking ticket and waterfall maps, 202
 3. Write the story as Python data (see story below) and run lint(): it lists banned phrases, places with no photo, and pins
    whose names don't match a write-up.
 4. pack(story, "name.json") and take that file and story.js to a signed-in Ghost tab. story.js stores the photos on the site and
-   saves the draft under Saul's byline. It never publishes.
+   saves the draft under The Bold Italic's byline. It never publishes.
 5. node check.js draft <the draft's preview id> looks at it on the real site at phone and computer size. Then
    node cards.js <preview id> <folder> photographs every card, and cards.py lays them out on one sheet to look over.
 
@@ -46,7 +46,7 @@ def caption(p):
     return sp(lead)+who+(sp('/')+(f'<a href="{LICURL[L]}">{sp(L)}</a>' if L in LICURL else sp(L)) if L else '')
 def IMG(p): return {'type':'image','version':1,'src':p.get('ghost') or p['src'],'width':p['w'],'height':p['h'],'title':'','alt':p['alt'],'caption':caption(p),'cardWidth':'regular','href':''}
 def mapcard(m): return '<div data-tbi-map><script type="application/json">\n'+json.dumps({k:m[k] for k in('title','cats','spots','areas','lines','backdrop','far','directions','note') if m.get(k) or m.get(k) is False},ensure_ascii=False,separators=(',',':')).replace('</','<\\/').replace('],["','],\n["')+'\n</script></div>'
-SIG=['<em>Saul Sugarman is editor-in-chief and owner of The Bold Italic.</em>','<em>The Bold Italic is a not-for-profit media organization, and we publish first-person perspectives about San Francisco and the Bay Area. We operate under a fiscal sponsorship of a 501(c)(3).</em>','<em>You can </em><a href="https://www.thebolditalic.com/#/portal/signup"><em>become a paid subscriber</em></a><em>. Or </em><a href="https://tbi.fyi/donate"><em>donate</em></a><em>. Or </em><a href="https://www.thebolditalic.com/about/"><em>learn more about us</em></a><em>.</em>']
+SIG=['<em>The Bold Italic is a not-for-profit media organization, and we publish first-person perspectives about San Francisco and the Bay Area. We operate under a fiscal sponsorship of a 501(c)(3).</em>','<em>You can </em><a href="https://www.thebolditalic.com/#/portal/signup"><em>become a paid subscriber</em></a><em>. Or </em><a href="https://tbi.fyi/donate"><em>donate</em></a><em>. Or </em><a href="https://www.thebolditalic.com/about/"><em>learn more about us</em></a><em>.</em>']
 def nodes(s):
     N=[P(x) for x in s['intro']]+[CARD(mapcard(s['map']))]
     for sec in s['sections']:
