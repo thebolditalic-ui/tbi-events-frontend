@@ -311,6 +311,11 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   has no header, so it doesn't load the search either. If the main site moves to a newer search (look for `sodo-search@` in its
   page source), change the number in `SODO` in `tools/menu.js` to match. To take the button off: revert the two commits named
   "Search button", one here and one in `tbi-games`.
+- **On an iPad held upright (since 2026-12-26)** the header on the pages in copy 2 sits where the main site's does: logo row 20px
+  lower than before and centered, menu button at the same spot, menu icon black. They used to get the phone layout there. It is
+  the `TABLET_CSS` block in `tools/menu.js`, 744 to 991px wide. Held sideways it already matched. The artwork behind the header
+  keeps a slightly stronger fade than the main site's, because the events intro and the "All games" link sit on top of it.
+  Phones still have the older dark gray menu icon.
 - **Not included:** the "Missing story or content" page on thebolditalic.com. It never had a menu.
 - **To undo:** thebolditalic.com is in "The Ghost theme that is live", round 65. For the rest, revert commits `2dd8da9`,
   `5955277`, `666c16c`, `6588510` and `c6725fc` here and `f36a933` in `tbi-games`.

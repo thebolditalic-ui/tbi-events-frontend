@@ -143,6 +143,24 @@ const SEARCH_CSS = `    /* ==== SEARCH BUTTON (since 2026-12-26) ====
     }
     /* ==== END SEARCH BUTTON ==== */
 `;
+/* An iPad held upright, 744 to 991px wide. The header on these pages used the phone layout there, which sat 20px higher than
+   the main site's, with the logo 10px off center and a gray menu icon. Held sideways, or wider than this, it already matched. */
+const TABLET_CSS = `    /* ==== UPRIGHT IPAD (since 2026-12-26) ====
+       The main site's header on an iPad held upright. 744px is an iPad mini, which gets the phone layout on the main site too, so
+       only the icon's color changes there. The artwork keeps its extra fade on purpose: text sits on top of it on these pages.
+       Put here by tools/menu.js in tbi-events-frontend. Change it there, not here. */
+    @media (min-width: 744px) and (max-width: 991px) {
+      .site-header .menu-mobile svg { color: #000; }
+    }
+    @media (min-width: 768px) and (max-width: 991px) {
+      .site-header .menu-wrapper { padding-top: 45px; }   /* the logo row starts 50px down */
+      .site-header .grid-container { padding-top: 0; padding-bottom: 0; }
+      .site-header .logo { margin-left: 0; }
+      .site-header .menu-mobile { left: 32px; top: calc(50% + 1px); }   /* the spot you can tap stays 48px, bigger than the icon */
+      .site-header .menu-mobile svg { width: 32px; height: 32px; }
+    }
+    /* ==== END UPRIGHT IPAD ==== */
+`;
 const SEARCH_BUTTON = '        <button type="button" class="epcl-search-button" data-ghost-search aria-label="Search stories"><svg viewBox="0 0 21 21" aria-hidden="true"><path d="M15.6406 14.4083L15.361 14.7578L15.6774 15.0742L19.6066 19.0034L18.8995 19.7105L14.9704 15.7813L14.6539 15.4649L14.3044 15.7445C12.8499 16.9082 11.0063 17.6039 9 17.6039C4.30814 17.6039 0.5 13.7957 0.5 9.10388C0.5 4.41202 4.30814 0.603882 9 0.603882C13.6919 0.603882 17.5 4.41202 17.5 9.10388C17.5 11.1102 16.8043 12.9538 15.6406 14.4083Z" fill="#fff" stroke="#302B2B"/></svg></button>\n';
 const SEARCH_SCRIPT = `
 // --- Search button: opens the main site's story search ---
@@ -194,7 +212,8 @@ function between(text, from, to, put, what, name) {
 const without = (text, from, to) => { const a = text.indexOf(from); if (a < 0) return text; const b = text.indexOf(to, a); return text.slice(0, a) + text.slice(b + to.length); };
 const CSS_FROM = '    /* ==== SECOND MENU ROW', CSS_TO = '    /* ==== END SECOND MENU ROW ==== */\n';
 const SEARCH_FROM = '    /* ==== SEARCH BUTTON', SEARCH_TO = '    /* ==== END SEARCH BUTTON ==== */\n';
-const noStyles = text => without(without(text, CSS_FROM, CSS_TO), SEARCH_FROM, SEARCH_TO), STYLES = CSS + '\n' + SEARCH_CSS;
+const TABLET_FROM = '    /* ==== UPRIGHT IPAD', TABLET_TO = '    /* ==== END UPRIGHT IPAD ==== */\n';
+const noStyles = text => without(without(without(text, CSS_FROM, CSS_TO), SEARCH_FROM, SEARCH_TO), TABLET_FROM, TABLET_TO), STYLES = CSS + '\n' + SEARCH_CSS + '\n' + TABLET_CSS;
 
 function stampPage(text, name, current) {
   let t = text;
