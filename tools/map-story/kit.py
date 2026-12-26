@@ -14,8 +14,9 @@ How a new map is made (first used for the parking ticket and waterfall maps, 202
 story = {title, slug, excerpt, meta, tags, hero, intro:[html], map:{title, cats, spots, note}, sections:[{h2, items:[{name, line,
 photo, text:[html]}]}], outro:[{h2, text:[html]}], imgprefix (for file names), plain:[names of pins that have no write-up]}
 photo = {src, w, h, alt, cap, by, page, lic}. The caption becomes "cap Photo: by/lic", with links to the photo and its license.
-What goes in cats, spots, areas (shaded zip codes or neighborhoods, from shapes.py) and directions is explained at the top of
-assets/tbi/tbi-map.js in the theme."""
+What goes in cats, spots, areas (shaded zip codes or neighborhoods, from shapes.py), backdrop (one shaded area behind the pins), far
+(places the map opens without) and directions is explained at the top of assets/tbi/tbi-map.js in the theme.
+A finished story to copy from: examples/dumped.py. One with Wikimedia photos, a backdrop and far places: examples/s1906.py."""
 import json,html,re
 from html.parser import HTMLParser
 def T(t,f=0): return {'detail':0,'format':f,'mode':'normal','style':'','text':t,'type':'extended-text','version':1}
@@ -44,7 +45,7 @@ def caption(p):
     who=f'<a href="{html.escape(p["page"])}">{sp(p["by"])}</a>' if p.get('page') else sp(p['by'])
     return sp(lead)+who+(sp('/')+(f'<a href="{LICURL[L]}">{sp(L)}</a>' if L in LICURL else sp(L)) if L else '')
 def IMG(p): return {'type':'image','version':1,'src':p.get('ghost') or p['src'],'width':p['w'],'height':p['h'],'title':'','alt':p['alt'],'caption':caption(p),'cardWidth':'regular','href':''}
-def mapcard(m): return '<div data-tbi-map><script type="application/json">\n'+json.dumps({k:m[k] for k in('title','cats','spots','areas','directions','note') if m.get(k) or m.get(k) is False},ensure_ascii=False,separators=(',',':')).replace('</','<\\/').replace('],["','],\n["')+'\n</script></div>'
+def mapcard(m): return '<div data-tbi-map><script type="application/json">\n'+json.dumps({k:m[k] for k in('title','cats','spots','areas','backdrop','far','directions','note') if m.get(k) or m.get(k) is False},ensure_ascii=False,separators=(',',':')).replace('</','<\\/').replace('],["','],\n["')+'\n</script></div>'
 SIG=['<em>Saul Sugarman is editor-in-chief and owner of The Bold Italic.</em>','<em>The Bold Italic is a not-for-profit media organization, and we publish first-person perspectives about San Francisco and the Bay Area. We operate under a fiscal sponsorship of a 501(c)(3).</em>','<em>You can </em><a href="https://www.thebolditalic.com/#/portal/signup"><em>become a paid subscriber</em></a><em>. Or </em><a href="https://tbi.fyi/donate"><em>donate</em></a><em>. Or </em><a href="https://www.thebolditalic.com/about/"><em>learn more about us</em></a><em>.</em>']
 def nodes(s):
     N=[P(x) for x in s['intro']]+[CARD(mapcard(s['map']))]

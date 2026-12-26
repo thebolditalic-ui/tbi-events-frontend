@@ -2,7 +2,8 @@
 areas({name: shapely shape in lng/lat}, land=None) -> {name: {'area': text for the card, 'at': [lat, lng] for the pin}}
 Neighbors are simplified together, so no gaps open up between them. land trims them to dry land.
 Zip codes came from the Census (TIGERweb, layer "2020 Census ZIP Code Tabulation Areas"); dry land is the city's neighborhoods joined
-together (data.sf.gov, j2bu-swwd). Needs shapely 2.1 or newer."""
+together (data.sf.gov, j2bu-swwd). A hole in an area is written after it, with "!" in front.
+Needs shapely 2.1 or newer."""
 import math, shapely
 from shapely.ops import polylabel
 def encode(ring):
@@ -21,5 +22,5 @@ def areas(shapes, land=None, detail=0.0006, smallest=2.2e-6):
     flat = [shapely.transform(shapely.multipolygons(parts(x)), lambda c: c * [k, 1]) for x in g]; out = {}
     for n, x in zip(names, shapely.coverage_simplify(flat, detail)):
         ps = [p for p in parts(x) if p.area > smallest]; at = polylabel(max(ps, key=lambda p: p.area), 0.0002)
-        out[n] = {'area': ' '.join(encode([(a / k, b) for a, b in p.exterior.coords]) for p in ps), 'at': [round(at.y, 5), round(at.x / k, 5)]}
+        out[n] = {'area': ' '.join('!'.join(encode([(a / k, b) for a, b in r.coords]) for r in [p.exterior, *p.interiors]) for p in ps), 'at': [round(at.y, 5), round(at.x / k, 5)]}
     return out
