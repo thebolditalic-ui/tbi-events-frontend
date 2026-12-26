@@ -408,7 +408,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   names where to look; the ones the calendar misses most are the San Francisco Public Library, KQED Live, DNA Lounge,
   Great American Music Hall, Public Works, the Roxie, YBCA's film series, SF Performances and SF Ballet's programs.
   More than about five weeks out these go in with source name `Manual`, because the crawler does not read that far ahead.
-- **Where Los Angeles events come from:** the 136 listings added on 2026-12-26 for Jan. 25 to April 18 came mostly from the
+- **Where Los Angeles events come from:** the 137 listings added on 2026-12-26 for Jan. 25 to April 18 came mostly from the
   venues' own calendars: the Hammer and the UCLA Film & Television Archive, ALOUD at the Central Library, CAP UCLA, REDCAT,
   LA Phil, the Soraya, the Wallis, Colburn School, Pepperdine, Largo, Lodge Room, the Regent, Teragram Ballroom, Zebulon,
   El Cid and 2220 Arts (all three sell on DICE), Sid the Cat, the Ebell, MOCA, ICA LA, Getty, LA Plaza, Center Theatre
