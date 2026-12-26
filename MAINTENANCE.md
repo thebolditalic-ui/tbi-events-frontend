@@ -479,8 +479,10 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   `/api/update-event`, the ad store and the story-links job are not affected.
 - **If a new server program can't edit a hand-added listing,** that is why: on Node, use plain `fetch` with PATCH, as
   `/api/update-event` does. Each refusal leaves a `keep_hand_added_listing` line in the Postgres log.
-- **Checked the same morning** with a real crawl: 322 rows written, no errors, no hand-added row changed. The crawler tried
-  nothing the lock had to stop, so a refusal has not been seen yet.
+- **Checked the same morning,** on both tables. A real crawl wrote 322 rows with no errors and changed no hand-added row. Then
+  a test with made-up rows, rolled back: the crawler's edit, overwrite and delete of a hand-added row were all refused, with
+  its header and without it. Its writes to its own rows, the admin page, a service-key PATCH, the story-links job and SQL all
+  went through.
 - **To switch the lock off:** `alter table public.events disable trigger events_keep_hand_added;` and the same on `la_events`
   with `la_events_keep_hand_added`.
 
