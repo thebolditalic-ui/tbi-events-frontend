@@ -1,0 +1,96 @@
+"""Writes a map story as Ghost's own format, so it can be saved as a draft with every photo and credit in place.
+
+How a new map is made (first used for the parking ticket and waterfall maps, 2026-12-26):
+1. Gather the places and check every fact. Never copy photos from a business's site or from Google.
+2. Find a photo for each place with photos.py: only TBI's own, CC BY, CC BY-SA, CC0, public domain or "no known restrictions".
+   Look at every one before using it. Skip photos that are mainly of one private person.
+3. Write the story as Python data (see story below) and run lint(): it lists banned phrases, places with no photo, and pins
+   whose names don't match a write-up.
+4. pack(story, "name.json") and take that file and story.js to a signed-in Ghost tab. story.js stores the photos on the site and
+   saves the draft under Saul's byline. It never publishes.
+5. node check.js draft <the draft's preview id> looks at it on the real site at phone and computer size.
+
+story = {title, slug, excerpt, meta, tags, hero, intro:[html], map:{title, cats, spots, note}, sections:[{h2, items:[{name, line,
+photo, text:[html]}]}], outro:[{h2, text:[html]}], imgprefix (for file names), plain:[names of pins that have no write-up]}
+photo = {src, w, h, alt, cap, by, page, lic}. The caption becomes "cap Photo: by/lic", with links to the photo and its license.
+What goes in cats and spots is explained at the top of assets/tbi/tbi-map.js in the theme."""
+import json,html,re
+from html.parser import HTMLParser
+def T(t,f=0): return {'detail':0,'format':f,'mode':'normal','style':'','text':t,'type':'extended-text','version':1}
+class Inl(HTMLParser):
+    def __init__(s): super().__init__(convert_charrefs=True); s.root=[]; s.stack=[s.root]; s.f=0
+    def handle_starttag(s,t,a):
+        if t in('b','strong'): s.f|=1
+        elif t in('i','em'): s.f|=2
+        elif t=='a':
+            n={'children':[],'direction':'ltr','format':'','indent':0,'type':'link','version':1,'rel':None,'target':None,'title':None,'url':dict(a)['href']}; s.stack[-1].append(n); s.stack.append(n['children'])
+    def handle_endtag(s,t):
+        if t in('b','strong'): s.f&=~1
+        elif t in('i','em'): s.f&=~2
+        elif t=='a': s.stack.pop()
+    def handle_data(s,d): s.stack[-1].append(T(d,s.f))
+def inl(h): p=Inl(); p.feed(h); return p.root
+P=lambda h:{'children':inl(h),'direction':'ltr','format':'','indent':0,'type':'paragraph','version':1}
+H=lambda h,t:{'children':inl(h),'direction':'ltr','format':'','indent':0,'type':'extended-heading','version':1,'tag':t}
+HR={'type':'horizontalrule','version':1}
+VIS={'web':{'nonMember':True,'memberSegment':'status:free,status:-free'},'email':{'memberSegment':'status:free,status:-free'}}
+CARD=lambda h:{'type':'html','version':1,'html':h,'visibility':VIS}
+sp=lambda t:'<span style="white-space: pre-wrap;">'+html.escape(t,quote=False)+'</span>'
+LICURL={'CC BY 2.0':'https://creativecommons.org/licenses/by/2.0/','CC BY-SA 2.0':'https://creativecommons.org/licenses/by-sa/2.0/','CC BY 3.0':'https://creativecommons.org/licenses/by/3.0/','CC BY-SA 3.0':'https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 2.5':'https://creativecommons.org/licenses/by-sa/2.5/','CC BY 2.5':'https://creativecommons.org/licenses/by/2.5/','CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/','CC BY-SA 4.0':'https://creativecommons.org/licenses/by-sa/4.0/','CC0':'https://creativecommons.org/publicdomain/zero/1.0/'}
+def caption(p):
+    c=(p.get('cap') or '').strip(); lead=(c+' ' if c else '')+'Photo: '; L=p.get('lic') or ''
+    who=f'<a href="{html.escape(p["page"])}">{sp(p["by"])}</a>' if p.get('page') else sp(p['by'])
+    return sp(lead)+who+(sp('/')+(f'<a href="{LICURL[L]}">{sp(L)}</a>' if L in LICURL else sp(L)) if L else '')
+def IMG(p): return {'type':'image','version':1,'src':p.get('ghost') or p['src'],'width':p['w'],'height':p['h'],'title':'','alt':p['alt'],'caption':caption(p),'cardWidth':'regular','href':''}
+def mapcard(m): return '<div data-tbi-map><script type="application/json">\n'+json.dumps({k:m[k] for k in('title','cats','spots','note') if m.get(k)},ensure_ascii=False,separators=(',',':')).replace('</','<\\/').replace('],["','],\n["')+'\n</script></div>'
+SIG=['<em>Saul Sugarman is editor-in-chief and owner of The Bold Italic.</em>','<em>The Bold Italic is a not-for-profit media organization, and we publish first-person perspectives about San Francisco and the Bay Area. We operate under a fiscal sponsorship of a 501(c)(3).</em>','<em>You can </em><a href="https://www.thebolditalic.com/#/portal/signup"><em>become a paid subscriber</em></a><em>. Or </em><a href="https://tbi.fyi/donate"><em>donate</em></a><em>. Or </em><a href="https://www.thebolditalic.com/about/"><em>learn more about us</em></a><em>.</em>']
+def nodes(s):
+    N=[P(x) for x in s['intro']]+[CARD(mapcard(s['map']))]
+    for sec in s['sections']:
+        N.append(H(html.escape(sec['h2'],quote=False),'h2')); N+=[P(x) for x in sec.get('intro',[])]
+        for it in sec['items']:
+            N.append(H(html.escape(it['name'],quote=False),'h3')); N.append(P('<em>'+it['line']+'</em>'))
+            if it.get('photo'): N.append(IMG(it['photo']))
+            N+=[P(x) for x in it['text']]
+    for o in s.get('outro',[]):
+        if o.get('h2'): N.append(H(html.escape(o['h2'],quote=False),'h2'))
+        N+=[P(x) for x in o['text']]
+    return N+[HR]+[P(x) for x in SIG]
+def lexical(s): return {'root':{'children':nodes(s),'direction':'ltr','format':'','indent':0,'type':'root','version':1}}
+def slugify(t): return re.sub(r'-+','-',re.sub(r'[^a-z0-9]+','-',t.lower().replace("'",'').replace('’',''))).strip('-')
+def _t(n):
+    if n['type']=='link': return f'<a href="{html.escape(n["url"])}">'+''.join(_t(c) for c in n['children'])+'</a>'
+    x=html.escape(n['text'],quote=False); f=n['format']; x=f'<em>{x}</em>' if f&2 else x; return f'<strong>{x}</strong>' if f&1 else x
+def page(s):
+    o=[]
+    for n in nodes(s):
+        t=n['type']
+        if t=='paragraph': o.append('<p>'+''.join(_t(c) for c in n['children'])+'</p>')
+        elif t=='extended-heading': x=''.join(_t(c) for c in n['children']); o.append(f'<{n["tag"]} id="{slugify(re.sub("<[^>]+>","",x))}">{x}</{n["tag"]}>')
+        elif t=='horizontalrule': o.append('<hr>')
+        elif t=='html': o.append('\n<!--kg-card-begin: html-->\n'+n['html']+'\n<!--kg-card-end: html-->\n')
+        elif t=='image': o.append(f'<figure class="kg-card kg-image-card kg-card-hascaption"><img src="{n["src"]}" class="kg-image" alt="{html.escape(n["alt"])}" loading="lazy" width="{n["width"]}" height="{n["height"]}"><figcaption>{n["caption"]}</figcaption></figure>')
+    return ''.join(o)
+def words(s): return re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',re.sub(r'<script.*?</script>','',page(s),flags=re.S)))).strip()
+BAN=[r'—',r'here.s the part',r'this is the part',r'quiet part',r'why it matters',r'\bblink',r'everyone else missed',r'not just\b',r'isn.t just',r'a testament',r'nestled',r'vibrant',r'bustling',r'hidden gem',r'\bdelve',r'in the heart of',r'whether you.re',r'look no further']
+def lint(s):
+    w=words(s); out=[(b,[m.group(0) for m in re.finditer(b,w,re.I)][:4]) for b in BAN if re.search(b,w,re.I)]
+    names=[i['name'] for x in s['sections'] for i in x['items']]; pins=[p[1] for p in s['map']['spots'] if p[1] not in s.get('plain',[])]
+    if sorted(names)!=sorted(pins): out.append(('pins and write-ups differ',sorted(set(names)^set(pins))[:8]))
+    if len(set(names))!=len(names): out.append(('repeated name',[n for n in names if names.count(n)>1][:4]))
+    np=[i['name'] for x in s['sections'] for i in x['items'] if not i.get('photo')]
+    if np: out.append(('no photo',np))
+    return len(w.split()),out
+
+def pack(s,path):
+    """writes the file that the Ghost tab turns into a draft: photos are fetched there, stored on the site, then the draft is saved"""
+    import copy; s=copy.deepcopy(s); imgs=[]
+    def put(p,name):
+        if 'storage.ghost.io' in p['src']: p['ghost']=p['src']; return
+        k=f'@@IMG{len(imgs)}@@'; imgs.append({'key':k,'url':p['src'],'name':slugify(name)[:90]+'.jpg'}); p['ghost']=k
+    put(s['hero'],s['slug']+'-top')
+    for sec in s['sections']:
+        for it in sec['items']:
+            if it.get('photo'): put(it['photo'],s.get('imgprefix','')+' '+it['name'])
+    h=s['hero']; post={'title':s['title'],'slug':s['slug'],'status':'draft','custom_excerpt':s['excerpt'],'meta_title':s.get('metatitle') or s['title'],'meta_description':s['meta'],'tags':[{'name':t} for t in s['tags']],'feature_image':h['ghost'],'feature_image_alt':h['alt'][:180],'feature_image_caption':caption(h),'visibility':'public'}
+    d={'post':post,'lexical':lexical(s),'images':imgs}; open(path,'w').write(json.dumps(d,ensure_ascii=False)); return len(imgs),len(json.dumps(d))

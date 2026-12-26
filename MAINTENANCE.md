@@ -570,7 +570,11 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2026-12-26 the live theme is `edger-7-round65-second-menu-row`.** It is round 64
+- **As of 2026-12-26 the live theme is `edger-7-round76-map-note`.** Rounds 71, 72, 74, 75 and 76 are the map stories; see
+  "Map stories" below. Round 73 (`edger-7-round73-horoscope-cards`) came from another chat and is carried in all of the later
+  ones. Rounds 66 to 70 are not written up here. Always read the active theme's name in Ghost before building the next round:
+  several chats change the theme, sometimes on the same day.
+- **Round 65** (`edger-7-round65-second-menu-row`) is round 64
   (`edger-7-round64-horoscope-early-posts`) with the two-row menu; see "The menu: two rows on every page" for how it works.
   - Changed: `partials/navigation.hbs`, `partials/tbi/editions.hbs` and `edition-la.hbs` (two parts added to each), `tag.hbs` (the
     Astrology tag's heading), `assets/tbi/tbi-site.css` (§19) and `assets/tbi/tbi-site.js` (§17, the slide-out menu closes itself).
@@ -675,6 +679,50 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   changes none of them.
 - The footer on the events and games sites is a copy of this one. See "The footer on pages outside the main site": a
   redesign of the footer here has to be repeated there.
+
+## Map stories (since 2026-12-26)
+
+- **What it does.** On any story tagged Maps that has a map card, the theme redraws the map in the site's look (numbered
+  pins, filters, a card that slides up) and turns the write-ups into white cards like the weekly roundups. Nothing in the
+  Ghost editor changes. How it works, what a new map needs and the rules for ads are written at the top of
+  `assets/tbi/tbi-map.js`, kept here as `ghost/theme-rounds/round76-tbi-map.js` and `.css`.
+- **The rounds.** 71 (`map-stories`) added `tbi-map.js`, `tbi-map.css`, `partials/tbi/map-head.hbs` and two lines in
+  `default.hbs`. After that only the two map files changed: 72 (`map-lists`) made "In brief" lists into cards with "See more
+  details" and put a G on Directions, because those links open Google Maps. 74 (`photo-pills`) put photo captions in a small
+  white pill on the lower part of the photo; on phones, stories with more than 15 photos or 40 places show small photos, and a
+  "Photo credit" pill opens the caption. 75 (`map-directions`) lets a place say where Directions should go when that isn't the
+  pin, such as a trailhead. 76 (`map-note`) fixed a mistake from round 74: on phones the note under the map sat on top of the
+  "Jump to" row, because the new pill used a class name the note already had.
+- **After any change to the map files,** run `tools/map-story/check.js` on every map story, phone and computer, on the live
+  site. Round 74 went out without that, and the note was wrong on phones for a little over an hour.
+- **To undo only the maps:** take the two map lines out of `default.hbs` in the newest theme. Going back to round 70 would also
+  undo round 73.
+- **Making a new map.** The steps are at the top of `tools/map-story/kit.py`. In short: the story is written as data, `kit.py`
+  turns it into a Ghost draft with a photo and a linked credit for every place, and `story.js` saves it from a signed-in Ghost
+  tab. It only ever saves drafts. Saul reads them and publishes them himself.
+- **Photos.** Every place gets one. Use TBI's own, CC BY, CC BY-SA, CC0, public domain or "no known restrictions"; never
+  NonCommercial or NoDerivatives, and never a picture off a business's site or Google. The credit reads
+  "Photo: Name/CC BY 2.0", linked to the photo and to its license.
+- **Saul's rules for the 2027 maps** (2026-12-26). Eight a month, four San Francisco and four Los Angeles. A new post each time:
+  where TBI already ran something close, the old story gets one line pointing to the new one when it publishes. Maps of a whole
+  neighborhood say up front that they aren't everything. No generic public restroom map; he is planning a sequel to "The best
+  places to poop in San Francisco". Pizza is held for his own series. The list of ideas, with his marks, is a Claude sheet
+  called "2027 map ideas".
+- **Parking ticket map: how to run it again.** City data `ab4h-6ztd` (tickets), a full year, tickets with a fine only, city
+  garages and lots left out, grouped by street and hundred block. The first run covers Dec. 1, 2025, to Nov. 30, 2026:
+  1,257,536 tickets, $139.6 million. "PK STANDS" means parking in a taxi or shuttle stand; `hnxa-ebrb` lists the tech shuttle
+  stops and their hours, and that is how the weekday morning tickets on Castro, 24th and Gough were explained. (The citywide
+  totals include garages and lots; the ranking of blocks doesn't.)
+- **Pins corrected 2026-12-26**, from the city's address list (`3mea-di5p`): ramen 37, ice cream 83, store cats 16, where famous
+  people eat 9, where celebrities drink 7, where to get stoned 5. The places and their new spots are in `ghost/map-pins/`. The
+  ramen story also got seven neighborhood headings. Each story's version from before is in its Ghost revision history.
+- **Waiting on Saul:** two ramen places look closed for good and are still on that map: Rural Ramen Bar (1059 Powell) and Kui
+  Shin Bo's Lombard location (1424 Lombard).
+- **Old maps a 2027 map would replace:** the 2015 pho list, the 2015 grilling-in-parks map and the 2014 Los Angeles speakeasy
+  list still bring clicks from Google. Redo them at the same address, or redirect the old address to the new one, so the two
+  versions don't compete.
+- **Installing a theme round that changes other files:** `tools/ghost-theme-round-any-file.js`. It refuses to upload if another
+  chat has changed the files it was tested with.
 
 ## The Social Audit page (since 2026-12-19)
 

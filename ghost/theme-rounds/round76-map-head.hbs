@@ -1,0 +1,44 @@
+{{!--
+    TBI (2026-12-26, round 71): what a map story needs in its head. default.hbs calls this only on stories tagged Maps.
+
+    The styles for the map and its cards, then a few lines that have to run before the story is read:
+    - they keep hold of the Leaflet map that the story's own map card makes, so assets/tbi/tbi-map.js can read its pins;
+    - they let that card start as soon as the story is in, instead of waiting for every photo and ad;
+    - tbiMaps.plain() puts the page back the way it was. It runs by itself if tbi-map.js is missing or fails.
+
+    The notes on how it all works, and how to undo it, are at the top of assets/tbi/tbi-map.js.
+--}}
+<link href="{{asset 'tbi/tbi-map.css' }}" type="text/css" rel="stylesheet">
+<script>
+(function (w, d) {
+  var add = w.addEventListener, L, M = w.tbiMaps = { maps: [], start: [], tiles: [], on: true };
+  d.documentElement.className += ' tbi-mp-wait';
+  w.addEventListener = function (type, fn, opt) {
+    var s = d.currentScript;
+    if (M.on && type === 'load' && s && s.closest('.main-content')) { M.start.push(fn); return; }
+    return add.call(w, type, fn, opt);
+  };
+  try {
+    Object.defineProperty(w, 'L', { configurable: true, enumerable: true, get: function () { return L; }, set: function (v) {
+      var real; L = v;
+      if (!v || !v.Map || v.tbiHeld) return;
+      v.tbiHeld = true;
+      v.Map.addInitHook(function () { M.maps.push(this); });
+      Object.defineProperty(v, 'maplibreGL', { configurable: true, enumerable: true, set: function (f) { real = f; }, get: function () {
+        if (!M.on || !real) return real;
+        return function (o) { var g = v.layerGroup(); M.tiles.push([g, function () { return real(o); }]); return g; };
+      } });
+    } });
+  } catch (e) {}
+  /* the page as it was: runs if the new layout can't */
+  M.plain = function () {
+    if (!M.on) return;
+    M.on = false;
+    M.start.splice(0).forEach(function (f) { try { f.call(w); } catch (e) {} });
+    M.tiles.splice(0).forEach(function (t) { var m = t[0]._map; if (m) { m.removeLayer(t[0]); t[1]().addTo(m); } });
+    d.documentElement.className = d.documentElement.className.replace(/ ?tbi-mp-wait/, '');
+    setTimeout(function () { M.maps.forEach(function (m) { try { m.invalidateSize(); } catch (e) {} }); }, 60);
+  };
+  add.call(w, 'load', function () { if (!M.ok) M.plain(); });
+})(window, document);
+</script>

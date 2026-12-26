@@ -1,0 +1,218 @@
+/* ============================================================
+   TBI: map stories (2026-12-26, rounds 71 and 72)
+   Goes with tbi-map.js, which has the notes. Loaded only on stories tagged Maps.
+   Same look as the weekly roundups (tbi-site.css §17): white cards, #e4dac6 hairline, #f3dcae tint, #5f5647 details line,
+   14px corners, the theme's star in front of headings.
+   ============================================================ */
+.post-template .main-content.tbi-mp { --mp-line: #e4dac6; --mp-tint: #f3dcae; --mp-soft: #5f5647; --mp-ink: #1E1B1B; }
+.tbi-mp .tbi-mp-off, .post-template:not(.tag-hash-eventscal) main#single .main-article .post-content .text.border-effect.main-content.tbi-mp figure.kg-image-card.tbi-mp-off { display: none !important; }
+.tbi-mp-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* the map card the story was made with keeps running out of sight: tbi-map.js reads its pins and presses its buttons */
+.main-content .tbi-mp-old { position: absolute !important; left: -12000px !important; top: 0 !important; width: 640px !important; visibility: hidden !important; pointer-events: none !important; }
+html.tbi-mp-wait .main-content > div:has([class*="chips"], #cat-chips, .bbq-cats) { visibility: hidden; }
+.tbi-mp .tbi-mp-star::before { content: ""; display: inline-block; width: 0.82em; height: 0.82em; margin-right: 0.3em; vertical-align: -0.07em; background: url("data:image/svg+xml,%3Csvg width='15' height='15' viewBox='0 0 15 15' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8.75841 6.06067L8.79481 6.20616L8.9403 6.24253L13.9697 7.50008L8.94026 8.75841L8.79481 8.79481L8.75841 8.94026L7.49992 13.9703L6.24064 8.94022L6.20424 8.79481L6.05881 8.75842L1.03017 7.50008L6.05878 6.24253L6.20424 6.20616L6.24064 6.06071L7.49992 1.02987L8.75841 6.06067Z' fill='%23FEBDD0' stroke='black' stroke-width='0.5'/%3E%3C/svg%3E") center/contain no-repeat; }
+
+/* ---------- the map ---------- */
+.tbi-mp .tbi-mp-box { position: relative; margin: 30px 0 26px; scroll-margin-top: 12px; }
+.tbi-mp .tbi-mp-box > h2 { margin: 0 0 12px !important; }
+.tbi-mp-panel { background: #fff; border: 1px solid var(--mp-line); border-radius: 14px; padding: 16px; font-family: var(--epcl-font-family); color: var(--mp-ink); }
+.tbi-mp-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.tbi-mp-tools:empty { display: none; }
+.tbi-mp-togs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tbi-mp-chip { appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; margin: 0; padding: 0 13px; border: 1px solid var(--mp-line); border-radius: 999px; background: #fff; color: var(--mp-ink); font: 400 14px/1.15 var(--epcl-font-family); text-align: left; cursor: pointer; }
+.tbi-mp-chip b { font-weight: 700; }
+.tbi-mp-chip small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--mp-soft); }
+.tbi-mp-chip i { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--c); }
+.tbi-mp-chip span { color: var(--mp-soft); }
+.tbi-mp-chip:has(small) { padding-top: 6px; padding-bottom: 6px; border-radius: 18px; }
+.tbi-mp-chip[aria-pressed=true] { background: var(--mp-tint); border-color: var(--mp-tint); }
+.tbi-mp-chip[aria-pressed=true] span, .tbi-mp-chip[aria-pressed=true] small { color: var(--mp-ink); }
+.tbi-mp-chip.tbi-mp-tog i { position: relative; width: 28px; height: 16px; border-radius: 999px; background: #cfc6b4; transition: background .15s; }
+.tbi-mp-chip.tbi-mp-tog i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.tbi-mp-chip.tbi-mp-tog[aria-pressed=true] i { background: var(--mp-ink); }
+.tbi-mp-chip.tbi-mp-tog[aria-pressed=true] i::after { transform: translateX(12px); }
+.post-template .main-content.tbi-mp p.tbi-mp-count { margin: -4px 0 12px !important; padding: 0; font: 400 14px/1.4 var(--epcl-font-family) !important; color: var(--mp-soft) !important; }
+.tbi-mp p.tbi-mp-count[hidden] { display: none; }
+.tbi-mp-map { position: relative; height: 540px; max-height: max(300px, 84vh); border-radius: 10px; overflow: hidden; background: #dfe3e4; }
+.tbi-mp-map .maplibregl-canvas { outline: none; }
+.post-template .main-content.tbi-mp p.tbi-mp-credit { margin: 10px 0 0 !important; padding: 0; font: 400 12px/1.45 var(--epcl-font-family) !important; color: var(--mp-soft) !important; }
+.tbi-mp .tbi-mp-credit a.tbi-mp-credit-l { color: inherit !important; background: none !important; text-decoration: underline !important; font-weight: 400 !important; font-size: inherit !important; }
+.tbi-mp-pin { appearance: none; -webkit-appearance: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--c); color: var(--t, #fff); font: 700 13px/1 var(--epcl-font-family); box-shadow: 0 1px 4px rgba(0,0,0,.4); cursor: pointer; }
+.tbi-mp-pin.is-dot { width: 22px; height: 22px; }
+.tbi-mp-pin.is-on { width: 38px; height: 38px; font-size: 16px; box-shadow: 0 0 0 3px var(--mp-ink), 0 3px 10px rgba(0,0,0,.4); }
+.tbi-mp-pin.is-dot.is-on { width: 28px; height: 28px; }
+.tbi-mp-many { appearance: none; -webkit-appearance: none; height: 30px; margin: 0; padding: 0 11px; border: 2px solid #fff; border-radius: 999px; background: #1E1B1B; color: #fff; font: 700 13px/1 var(--epcl-font-family); white-space: nowrap; box-shadow: 0 1px 5px rgba(0,0,0,.4); cursor: pointer; }
+.tbi-mp-many:focus-visible, .tbi-mp-pin:focus-visible, .tbi-mp-chip:focus-visible { outline: 3px solid #1E1B1B; outline-offset: 2px; }
+/* the card that slides up on the map when a pin is tapped */
+.tbi-mp-peek { position: absolute; z-index: 5; left: 12px; bottom: 12px; width: min(400px, calc(100% - 24px)); max-height: calc(100% - 24px); box-sizing: border-box; display: grid; grid-template-columns: 92px minmax(0,1fr); gap: 0 14px; background: #fff; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.28); overflow: hidden auto; outline: none; }
+.tbi-mp-peek[hidden] { display: none; }
+.tbi-mp-peek.no-photo { grid-template-columns: minmax(0,1fr); padding-left: 14px; }
+.post-template .main-content.tbi-mp .tbi-mp-peek img { width: 92px !important; max-width: none !important; height: 100% !important; min-height: 118px; margin: 0 !important; object-fit: cover; border-radius: 0 !important; }
+.tbi-mp-peek > div { padding: 12px 14px 12px 0; }
+.tbi-mp-peek strong { display: block; padding-right: 22px; font: 700 18px/1.2 var(--epcl-title-font-family); color: var(--mp-ink); }
+.tbi-mp-peek em { display: block; margin: 4px 0 0; font: 400 14px/1.35 var(--epcl-font-family); color: var(--mp-soft); }
+.tbi-mp-peek em:empty { display: none; }
+.tbi-mp-peek span { display: block; margin: 5px 0 0; font: 400 14px/1.4 var(--epcl-font-family); color: var(--mp-ink); }
+.tbi-mp-peek .tbi-mp-peek-1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.post-template .main-content.tbi-mp p.tbi-mp-peek-go { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 9px 0 0 !important; padding: 0; font-size: 14px !important; line-height: 1.3 !important; }
+.tbi-mp .tbi-mp-peek-go a { white-space: nowrap; background-image: none !important; font: 700 14px/1.3 var(--epcl-font-family) !important; color: var(--mp-ink) !important; text-decoration: underline !important; text-underline-offset: 3px; }
+.tbi-mp-x { appearance: none; -webkit-appearance: none; position: absolute; top: 2px; right: 2px; width: 36px; height: 36px; margin: 0; padding: 0; border: 0; background: none; font: 400 22px/1 var(--epcl-font-family); color: var(--mp-soft); cursor: pointer; }
+
+/* ---------- the "Jump to" row and section headings ---------- */
+.tbi-mp-jump { margin: 22px 0 0; }
+.post-template .main-content.tbi-mp .tbi-mp-jump > p { margin: 0 0 8px !important; padding: 0; font: 400 15px/1.4 var(--epcl-font-family) !important; color: var(--mp-soft) !important; }
+.tbi-mp-jump div { display: flex; flex-wrap: wrap; gap: 8px; }
+.tbi-mp .tbi-mp-jump a { background-image: none !important; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border-radius: 999px; background: var(--mp-tint); font: 700 14px/1.15 var(--epcl-font-family) !important; color: var(--mp-ink) !important; text-decoration: none !important; }
+.tbi-mp-jump a span { font-weight: 400; }
+.post-template .main-content.tbi-mp .tbi-mp-area { scroll-margin-top: 14px; }
+.post-template .main-content.tbi-mp h2.tbi-mp-area { margin: 34px 0 16px !important; }
+
+/* ---------- one place ----------
+   Three pieces in a row in the story: the photo (floated), the white card with the words, the line of links. The card is
+   display: list-item on purpose; see "Ads" at the top of tbi-map.js before changing it. */
+.post-template .main-content.tbi-mp .tbi-mp-spot { position: relative; display: list-item; list-style: none; margin: 0 !important; padding: 22px 22px 22px 26px; background: #fff; border: 1px solid var(--mp-line); border-radius: 14px; box-sizing: border-box; }
+.tbi-mp-spot::after { content: ""; display: block; clear: right; }
+.post-template .main-content.tbi-mp .tbi-mp-spot.no-go { margin-bottom: 16px !important; }
+.tbi-mp-photo, .tbi-mp-spot { scroll-margin-top: 14px; }
+.tbi-mp-photo { scroll-margin-top: 37px; }
+/* the name is a plain block, not a flex row: ads may go after a flex row, and would split the name from its details */
+.post-template .main-content.tbi-mp .tbi-mp-name { position: relative; display: block; margin: 0 !important; padding: 0; font-family: var(--epcl-title-font-family) !important; font-weight: 700 !important; font-size: 22px !important; line-height: 1.27 !important; color: var(--mp-ink); }
+.post-template .main-content.tbi-mp .tbi-mp-name.is-numbered { padding-left: 38px; min-height: 28px; }
+.tbi-mp-name .tbi-mp-t { overflow-wrap: break-word; }
+.tbi-mp-n { position: absolute; left: 0; top: 0; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--c); color: var(--t, #fff); font: 700 13px/1 var(--epcl-font-family); }
+.post-template .main-content.tbi-mp p.tbi-mp-info { margin: 7px 0 0 !important; padding: 0; font: 400 15px/1.45 var(--epcl-font-family) !important; color: var(--mp-soft) !important; }
+.tbi-mp-info em, .tbi-mp-info i { font-style: normal; }
+.tbi-mp-info strong, .tbi-mp-info b { font-weight: 400; }
+.post-template .main-content.tbi-mp p.tbi-mp-info a { color: inherit !important; font: inherit !important; background-image: none !important; text-decoration: underline !important; text-underline-offset: 3px; overflow-wrap: break-word; }
+.tbi-mp-cap { clear: right; padding-top: 8px; font: 400 13px/1.4 var(--epcl-font-family); color: var(--mp-soft); }
+.tbi-mp-text { margin-top: 10px; padding-bottom: 50px; }
+.post-template .main-content.tbi-mp .tbi-mp-spot .tbi-mp-text > p { margin: 0 0 10px !important; }
+.post-template .main-content.tbi-mp .tbi-mp-spot .tbi-mp-text > :last-child { margin-bottom: 0 !important; }
+/* "See on map" and "Directions": a plain paragraph after the card, pulled up into the space the card keeps for it */
+.post-template .main-content.tbi-mp p.tbi-mp-go { position: relative; z-index: 1; display: block; margin: 0 !important; padding: 0; font: 700 14px/36px var(--epcl-font-family) !important; color: var(--mp-ink); }
+.post-template .main-content.tbi-mp .tbi-mp-spot + p.tbi-mp-go { width: fit-content; height: 38px; margin: -61px 0 39px 27px !important; }
+.tbi-mp .tbi-mp-go a { background-image: none !important; background-color: #fff; display: inline-flex; align-items: center; height: 36px; margin-right: 6px; padding: 0 14px; border: 1px solid #cbbd9f; border-radius: 999px; font: 700 14px/1 var(--epcl-font-family) !important; color: var(--mp-ink) !important; text-decoration: none !important; }
+/* the G on "Directions": a plain letter in the site's own type, to say the link opens Google Maps */
+.tbi-mp-g { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; margin: 0 -3px 0 7px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 50%; font: 700 10.5px/1 var(--epcl-font-family); }
+.post-template .main-content.tbi-mp .tbi-mp-peek-go .tbi-mp-g { position: relative; top: -1px; display: inline-flex; width: 16px; height: 16px; margin: 0 0 0 5px; vertical-align: middle; font: 700 10px/1 var(--epcl-font-family); color: inherit; }
+.tbi-mp .tbi-mp-peek-go .tbi-mp-vh { display: inline; margin: 0; }
+.tbi-mp a:focus-visible { outline: 2px solid var(--mp-ink); outline-offset: 2px; }
+/* photos. The long selectors are there to outrank the theme's own photo rules, which are written against main#single */
+.post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp > figure.tbi-mp-photo, .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp > .tbi-article-content > figure.tbi-mp-photo { position: relative; z-index: 1; float: right; clear: none; width: 290px !important; max-width: none !important; margin: 23px 23px 0 28px !important; padding: 0 !important; }
+.post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp figure.tbi-mp-photo img.kg-image { display: block; width: 100% !important; max-width: 100% !important; height: auto !important; aspect-ratio: 4/3; object-fit: cover; margin: 0 !important; border-radius: 8px !important; box-shadow: none !important; }
+/* captions: a small white pill on the lower part of the photo. A caption that wraps becomes a rounded box */
+.post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp figure.tbi-mp-photo figcaption:not(.tbi-mp-vh), .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp .tbi-mp-more figure figcaption { position: absolute; left: 8px; bottom: 8px; width: fit-content; max-width: calc(100% - 16px); opacity: 1 !important; margin: 0 !important; padding: 5px 10px !important; box-sizing: border-box; border-radius: 12px; background: rgba(255,255,255,.94); box-shadow: 0 1px 3px rgba(30,27,27,.18); font: 400 11.5px/1.25 var(--epcl-font-family) !important; color: var(--mp-ink) !important; text-align: left !important; }
+.post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp figure.tbi-mp-photo figcaption a, .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp .tbi-mp-more figure figcaption a { color: inherit !important; font: inherit !important; background-image: none !important; text-decoration: underline !important; text-decoration-thickness: 1px !important; text-underline-offset: 2px; }
+.post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp .tbi-mp-more figure { position: relative; }
+.post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp .tbi-mp-more figure figcaption { left: 6px; bottom: 6px; max-width: calc(100% - 12px); padding: 4px 8px !important; font-size: 10.5px !important; }
+.tbi-mp-more { clear: right; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 14px; }
+.post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp .tbi-mp-more figure { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+.post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp .tbi-mp-more figure img.kg-image { width: 100% !important; max-width: 100% !important; height: auto !important; aspect-ratio: 4/3; object-fit: cover; margin: 0 !important; border-radius: 8px !important; box-shadow: none !important; }
+.post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp .tbi-mp-text > figure.kg-gallery-card { margin: 0 0 12px !important; padding: 0 !important; width: 100% !important; }
+/* a place with several addresses: a short list inside its card */
+.post-template .main-content.tbi-mp .tbi-mp-text > ul { margin: 0 0 12px !important; padding: 0 !important; columns: 2; column-gap: 24px; font: 400 15px/1.45 var(--epcl-font-family) !important; color: var(--mp-soft); }
+.post-template .main-content.tbi-mp .tbi-mp-text > ul li { margin: 0 0 5px !important; padding: 0 !important; list-style: none; font: inherit !important; break-inside: avoid; }
+.post-template .main-content.tbi-mp .tbi-mp-text > ul li em { font-style: normal; }
+.post-template .main-content.tbi-mp .tbi-mp-text > ul li::before { display: none !important; }
+
+/* ---------- lists of places ----------
+   "In brief": one white card per neighborhood that opens and closes. Lists with no write-ups use the same numbered lines:
+   .is-card on a <ul> is one card per list, on a <p> one small card per place. Keep all three display: block (ads may only
+   follow a plain block; see "Ads" in tbi-map.js). */
+.post-template .main-content.tbi-mp h2.tbi-mp-brief, .post-template .main-content.tbi-mp h3.tbi-mp-brief { font-size: 28px !important; line-height: 1.2 !important; margin: 34px 0 16px !important; scroll-margin-top: 14px; }
+.tbi-mp-group { display: block; margin: 0 0 14px; background: #fff; border: 1px solid var(--mp-line); border-radius: 14px; box-sizing: border-box; scroll-margin-top: 14px; }
+.tbi-mp-group > summary { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 22px; box-sizing: border-box; list-style: none; cursor: pointer; border-radius: 14px; }
+.tbi-mp-group > summary::-webkit-details-marker { display: none; }
+.post-template .main-content.tbi-mp .tbi-mp-group > summary h3 { flex: 1; margin: 0 !important; padding: 0; font: 700 20px/1.25 var(--epcl-title-font-family) !important; color: var(--mp-ink); }
+.tbi-mp-group > summary span { flex: none; font: 400 14px/1.2 var(--epcl-font-family); color: var(--mp-soft); }
+.tbi-mp-group > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 2px; border: solid var(--mp-ink); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+.tbi-mp-group[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.tbi-mp-group > summary:focus-visible { outline: 2px solid var(--mp-ink); outline-offset: 2px; }
+.post-template .main-content.tbi-mp ul.tbi-mp-rows { display: block; columns: 380px 2; column-gap: 36px; margin: 0 !important; padding: 0 22px 10px !important; list-style: none; }
+.post-template .main-content.tbi-mp ul.tbi-mp-rows.is-card { position: relative; margin: 0 0 16px !important; padding: 0 22px !important; background: #fff; border: 1px solid var(--mp-line); border-radius: 14px; }
+.tbi-mp ul.tbi-mp-rows.is-card::before { content: ""; position: absolute; z-index: 1; top: 0; left: 12px; right: 12px; height: 1px; background: #fff; }
+.post-template .main-content.tbi-mp ul.tbi-mp-rows > li { position: relative; display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 14px; margin: 0 !important; padding: 10px 0 11px 38px !important; list-style: none; border-top: 1px solid #efe7d8; break-inside: avoid; font: 400 15px/1.4 var(--epcl-font-family) !important; color: var(--mp-soft); scroll-margin-top: 90px; }
+.post-template .main-content.tbi-mp ul.tbi-mp-rows > li::before { display: none !important; }
+.tbi-mp-row .tbi-mp-n { top: 10px; width: 26px; height: 26px; font-size: 12.5px; }
+.tbi-mp-row .tbi-mp-rn { grid-column: 1; font: 700 16.5px/1.3 var(--epcl-font-family); color: var(--mp-ink); overflow-wrap: break-word; }
+.tbi-mp-row .tbi-mp-rd { grid-column: 1; margin-top: 2px; overflow-wrap: break-word; font: 400 15px/1.4 var(--epcl-font-family); color: var(--mp-soft); }
+.post-template .main-content.tbi-mp .tbi-mp-rd a { color: inherit !important; font: inherit !important; background-image: none !important; text-decoration: underline !important; text-underline-offset: 3px; }
+.tbi-mp-rd a[data-show] { white-space: nowrap; }
+.post-template .main-content.tbi-mp a.tbi-mp-down { grid-column: 2; grid-row: 1 / span 2; align-self: start; margin-top: 1px; white-space: nowrap; background-image: none !important; font: 700 14px/1.45 var(--epcl-font-family) !important; color: var(--mp-ink) !important; text-decoration: underline !important; text-underline-offset: 3px; }
+.tbi-mp-down::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 4px 0 8px; border: solid currentColor; border-width: 0 1.7px 1.7px 0; transform: translateY(-3px) rotate(45deg); }
+.tbi-mp-row:target { background: linear-gradient(90deg, transparent, #fdf3dc 26px); }
+.post-template .main-content.tbi-mp a.tbi-mp-back { display: table; margin: 0 0 8px; background-image: none !important; font: 700 14px/1.4 var(--epcl-font-family) !important; color: var(--mp-ink) !important; text-decoration: underline !important; text-underline-offset: 3px; }
+.tbi-mp-back::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 8px 0 2px; border: solid currentColor; border-width: 1.7px 0 0 1.7px; transform: translateY(1px) rotate(45deg); }
+/* one small card per place */
+.post-template .main-content.tbi-mp p.tbi-mp-row { position: relative; display: block; margin: 0 0 10px !important; padding: 16px 22px 17px; background: #fff; border: 1px solid var(--mp-line); border-radius: 14px; scroll-margin-top: 60px; }
+.tbi-mp p.tbi-mp-row .tbi-mp-n { left: 21px; top: 15px; }
+.tbi-mp p.tbi-mp-row .tbi-mp-rn, .tbi-mp p.tbi-mp-row .tbi-mp-rd { display: block; }
+.tbi-mp p.tbi-mp-row .tbi-mp-rn { min-height: 24px; padding-left: 36px; font-size: 17.5px; }
+.tbi-mp p.tbi-mp-row .tbi-mp-rd { margin-top: 5px; }
+.tbi-mp p.tbi-mp-row .tbi-mp-rt { display: block; margin-top: 7px; }
+/* phones: "Open all" sits on the heading's line */
+.tbi-mp-allopen { appearance: none; -webkit-appearance: none; display: grid; margin: -42px 0 8px auto; padding: 6px 0; border: 0; background: none; font: 700 14px/1.4 var(--epcl-font-family); color: var(--mp-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* ---------- essays: the text stays as it is, with a number on each name ---------- */
+.post-template .main-content.tbi-mp .tbi-mp-lead { scroll-margin-top: 14px; }
+.post-template .main-content.tbi-mp-long p.tbi-mp-go { margin: 12px 0 18px !important; }
+.tbi-mp-long .tbi-mp-go a { background-color: transparent; }
+
+/* ---------- tablets: a smaller photo ---------- */
+@media (min-width: 768px) and (max-width: 991px) {
+  .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp > figure.tbi-mp-photo, .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp > .tbi-article-content > figure.tbi-mp-photo { width: 220px !important; margin-left: 24px !important; }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 767px) {
+  .tbi-mp-panel { padding: 12px; border-radius: 12px; }
+  .tbi-mp-tools, .tbi-mp-togs { gap: 7px; }
+  .tbi-mp-chip { min-height: 38px; padding: 0 11px; font-size: 13.5px; gap: 6px; }
+  .tbi-mp-map { height: 440px; }
+  .tbi-mp-jump div { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px; scrollbar-width: none; }
+  .tbi-mp-jump div::-webkit-scrollbar { display: none; }
+  .tbi-mp .tbi-mp-jump a { flex: none; white-space: nowrap; }
+  .post-template .main-content.tbi-mp .tbi-mp-spot { padding: 18px 18px 16px; border-radius: 12px; }
+  .post-template .main-content.tbi-mp .tbi-mp-spot.no-go { margin-bottom: 14px !important; }
+  .post-template .main-content.tbi-mp .tbi-mp-spot + p.tbi-mp-go { margin: -55px 0 31px 19px !important; }
+  .post-template .main-content.tbi-mp h2.tbi-mp-area { margin-bottom: 14px !important; }
+  /* the photo is the top of the card */
+  .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp > figure.tbi-mp-photo, .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp > .tbi-article-content > figure.tbi-mp-photo { float: none; width: 100% !important; margin: 0 !important; background: #fff !important; border: 1px solid var(--mp-line); border-bottom: 0; border-radius: 12px 12px 0 0; box-sizing: border-box; overflow: hidden; }
+  .post-template:not(.tag-hash-eventscal) main#single .main-article .post-content .text.border-effect.main-content.tbi-mp figure.tbi-mp-photo.kg-image-card img.kg-image { width: 100% !important; max-width: 100% !important; margin: 0 !important; aspect-ratio: 3/2; border-radius: 0 !important; }
+  .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp figure.tbi-mp-photo figcaption:not(.tbi-mp-vh) { left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 6px 12px !important; border-radius: 14px; font-size: 12.5px !important; }
+  .post-template .main-content.tbi-mp .tbi-mp-spot.has-photo { border-top: 0; border-radius: 0 0 12px 12px; }
+  .tbi-mp-photo { scroll-margin-top: 14px; }
+  .post-template:not(.tag-hash-eventscal) main#single .main-article .post-content .text.border-effect.main-content.tbi-mp .tbi-mp-more figure.kg-image-card img.kg-image { width: 100% !important; max-width: 100% !important; margin: 0 !important; border-radius: 8px !important; }
+  .tbi-mp-more { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .tbi-mp-more.is-one { grid-template-columns: minmax(0,1fr); }
+  .post-template .main-content.tbi-mp .tbi-mp-text > ul { columns: 1; }
+  .post-template .main-content.tbi-mp h2.tbi-mp-brief, .post-template .main-content.tbi-mp h3.tbi-mp-brief { font-size: 22px !important; margin-bottom: 14px !important; }
+  .tbi-mp-group { margin-bottom: 10px; border-radius: 12px; }
+  .tbi-mp-group > summary { min-height: 54px; padding: 8px 18px; }
+  .post-template .main-content.tbi-mp .tbi-mp-group > summary h3 { font-size: 18px !important; }
+  .post-template .main-content.tbi-mp ul.tbi-mp-rows { columns: auto 1; padding: 0 18px 6px !important; }
+  .post-template .main-content.tbi-mp ul.tbi-mp-rows.is-card { padding: 0 18px !important; border-radius: 12px; }
+  .post-template .main-content.tbi-mp ul.tbi-mp-rows > li { grid-template-columns: minmax(0,1fr); }
+  .post-template .main-content.tbi-mp a.tbi-mp-down { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 0; padding: 5px 12px 5px 0; }
+  .post-template .main-content.tbi-mp ul.tbi-mp-rows > li { padding-top: 11px !important; padding-bottom: 10px !important; }
+  .post-template .main-content.tbi-mp ul.tbi-mp-rows.is-card > li { padding-top: 9px !important; padding-bottom: 9px !important; }
+  .is-card > .tbi-mp-row .tbi-mp-n { top: 9px !important; }
+  .tbi-mp-row .tbi-mp-n { top: 11px; }
+  .post-template .main-content.tbi-mp p.tbi-mp-row { padding: 15px 18px 16px; border-radius: 12px; }
+  .tbi-mp p.tbi-mp-row .tbi-mp-n { left: 17px; top: 14px; }
+  .post-template .main-content.tbi-mp p.tbi-mp-row .tbi-mp-rt { font-size: 17px; line-height: 1.5; }
+  /* long lists of places: a small photo sits beside the name, so the page stays short */
+  .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp.tbi-mp-small > figure.tbi-mp-photo, .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp.tbi-mp-small > .tbi-article-content > figure.tbi-mp-photo { float: right; width: 104px !important; margin: 19px 19px 0 14px !important; background: none !important; border: 0; border-radius: 0; overflow: visible; }
+  .post-template:not(.tag-hash-eventscal) main#single .main-article .post-content .text.border-effect.main-content.tbi-mp.tbi-mp-small figure.tbi-mp-photo.kg-image-card img.kg-image { aspect-ratio: 1; border-radius: 8px !important; }
+  .post-template .main-content.tbi-mp.tbi-mp-small .tbi-mp-spot.has-photo { border-top: 1px solid var(--mp-line); border-radius: 12px; }
+  /* small photos: the caption opens from a "Photo credit" pill */
+  .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp.tbi-mp-small figure.tbi-mp-photo figcaption:not(.tbi-mp-vh) { display: none; left: auto; right: 4px; bottom: 4px; z-index: 3; width: max-content; max-width: min(300px, calc(100vw - 80px)); padding: 7px 12px !important; }
+  .post-template main#single .main-article .post-content .text.border-effect.main-content.tbi-mp.tbi-mp-small figure.tbi-mp-photo.is-cap figcaption { display: block; }
+  .tbi-mp-pc { position: absolute; left: 4px; bottom: 4px; z-index: 2; margin: 0; padding: 4px 7px; border: 0; border-radius: 999px; background: rgba(255,255,255,.94); box-shadow: 0 1px 3px rgba(30,27,27,.18); font: 400 10px/1.1 var(--epcl-font-family); color: var(--mp-ink); cursor: pointer; }
+  .tbi-mp-pc::before { content: ""; position: absolute; inset: -14px -10px -6px -6px; }
+  .is-cap > .tbi-mp-pc { display: none; }
+  .tbi-mp-small .tbi-mp-photo { scroll-margin-top: 33px; }
+  .tbi-mp-small .tbi-mp-text { clear: right; }
+  .post-template .main-content.tbi-mp.tbi-mp-small .tbi-mp-name { font-size: 20px !important; }
+  .post-template .main-content.tbi-mp .tbi-mp-spot .tbi-mp-text > p { font-size: 17px !important; line-height: 1.55 !important; }
+}
