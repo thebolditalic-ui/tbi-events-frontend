@@ -278,7 +278,8 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 `CATEGORY_COLORS` in `index.html` colors the filter row, the pills on each listing and the listing pages. After a change,
 rebuild Los Angeles (`node tools/build-la.js`). A category that isn't in the list gets the pale blue of "All". That is how
 Family, Free, Gala, LGBTQ+, Outdoor and Theater looked alike until Saul asked for a pastel each. Film still has the pale blue.
-The ad form's preview keeps its own copy: `COLORS` in `store/app.js`, then `node tools/build-store.js`.
+The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and the sample rows in `store/menu.html`, then
+`node tools/build-store.js`.
 
 ## The holiday page (since 2026-12-22)
 

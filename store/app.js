@@ -136,7 +136,7 @@
 
   /* ---------- previews: the same pieces that really run ---------- */
   var SAMPLE = { classified: IMG + 'show.webp', listing: IMG + 'show.webp', place: IMG + 'front.webp' };
-  var COLORS = { 'Music': '#cba6f7', 'Comedy': '#f9e2af', 'Art & Culture': '#5ec49a', 'Food & Drink': '#fab387', 'Festivals': '#f0b8d8', 'Community': '#94e2d5', 'Events': '#cdd6f4', 'LGBTQ+': '#cdd6f4' };
+  var COLORS = { 'Music': '#cba6f7', 'Comedy': '#f9e2af', 'Art & Culture': '#5ec49a', 'Food & Drink': '#fab387', 'Festivals': '#f0b8d8', 'Community': '#94e2d5', 'Events': '#cdd6f4', 'LGBTQ+': '#fca5ef', 'Theater': '#fcc9c0', 'Family': '#96dffb', 'Free': '#b4f2ad', 'Gala': '#f7f08d', 'Outdoor': '#bdd684' };
   var or = function (v, d) { return h((v || '').trim() || d); };
   var face = function (i) { return h(pic(i || 0) || (V.kind === 'place' ? SAMPLE.place : SAMPLE[P] || SAMPLE.listing)); };
   var catPill = function () { var c = V.category || 'Events'; return c === 'Events' ? '' : '<span class="pill" style="background:' + (COLORS[c] || '#cdd6f4') + '">' + h(c) + '</span>'; };
