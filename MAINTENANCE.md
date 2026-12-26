@@ -674,6 +674,25 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   position is kept as a share of the card, so it lands in the same spot on the 9:16 and the 4:5.
 - **Ombre opacity** (`textBox.ombreOp`, 0 to 1, default 1) scales the ombre's color only, never the text.
 
+## Previews and large photos in the social queue (since 2026-12-26)
+
+- **Where:** admin Social page, Queue & Schedule. Every post in Queue, Staged and Calendar has a Preview button that draws the
+  post the way each of its services will show it. Photos there and in Compose open large when clicked. It all comes from
+  `assets/social-preview.js`; the buttons are added in `social.html` (`previewButtons`, `queuePhoto`).
+- **It copies the posting code.** `plan()` in that file works out what each service is sent: which photos, whether the link becomes
+  a card, what gets cut. When dispatch or a posting function changes in Supabase, change `plan()` too, then check them against
+  each other: save the live functions to a folder and run `tools/check-social-preview.js` (how is at the top of the file). It
+  sends nothing. On 2026-12-26 all 1,063 queued posts matched.
+- **Link cards** come from the Supabase function `link-card` (source in `supabase/functions/link-card/`), asked only when a preview
+  is opened. It only reads, and only for a signed-in admin. A story that isn't out yet is read from Ghost, so roundups scheduled
+  ahead have their card. It cuts Bluesky headlines at a straight apostrophe on purpose, because the `bluesky` function does: fix
+  one and fix `barTag` in the other.
+- **The looks were measured on 2026-12-26** from our own posts on each service's website: photo shapes, where the headline sits,
+  where the text folds. The phone apps can fold in a different spot.
+- **More than 1,000 posts.** Supabase sends at most 1,000 rows per request and the queue passed that on 2026-12-26, so Queue and
+  Calendar were leaving out the last 63. They now read in pages (`queuedPosts()`). Still reading only 1,000: the spacing rules
+  (`cadenceContext`), Auto-fill, "Next available" (`upcomingSlots`) and Spread out (`spreadQueue`).
+
 ## Health checks
 
 - 2026-12-22: **The scheduled refresh call was refused twice, at 08:00 and 16:00 UTC.** `tbi-events-crawl` fired both
