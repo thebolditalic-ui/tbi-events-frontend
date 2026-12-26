@@ -467,12 +467,13 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   was not changed.
 - **Deleting a kept listing by hand** still works from the admin page and in SQL. It does not work through
   `/api/update-event`: that route uses the service key, so it answers "Deleted 0". Set `keep_forever` to false first.
-- **The admin's delete box warns first (since 2026-12-26).** If a published story links to the listing, the box names the
-  story and the button reads "Delete anyway" (`storyLinkingTo` in `admin.html`). It reads the mark fresh from the
-  database, and also reads the last three days of stories from Ghost, because a story out today is not marked until
-  tomorrow. If either lookup fails or is slow, the button still comes back within about ten seconds.
+- **The admin's delete box warns first (since 2026-12-26).** Before the red button works, `storiesLinkingTo` in
+  `admin.html` asks Ghost for every story with the listing's address in it: published, scheduled or draft. If there are
+  any, the box names them and the button reads "Delete anyway." It asks through the `ghost-edit` function's read-only
+  `admin_get`, which only answers a signed-in admin. If Ghost doesn't answer within nine seconds, it goes by the nightly
+  mark instead, which covers published stories only. It never blocks a delete.
 - **A scheduled story** is not seen until it is published. It is picked up the next morning, months before anything it
-  links to would be cleared. The delete box can't see scheduled stories either, so it gives no warning for them.
+  links to would be cleared.
 - **A hidden listing can be kept too.** One hidden as a duplicate still opens from its link, so stories that link to it
   keep working.
 - **The log:** `story_link_runs` gets one row per run: stories read, links found, newly kept, and `missing`, the links

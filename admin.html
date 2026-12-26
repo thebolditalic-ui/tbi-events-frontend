@@ -2190,59 +2190,65 @@ body {
     $confirmYes.textContent = 'Checking stories...';
     $confirmYes.disabled = true;
     $confirmDialog.classList.add('active');
-    storyLinkingTo(ev).then(function(story) {
+    storiesLinkingTo(ev).then(function(stories) {
       if (check !== deleteCheck) return; // the box was closed, or opened for another event, while this was looking
-      if (story) {
-        $confirmStory.innerHTML = '<strong>A story links to this event.</strong> If you delete it, '
-          + (story.title
-            ? 'the link in <a href="' + esc(story.url) + '" target="_blank" rel="noopener">' + esc(story.title) + '</a> will stop working.'
-            : 'that link will stop working.');
+      if (stories.length) {
+        $confirmStory.innerHTML = storyWarning(stories);
         $confirmStory.style.display = 'block';
       }
-      $confirmYes.textContent = story ? 'Delete anyway' : 'Delete';
+      $confirmYes.textContent = stories.length ? 'Delete anyway' : 'Delete';
       $confirmYes.disabled = false;
     });
   }
 
-  /* The published story that links to this listing, or null if there isn't one. A nightly job marks the listings
-     that stories link to (keep_forever, with the story's slug in keep_note; see MAINTENANCE.md, "Listings that
-     stories link to are kept"). The mark is read fresh, because this page may have been open since before last
-     night's run. The newest stories are read too, because one published today isn't marked until tomorrow.
-     A check that fails or takes too long never blocks the delete. */
-  async function storyLinkingTo(ev) {
-    var posts = GHOST_URL + '/ghost/api/content/posts/';
-    function within(ms, work, otherwise) {
+  function storyWarning(stories) {
+    var names = stories.slice(0, 4).map(function(s) {
+      return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>'
+        + (s.status === 'scheduled' ? ' (scheduled)' : s.status === 'draft' ? ' (draft)' : '');
+    });
+    if (stories.length === 1) {
+      return '<strong>A story links to this event.</strong> If you delete it, the link in ' + names[0] + ' will be dead.';
+    }
+    var more = stories.length - names.length;
+    return '<strong>' + stories.length + ' stories link to this event.</strong> If you delete it, their links will be dead:<br>'
+      + names.join('<br>') + (more ? '<br>and ' + more + ' more' : '');
+  }
+
+  /* Every story that links to this listing: published, scheduled or still a draft. Ghost is asked through the
+     ghost-edit function, which only answers a signed-in admin. If that fails or is slow, this goes by the mark a
+     nightly job puts on listings that published stories link to (keep_forever, with the story's slug in keep_note;
+     see MAINTENANCE.md, "Listings that stories link to are kept"). It never holds up a delete for long. */
+  async function storiesLinkingTo(ev) {
+    function within(ms, ask) {
       return Promise.race([
-        Promise.resolve(work).catch(function() { return otherwise; }),
-        new Promise(function(done) { setTimeout(function() { done(otherwise); }, ms); })
+        Promise.resolve().then(ask).catch(function() { return null; }),
+        new Promise(function(done) { setTimeout(function() { done(null); }, ms); })
       ]);
     }
-    async function readStories(path) {
-      var resp = await fetch(posts + path);
-      if (!resp.ok) return [];
-      return (await resp.json()).posts || [];
+    if (ev.slug) {
+      var res = await within(9000, function() {
+        return sb.functions.invoke('ghost-edit', { body: { action: 'admin_get',
+          path: 'posts/?limit=100&formats=html&fields=id,slug,title,status,published_at,html&order=' + encodeURIComponent('published_at asc')
+            + '&filter=' + encodeURIComponent("html:~'events.thebolditalic.com/" + ev.slug + "'") } });
+      });
+      var posts = res && res.data && res.data.data && res.data.data.posts;
+      if (posts) {
+        // Ghost also finds longer addresses that only start the same, so check that the link ends where the slug does.
+        var link = new RegExp('//events\\.thebolditalic\\.com/' + ev.slug.replace(/[^a-z0-9-]/gi, '\\$&') + '/?(?=["\'#?<\\s)]|$)');
+        return posts.filter(function(p) { return link.test(p.html || ''); }).map(function(p) {
+          var out = p.status === 'published' || p.status === 'sent';
+          return { title: p.title, status: p.status,
+            url: out ? 'https://www.thebolditalic.com/' + p.slug + '/' : GHOST_URL + '/ghost/#/editor/post/' + p.id };
+        });
+      }
     }
-    function address(slug) { return 'https://www.thebolditalic.com/' + slug + '/'; }
-
-    async function marked() {
-      var res = await within(5000, sb.from('events').select('keep_forever, keep_note').eq('id', ev.id).maybeSingle(), null);
-      var row = (res && res.data) || ev;
-      if (!row.keep_forever) return null;
-      var slug = (/^Linked from story:\s*([a-z0-9-]+)/.exec(row.keep_note || '') || [])[1];
-      var story = slug ? (await within(5000, readStories('slug/' + slug + '/?key=' + GHOST_CONTENT_KEY + '&fields=title'), []))[0] : null;
-      return story ? { title: story.title, url: address(slug) } : { title: '', url: '' };
-    }
-    async function brandNew() {
-      if (!ev.slug) return null;
-      var since = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 19).replace('T', ' ');
-      var link = new RegExp('//events\\.thebolditalic\\.com/' + ev.slug.replace(/[^a-z0-9-]/gi, '\\$&') + '/?(?=["\'#?<\\s)]|$)');
-      var story = (await readStories('?key=' + GHOST_CONTENT_KEY + '&fields=slug,title,html&limit=50&filter='
-        + encodeURIComponent("published_at:>'" + since + "'"))).find(function(p) { return link.test(p.html || ''); });
-      return story ? { title: story.title, url: address(story.slug) } : null;
-    }
-
-    var found = await Promise.all([within(11000, marked(), null), within(6000, brandNew(), null)]);
-    return found[0] && found[0].title ? found[0] : (found[1] || found[0]);
+    var mark = await within(5000, function() {
+      return sb.from('events').select('keep_forever, keep_note').eq('id', ev.id).maybeSingle();
+    });
+    var row = (mark && mark.data) || ev;
+    if (!row.keep_forever) return [];
+    var slug = (/^Linked from story:\s*([a-z0-9-]+)/.exec(row.keep_note || '') || [])[1] || '';
+    return [{ title: 'this story', status: 'published', url: 'https://www.thebolditalic.com/' + (slug ? slug + '/' : '') }];
   }
 
   $confirmNo.addEventListener('click', function() {
