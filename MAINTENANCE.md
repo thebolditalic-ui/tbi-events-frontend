@@ -739,9 +739,11 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **Byline.** New map stories run under The Bold Italic (author `the-bold-italic`), not Saul's name, even though he reads every one
   (his call, 2026-12-26). First person is still fine: "we", or "I" as in "Every Waterfall I Could Find". They end
   with the house note only, without the "Saul Sugarman is editor-in-chief" line that his own stories carry.
+- **Headlines.** Saul took ", Measured by Laser" off the steepest streets headline (2026-12-26). How a map was measured goes in the
+  story, not the headline.
 - **Drafts waiting for Saul** (2026-12-26, all in Ghost under The Bold Italic's byline, none published): "The Parking Ticket Map of San
   Francisco", "Every Waterfall I Could Find Near San Francisco", "Every Private Club I Could Find in San Francisco, and What It
-  Costs to Get In", "The Steepest Streets in San Francisco, Measured by Laser", "San Francisco's Richest Zip Codes, All 27 of
+  Costs to Get In", "The Steepest Streets in San Francisco", "San Francisco's Richest Zip Codes, All 27 of
   Them, Ranked", "Where to Get Dumped in San Francisco", "What Survived 1906: A Map of the San Francisco That Didn't Burn", "28 Hikes You
   Can Take Without Leaving San Francisco" and "The Women Who Built San Francisco".
   The idea sheet links to each one. When one publishes, add a line to the older story it follows (named in the sheet's last column).
