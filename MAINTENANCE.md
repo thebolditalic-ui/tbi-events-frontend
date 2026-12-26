@@ -468,8 +468,17 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   crawled copies are being kept off it.
 - **First crawl with it, 2026-12-26:** 1,405 hand-added listings compared field by field before and after, none changed. Seven
   copies came off the pages.
-- **A second lock, inside the database, is written but not on.** It is a trigger, `keep_hand_added_listing`, that turns down
-  the crawler's writes to these rows even if its code goes wrong. It needs Saul's OK in Supabase.
+- **There is a second lock in the database** (migration `keep_hand_added_listings`, function `keep_hand_added_listing`, triggers
+  `events_keep_hand_added` and `la_events_keep_hand_added`). If the crawler's code ever goes wrong, its writes to these rows
+  are passed over without an error. It knows the crawler by the `x-tbi-writer: crawler` header. If that goes missing, it goes
+  by supabase-js on Node with the service key, or a whole-row write (POST) over an existing row. The admin page, SQL,
+  `/api/update-event`, the ad store and the story-links job are not affected.
+- **If a new server program can't edit a hand-added listing,** that is why: on Node, use plain `fetch` with PATCH, as
+  `/api/update-event` does. Each refusal leaves a `keep_hand_added_listing` line in the Postgres log.
+- **Checked the same morning** with a real crawl: 322 rows written, no errors, no hand-added row changed. The crawler tried
+  nothing the lock had to stop, so a refusal has not been seen yet.
+- **To switch the lock off:** `alter table public.events disable trigger events_keep_hand_added;` and the same on `la_events`
+  with `la_events_keep_hand_added`.
 
 ## "Event in Richmond" on a San Francisco listing (noted 2026-12-26)
 
