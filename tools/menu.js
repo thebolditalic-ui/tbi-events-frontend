@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* The site menu, for every page that isn't on thebolditalic.com itself: the events pages, the disclosures page, the
-   order pages, the story page in art/ and the games site. Both rows, the slide-out menu, the social icons, their styles
-   and the script that opens and closes the slide-out menu are written once, here, and stamped into each page.
+   order pages, the story page in art/ and the games site. Both rows, the slide-out menu, the social icons, the search
+   button, their styles and the scripts behind them are written once, here, and stamped into each page.
 
        node tools/menu.js                    this repo: index.html, disclosures.html, the story page in art/, store/header.css
        node tools/menu.js ../tbi-games       the games site: the hub and each game's page
@@ -113,6 +113,61 @@ const SCRIPT = `// --- Mobile menu toggle (matches live site: epcl-menu-open on 
 })();
 `;
 
+/* The search button at the top right. It is the main site's: the same yellow circle in the same spot at every width, and it
+   opens the same pop-up, which is Ghost's own search. So it finds stories, writers and tags on thebolditalic.com, not event
+   listings (the events page has its own box for those). GHOST_KEY is Ghost's public reading key, the one
+   assets/tbi-footer.js uses. If the main site moves to a newer search (look for "sodo-search@" in its page source), change
+   the number in SODO to match. */
+const SODO = 'https://cdn.jsdelivr.net/ghost/sodo-search@~1.9/umd/', GHOST = 'https://the-bold-italic.ghost.io/', GHOST_KEY = '53dbcc02d5748f0a74e48cd3cc';
+const SEARCH_CSS = `    /* ==== SEARCH BUTTON (since 2026-12-26) ====
+       The main site's: same circle, same spot at every width, same glow under the pointer. It opens the main site's story
+       search. Put here by tools/menu.js in tbi-events-frontend. Change it there, not here. */
+    .site-header .epcl-search-button { position: absolute; z-index: 2; top: 72.25px; right: 20px; box-sizing: border-box; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: #FFD682; font: 600 16px/44px 'Playfair Display', 'Times New Roman', serif; text-align: center; cursor: pointer; transition: all 300ms ease; -webkit-appearance: none; appearance: none; }
+    .site-header .epcl-search-button svg { display: inline; width: 21px; height: 21px; margin-top: -2px; vertical-align: middle; }
+    .site-header .epcl-search-button::after { content: ""; position: absolute; z-index: -1; left: 0; top: 0; box-sizing: border-box; width: 100%; height: 100%; border: 1px solid #707070; border-radius: 100px; transform: translate(2px, 2px); transition: all .2s ease-out; pointer-events: none; }
+    .site-header .epcl-search-button:hover::after { width: 23px; height: 23px; background: #FFF6E6; box-shadow: 0 0 5px 0 #FFF6E6; transform: translate(var(--x, 2px), var(--y, 3px)); }
+    @media (max-width: 1450px) {   /* up to this width the main site's header is 90px narrower than this one */
+      .site-header .epcl-search-button { right: max(20px, calc(50% - 600px)); }
+    }
+    @media (max-width: 1200px) {
+      .site-header .epcl-search-button { top: calc(50% - 17px); right: 40px; }
+      .site-header .epcl-search-button:hover::after { width: 100%; height: 100%; background: none; transform: none; }
+    }
+    @media (max-width: 991px) {
+      .site-header .epcl-search-button { top: calc(50% - 27px); }
+    }
+    @media (max-width: 767px) {
+      .site-header .epcl-search-button { top: calc(50% - 20px); right: 20px; width: 40px; height: 40px; border: 1px solid #707070; line-height: 38px; }
+      .site-header .epcl-search-button svg { position: relative; top: -2px; width: 16px; height: 16px; }
+      .site-header .epcl-search-button::after { display: none; }
+    }
+    /* ==== END SEARCH BUTTON ==== */
+`;
+const SEARCH_BUTTON = '        <button type="button" class="epcl-search-button" data-ghost-search aria-label="Search stories"><svg viewBox="0 0 21 21" aria-hidden="true"><path d="M15.6406 14.4083L15.361 14.7578L15.6774 15.0742L19.6066 19.0034L18.8995 19.7105L14.9704 15.7813L14.6539 15.4649L14.3044 15.7445C12.8499 16.9082 11.0063 17.6039 9 17.6039C4.30814 17.6039 0.5 13.7957 0.5 9.10388C0.5 4.41202 4.30814 0.603882 9 0.603882C13.6919 0.603882 17.5 4.41202 17.5 9.10388C17.5 11.1102 16.8043 12.9538 15.6406 14.4083Z" fill="#fff" stroke="#302B2B"/></svg></button>\n';
+const SEARCH_SCRIPT = `
+// --- Search button: opens the main site's story search ---
+(function() {
+  var button = document.querySelector('.site-header [data-ghost-search]');
+  if (!button || window.self !== window.top) return;   /* shown inside another page: no header, so nothing to load */
+  /* Ghost's search finds the button by its data-ghost-search mark and does the rest */
+  var search = document.createElement('script');
+  search.src = '${SODO}sodo-search.min.js';
+  search.crossOrigin = 'anonymous';
+  search.setAttribute('data-sodo-search', '${GHOST}');
+  search.setAttribute('data-key', '${GHOST_KEY}');
+  search.setAttribute('data-styles', '${SODO}main.css');
+  search.setAttribute('data-locale', 'en');
+  document.head.appendChild(search);
+  /* the glow follows the pointer */
+  button.addEventListener('mousemove', function(e) {
+    var box = button.getBoundingClientRect();
+    button.style.setProperty('--x', (e.clientX - box.left - 10) + 'px');
+    button.style.setProperty('--y', (e.clientY - box.top - 10) + 'px');
+  });
+})();
+// --- End search button ---
+`;
+
 /* ---- the pieces ---- */
 const id = name => 'i-' + name.toLowerCase();
 const item = current => ([cls, href, label]) => `<li class="${cls}${cls === current ? ' current' : ''}"><a href="${href}">${label}</a></li>`;
@@ -138,15 +193,17 @@ function between(text, from, to, put, what, name) {
 }
 const without = (text, from, to) => { const a = text.indexOf(from); if (a < 0) return text; const b = text.indexOf(to, a); return text.slice(0, a) + text.slice(b + to.length); };
 const CSS_FROM = '    /* ==== SECOND MENU ROW', CSS_TO = '    /* ==== END SECOND MENU ROW ==== */\n';
+const SEARCH_FROM = '    /* ==== SEARCH BUTTON', SEARCH_TO = '    /* ==== END SEARCH BUTTON ==== */\n';
+const noStyles = text => without(without(text, CSS_FROM, CSS_TO), SEARCH_FROM, SEARCH_TO), STYLES = CSS + '\n' + SEARCH_CSS;
 
 function stampPage(text, name, current) {
   let t = text;
   /* styles: last in the <style> block that holds the header's own */
-  t = without(t, CSS_FROM, CSS_TO);
+  t = noStyles(t);
   const head = t.indexOf('.site-header .main-nav ul.menu'), end = t.indexOf('</style>', head);
   if (head < 0 || end < 0) throw new Error(name + ': could not find the header styles. Nothing was changed.');
   const at = t.lastIndexOf('\n', end) + 1;
-  t = t.slice(0, at).replace(/\n+$/, '\n') + '\n' + CSS + t.slice(at);
+  t = t.slice(0, at).replace(/\n+$/, '\n') + '\n' + STYLES + t.slice(at);
   if (t.indexOf(FONT) < 0) {   /* after the page's last font link */
     const link = t.lastIndexOf('  <link href="https://fonts.bunny.net/css?family='), eol = t.indexOf('\n', link) + 1;
     if (link < 0) throw new Error(name + ': could not find the font links. Nothing was changed.');
@@ -159,13 +216,19 @@ function stampPage(text, name, current) {
   if (nav < 0 || ul < 0 || login < 0) throw new Error(name + ': could not find the slide-out menu. Nothing was changed.');
   t = t.slice(0, ul) + drawer(current) + t.slice(login);
   t = between(t, '        <nav class="main-nav" id="main-nav">', '        </nav>\n', '@@BAR@@', 'the menu bar', name).replace('@@BAR@@        </nav>\n', () => bar(current));
+  /* the search button goes between the menu bar and the button that opens the slide-out menu */
+  const barEnd = t.indexOf('        </nav>\n', t.indexOf('        <nav class="main-nav" id="main-nav">')) + '        </nav>\n'.length;
+  const toggle = t.indexOf('        <div class="menu-mobile" id="menu-toggle"', barEnd);
+  if (toggle < 0) throw new Error(name + ': could not find the button that opens the slide-out menu. Nothing was changed.');
+  t = t.slice(0, barEnd) + '\n' + SEARCH_BUTTON + '\n' + t.slice(toggle);
   t = without(t, '    <!-- Second menu row', '    </nav>\n');
   const close = t.indexOf('  </header>', t.indexOf('class="site-header'));
   if (close < 0) throw new Error(name + ': could not find the end of the header. Nothing was changed.');
   t = t.slice(0, close).replace(/\n+$/, '\n') + '\n' + second(current) + t.slice(close);
-  return between(t, '// --- Mobile menu toggle', '\n})();\n', '@@S@@', 'the menu script', name).replace('@@S@@\n})();\n', () => SCRIPT);
+  t = without(t, '\n// --- Search button', '// --- End search button ---\n');
+  return between(t, '// --- Mobile menu toggle', '\n})();\n', '@@S@@', 'the menu script', name).replace('@@S@@\n})();\n', () => SCRIPT + SEARCH_SCRIPT);
 }
-const stampCss = text => without(text, CSS_FROM, CSS_TO).replace(/\s*$/, '\n') + '\n' + CSS;
+const stampCss = text => noStyles(text).replace(/\s*$/, '\n') + '\n' + STYLES;
 
 /* ---- which pages ---- */
 const args = process.argv.slice(2), check = args.includes('--check'), folder = args.find(a => a !== '--check');

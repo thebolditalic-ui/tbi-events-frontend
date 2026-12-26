@@ -141,11 +141,6 @@
     /* ---- Sign In: hide anchor but keep li in flow (matches live site) ---- */
     .epcl-nav-login a { display: none !important; }
 
-    /* ---- Search button: hidden on events page ---- */
-    .site-header .epcl-search-button {
-      display: none !important;
-    }
-
     /* ---- Hamburger: hidden on desktop ---- */
     .site-header .menu-mobile {
       display: none;
@@ -308,8 +303,6 @@
         cursor: pointer;
       }
       .site-header .menu-mobile svg { width: 34px; height: 34px; }
-      /* Search — hidden on events page */
-      .site-header .epcl-search-button { display: none; }
       /* Desktop nav hidden on mobile */
       .site-header .main-nav { display: none !important; }
       /* Logo — centered, smaller scale */
@@ -390,3 +383,27 @@
     nav.mobile-main-nav .menu-social svg { width: 21px; height: 21px; }
     nav.mobile-main-nav .nav-login { margin-top: clamp(10px, 2.2vh, 28px); }
     /* ==== END SECOND MENU ROW ==== */
+
+    /* ==== SEARCH BUTTON (since 2026-12-26) ====
+       The main site's: same circle, same spot at every width, same glow under the pointer. It opens the main site's story
+       search. Put here by tools/menu.js in tbi-events-frontend. Change it there, not here. */
+    .site-header .epcl-search-button { position: absolute; z-index: 2; top: 72.25px; right: 20px; box-sizing: border-box; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: #FFD682; font: 600 16px/44px 'Playfair Display', 'Times New Roman', serif; text-align: center; cursor: pointer; transition: all 300ms ease; -webkit-appearance: none; appearance: none; }
+    .site-header .epcl-search-button svg { display: inline; width: 21px; height: 21px; margin-top: -2px; vertical-align: middle; }
+    .site-header .epcl-search-button::after { content: ""; position: absolute; z-index: -1; left: 0; top: 0; box-sizing: border-box; width: 100%; height: 100%; border: 1px solid #707070; border-radius: 100px; transform: translate(2px, 2px); transition: all .2s ease-out; pointer-events: none; }
+    .site-header .epcl-search-button:hover::after { width: 23px; height: 23px; background: #FFF6E6; box-shadow: 0 0 5px 0 #FFF6E6; transform: translate(var(--x, 2px), var(--y, 3px)); }
+    @media (max-width: 1450px) {   /* up to this width the main site's header is 90px narrower than this one */
+      .site-header .epcl-search-button { right: max(20px, calc(50% - 600px)); }
+    }
+    @media (max-width: 1200px) {
+      .site-header .epcl-search-button { top: calc(50% - 17px); right: 40px; }
+      .site-header .epcl-search-button:hover::after { width: 100%; height: 100%; background: none; transform: none; }
+    }
+    @media (max-width: 991px) {
+      .site-header .epcl-search-button { top: calc(50% - 27px); }
+    }
+    @media (max-width: 767px) {
+      .site-header .epcl-search-button { top: calc(50% - 20px); right: 20px; width: 40px; height: 40px; border: 1px solid #707070; line-height: 38px; }
+      .site-header .epcl-search-button svg { position: relative; top: -2px; width: 16px; height: 16px; }
+      .site-header .epcl-search-button::after { display: none; }
+    }
+    /* ==== END SEARCH BUTTON ==== */

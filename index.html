@@ -793,11 +793,6 @@
     /* ---- Sign In: hide anchor but keep li in flow (matches live site) ---- */
     .epcl-nav-login a { display: none !important; }
 
-    /* ---- Search button: hidden on events page ---- */
-    .site-header .epcl-search-button {
-      display: none !important;
-    }
-
     /* ---- Hamburger: hidden on desktop ---- */
     .site-header .menu-mobile {
       display: none;
@@ -960,8 +955,6 @@
         cursor: pointer;
       }
       .site-header .menu-mobile svg { width: 34px; height: 34px; }
-      /* Search — hidden on events page */
-      .site-header .epcl-search-button { display: none; }
       /* Desktop nav hidden on mobile */
       .site-header .main-nav { display: none !important; }
       /* Logo — centered, smaller scale */
@@ -1042,6 +1035,30 @@
     nav.mobile-main-nav .menu-social svg { width: 21px; height: 21px; }
     nav.mobile-main-nav .nav-login { margin-top: clamp(10px, 2.2vh, 28px); }
     /* ==== END SECOND MENU ROW ==== */
+
+    /* ==== SEARCH BUTTON (since 2026-12-26) ====
+       The main site's: same circle, same spot at every width, same glow under the pointer. It opens the main site's story
+       search. Put here by tools/menu.js in tbi-events-frontend. Change it there, not here. */
+    .site-header .epcl-search-button { position: absolute; z-index: 2; top: 72.25px; right: 20px; box-sizing: border-box; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: #FFD682; font: 600 16px/44px 'Playfair Display', 'Times New Roman', serif; text-align: center; cursor: pointer; transition: all 300ms ease; -webkit-appearance: none; appearance: none; }
+    .site-header .epcl-search-button svg { display: inline; width: 21px; height: 21px; margin-top: -2px; vertical-align: middle; }
+    .site-header .epcl-search-button::after { content: ""; position: absolute; z-index: -1; left: 0; top: 0; box-sizing: border-box; width: 100%; height: 100%; border: 1px solid #707070; border-radius: 100px; transform: translate(2px, 2px); transition: all .2s ease-out; pointer-events: none; }
+    .site-header .epcl-search-button:hover::after { width: 23px; height: 23px; background: #FFF6E6; box-shadow: 0 0 5px 0 #FFF6E6; transform: translate(var(--x, 2px), var(--y, 3px)); }
+    @media (max-width: 1450px) {   /* up to this width the main site's header is 90px narrower than this one */
+      .site-header .epcl-search-button { right: max(20px, calc(50% - 600px)); }
+    }
+    @media (max-width: 1200px) {
+      .site-header .epcl-search-button { top: calc(50% - 17px); right: 40px; }
+      .site-header .epcl-search-button:hover::after { width: 100%; height: 100%; background: none; transform: none; }
+    }
+    @media (max-width: 991px) {
+      .site-header .epcl-search-button { top: calc(50% - 27px); }
+    }
+    @media (max-width: 767px) {
+      .site-header .epcl-search-button { top: calc(50% - 20px); right: 20px; width: 40px; height: 40px; border: 1px solid #707070; line-height: 38px; }
+      .site-header .epcl-search-button svg { position: relative; top: -2px; width: 16px; height: 16px; }
+      .site-header .epcl-search-button::after { display: none; }
+    }
+    /* ==== END SEARCH BUTTON ==== */
   </style>
 </head>
 <body>
@@ -1124,7 +1141,7 @@
           </ul>
         </nav>
 
-        <!-- search button removed — not functional on events page -->
+        <button type="button" class="epcl-search-button" data-ghost-search aria-label="Search stories"><svg viewBox="0 0 21 21" aria-hidden="true"><path d="M15.6406 14.4083L15.361 14.7578L15.6774 15.0742L19.6066 19.0034L18.8995 19.7105L14.9704 15.7813L14.6539 15.4649L14.3044 15.7445C12.8499 16.9082 11.0063 17.6039 9 17.6039C4.30814 17.6039 0.5 13.7957 0.5 9.10388C0.5 4.41202 4.30814 0.603882 9 0.603882C13.6919 0.603882 17.5 4.41202 17.5 9.10388C17.5 11.1102 16.8043 12.9538 15.6406 14.4083Z" fill="#fff" stroke="#302B2B"/></svg></button>
 
         <div class="menu-mobile" id="menu-toggle" aria-label="Menu">
           <svg class="icon ularge" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -3275,6 +3292,28 @@
   function onWidth() { if (fullMenu.matches) closeMenu(); }
   if (fullMenu.addEventListener) fullMenu.addEventListener('change', onWidth); else fullMenu.addListener(onWidth);
 })();
+
+// --- Search button: opens the main site's story search ---
+(function() {
+  var button = document.querySelector('.site-header [data-ghost-search]');
+  if (!button || window.self !== window.top) return;   /* shown inside another page: no header, so nothing to load */
+  /* Ghost's search finds the button by its data-ghost-search mark and does the rest */
+  var search = document.createElement('script');
+  search.src = 'https://cdn.jsdelivr.net/ghost/sodo-search@~1.9/umd/sodo-search.min.js';
+  search.crossOrigin = 'anonymous';
+  search.setAttribute('data-sodo-search', 'https://the-bold-italic.ghost.io/');
+  search.setAttribute('data-key', '53dbcc02d5748f0a74e48cd3cc');
+  search.setAttribute('data-styles', 'https://cdn.jsdelivr.net/ghost/sodo-search@~1.9/umd/main.css');
+  search.setAttribute('data-locale', 'en');
+  document.head.appendChild(search);
+  /* the glow follows the pointer */
+  button.addEventListener('mousemove', function(e) {
+    var box = button.getBoundingClientRect();
+    button.style.setProperty('--x', (e.clientX - box.left - 10) + 'px');
+    button.style.setProperty('--y', (e.clientY - box.top - 10) + 'px');
+  });
+})();
+// --- End search button ---
 
 // --- iframe auto-resize: report content height to parent ---
 (function() {

@@ -303,6 +303,14 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   Angeles pages keep going to `/la-astrology/`.
 - **The weekly San Francisco horoscopes will also be listed on `/la-astrology/`**, the way `/la-lgbtq/` lists the regular LGBTQ+
   stories. To keep them off, add `+tag:-horoscopes` to its two "every other one" lookups in the theme.
+- **The search button at the top right (since 2026-12-26)** is on every page in copy 2 as well. It is the main site's: same circle,
+  same spot at every width, same pop-up, which is Ghost's own search. So it finds stories, writers and tags, not event
+  listings; the events page keeps its "Search events..." box for those. `tools/menu.js` stamps the button, its styles and its
+  script along with the menu. It costs these sites nothing to speak of: the script comes from Ghost's file host and the list of
+  stories from Ghost, and that list is only fetched once someone reaches for the button. A page shown inside another page
+  has no header, so it doesn't load the search either. If the main site moves to a newer search (look for `sodo-search@` in its
+  page source), change the number in `SODO` in `tools/menu.js` to match. To take the button off: revert the two commits named
+  "Search button", one here and one in `tbi-games`.
 - **Not included:** the "Missing story or content" page on thebolditalic.com. It never had a menu.
 - **To undo:** thebolditalic.com is in "The Ghost theme that is live", round 65. For the rest, revert commits `2dd8da9`,
   `5955277`, `666c16c`, `6588510` and `c6725fc` here and `f36a933` in `tbi-games`.
