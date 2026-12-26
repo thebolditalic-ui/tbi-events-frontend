@@ -360,6 +360,13 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   draft against the previous week's roundup once more before scheduling.
 - **Where the photo goes** is in its instructions too since 2026-12-22: right after its pick's details line, with a
   caption that starts with the pick's name. See "Photos in a roundup" above.
+- **Every roundup brings in at least three events that were not on the calendar** (added 2026-12-25 at Saul's word).
+  Each one becomes a full listing here first: photo, details, and a link straight to the venue or organizer. The task
+  names where to look; the ones the calendar misses most are the San Francisco Public Library, KQED Live, DNA Lounge,
+  Great American Music Hall, Public Works, the Roxie, YBCA's film series, SF Performances and SF Ballet's programs.
+  More than about five weeks out these go in with source name `Manual`, because the crawler does not read that far ahead.
+- **Written so far (as of 2026-12-26):** San Francisco through March 4, 2027. Los Angeles through Jan. 24, 2027. The run
+  carries on from the first week that has none.
 - **When Saul gives a new roundup rule in chat, write it into the task's instructions in the same sitting.** He asked
   for that on 2026-12-22. The task knows only what is written in it; it does not read this file or the chat.
 - Migration: `roundup_publish_helpers`. The function's source is in Supabase, not in this repo.
@@ -418,6 +425,16 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   `keep_hand_set_ticket_url`, migration `keep_hand_set_ticket_url`. Not in this repo.
 - **To switch it off:** `alter table public.events disable trigger events_keep_hand_set_ticket_url;` and the same on
   `la_events` with `la_events_keep_hand_set_ticket_url`.
+
+## "Event in Richmond" on a San Francisco listing (noted 2026-12-26)
+
+- The label at the top of a listing page comes from `inferCity` in `index.html` (and `la.html`, built from it). It looks
+  for a city's name in the venue, address and neighborhood, so anything in the Richmond District came out as
+  "EVENT IN RICHMOND".
+- For now it is handled on the listing: leave the word "Richmond" out of the neighborhood and address of a San Francisco
+  event ("Balboa Village", "Lands End"). Four listings were fixed that way.
+- The lasting fix is one line: add `'richmond district'`, `'inner richmond'` and `'outer richmond'` to
+  `sfNeighborhoods` in that function, then run `node tools/build-la.js`. Not done yet.
 
 ## The Ghost theme that is live (since 2026-12-17)
 
