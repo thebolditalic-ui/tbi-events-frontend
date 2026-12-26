@@ -273,6 +273,13 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 - **To undo all of it:** delete that block from the site header. Until 2026-12-15 only About did this, with its own script,
   kept in `ghost/old/about-la-header-2026-12-14.html`.
 
+## Category pill colors (since 2026-12-26)
+
+`CATEGORY_COLORS` in `index.html` colors the filter row, the pills on each listing and the listing pages. After a change,
+rebuild Los Angeles (`node tools/build-la.js`). A category that isn't in the list gets the pale blue of "All". That is how
+Family, Free, Gala, LGBTQ+, Outdoor and Theater looked alike until Saul asked for a pastel each. Film still has the pale blue.
+The ad form's preview keeps its own copy: `COLORS` in `store/app.js`, then `node tools/build-store.js`.
+
 ## The holiday page (since 2026-12-22)
 
 - **The link:** https://events.thebolditalic.com/holiday/ (`/holidays/` opens it too). It works like `/art-culture/`, but shows
