@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <!-- GENERATED FILE. Do not edit la.html by hand: change index.html or tools/build-la.js,
-     then run: node tools/build-la.js     (built from index.html 89a340cc3ce5) -->
+     then run: node tools/build-la.js     (built from index.html e2cc981ffd84) -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -3200,6 +3200,11 @@
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeMenu();
   });
+  /* From 1201px the full menu shows and this one is gone, so close it when the window is widened (or a tablet is turned)
+     past that. Left open, it kept the page pushed 400px over and dimmed with nothing on screen to close it. */
+  var fullMenu = window.matchMedia('(min-width: 1201px)');
+  function onWidth() { if (fullMenu.matches) closeMenu(); }
+  if (fullMenu.addEventListener) fullMenu.addEventListener('change', onWidth); else fullMenu.addListener(onWidth);
 })();
 
 // --- iframe auto-resize: report content height to parent ---

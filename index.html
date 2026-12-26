@@ -1016,7 +1016,7 @@
     @media (min-width: 1201px) {
       .site-header .main-nav { vertical-align: top; }               /* no gap between the two rows */
       .site-header .main-nav li.epcl-nav-login { display: none; }   /* the hidden Sign In held the menu 15px left of center */
-      .second-nav { display: block; background: #fff; border-bottom: 1px solid #000; }
+      .second-nav { display: block; background: #fff; }   /* no line under it: Saul's pick, 2026-12-26 */
       .second-nav ul { display: flex; align-items: center; justify-content: center; height: 42px; padding-right: 5px; }   /* 5px: centers what you see, not the icons' round hover spots */
       .second-nav li { padding: 0 14px; }
       .second-nav a { display: block; position: relative; padding: 10px 4px 8px; font: 700 15px/24px 'Quattrocento Sans', Arial, sans-serif; letter-spacing: .02em; color: #3B3A3A; text-decoration: none; white-space: nowrap; transition: color .18s ease-out, background-color .18s ease-out; }
@@ -3267,6 +3267,11 @@
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeMenu();
   });
+  /* From 1201px the full menu shows and this one is gone, so close it when the window is widened (or a tablet is turned)
+     past that. Left open, it kept the page pushed 400px over and dimmed with nothing on screen to close it. */
+  var fullMenu = window.matchMedia('(min-width: 1201px)');
+  function onWidth() { if (fullMenu.matches) closeMenu(); }
+  if (fullMenu.addEventListener) fullMenu.addEventListener('change', onWidth); else fullMenu.addListener(onWidth);
 })();
 
 // --- iframe auto-resize: report content height to parent ---

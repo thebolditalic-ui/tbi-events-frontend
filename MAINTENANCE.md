@@ -281,6 +281,10 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 - **Where:** `index.html` only. The styles sit between `SECOND MENU ROW` and `END SECOND MENU ROW`; the markup is
   `<nav class="second-nav">` in the header and `ul.menu-second` / `ul.menu-social` in the slide-out menu. Both rows show from
   1201px up, like the main menu. Narrower screens have all of it in the slide-out menu, sized to fit a phone without scrolling.
+- **Tuned so far:** no line under the second row (2026-12-26).
+- **The slide-out menu closes itself** when the window gets wide enough for the full menu. Left open, it kept the page pushed over
+  and dimmed. That fix is in the menu script at the end of `index.html`, so Los Angeles has it too. Take it along to the other pages:
+  on thebolditalic.com the slide-out menu stays open beside the full one, and `disclosures.html` still has the old script.
 - **Horoscopes has no page of its own yet.** It opens the Astrology tag for now. When the column starts, change the link in both
   menus in `index.html`.
 - **Everywhere else still has the one-row menu.** Saul is tuning it on this page first, then it goes to every page: the Ghost theme
