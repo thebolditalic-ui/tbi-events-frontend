@@ -382,7 +382,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 ## Listings that stories link to are kept (since 2026-12-21)
 
 - **Why:** the crawler clears a listing out of Supabase 90 days after it ends (one delete at the end of every crawl, on
-  `events` and on `la_events`). After that its page says "Event not found." A story in Ghost stays up for good, so a weekly
+  `events` and on `la_events`; hand-added listings are passed over since 2026-12-26). After that its page says "Event not found." A story in Ghost stays up for good, so a weekly
   roundup would end up with twenty dead links three months later. Now any listing a published story links to stays.
   Everything else is still cleared at 90 days.
 - **It happens by itself.** Every day at 09:20 UTC (1:20 a.m. Pacific in winter) the pg_cron job
@@ -433,6 +433,26 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   `keep_hand_set_ticket_url`, migration `keep_hand_set_ticket_url`. Not in this repo.
 - **To switch it off:** `alter table public.events disable trigger events_keep_hand_set_ticket_url;` and the same on
   `la_events` with `la_events_keep_hand_set_ticket_url`.
+
+## Hand-added listings and the crawler (since 2026-12-26)
+
+- **The rule:** a listing with `source_name = 'Manual'`, in `events` or `la_events`, belongs to whoever added it. The crawler
+  doesn't rewrite it, hide it, show it again or clear it 90 days after the event. `Manual` is the whole switch; there is no
+  need to set `always_show` as well.
+- **No copies:** when another site lists the same event, that version is stored hidden (`hidden_reason = 'duplicate'`,
+  `duplicate_of` = ours), so it never shows. It comes back on the next crawl if ours is hidden or deleted. This catches
+  titles worded differently and single nights inside a run we list once. "Show" in the admin overrules it.
+- **Left up on purpose:** a guided tour of an exhibition, an after-party, a talk, a meetup on the way to a street fair.
+- **The other side of it:** if one of these events is canceled, moves or sells out, the page won't know until a person edits it.
+- **Why it was needed:** the crawler builds a listing's address from its title and date. A crawled event with the same title
+  and date as a hand-added one was written straight over it. About 60 of the hand-added listings could have been hit.
+- **Where it lives:** `hand-added.js` in `tbi-content-engine`, with 105 pairs of both kinds in `hand-added.test.js`
+  (`npm test` there). The crawler's `/api/health` shows `handAdded` for each city: how many are on the page, and how many
+  crawled copies are being kept off it.
+- **First crawl with it, 2026-12-26:** 1,405 hand-added listings compared field by field before and after, none changed. Seven
+  copies came off the pages.
+- **A second lock, inside the database, is written but not on.** It is a trigger, `keep_hand_added_listing`, that turns down
+  the crawler's writes to these rows even if its code goes wrong. It needs Saul's OK in Supabase.
 
 ## "Event in Richmond" on a San Francisco listing (noted 2026-12-26)
 
