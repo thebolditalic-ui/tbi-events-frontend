@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /* The site menu, for every page that isn't on thebolditalic.com itself: the events pages, the disclosures page, the
-   order pages and the games site. Both rows, the slide-out menu, the social icons, their styles and the script that opens
-   and closes the slide-out menu are written once, here, and stamped into each page.
+   order pages, the story page in art/ and the games site. Both rows, the slide-out menu, the social icons, their styles
+   and the script that opens and closes the slide-out menu are written once, here, and stamped into each page.
 
-       node tools/menu.js                    this repo: index.html, disclosures.html, store/header.css
+       node tools/menu.js                    this repo: index.html, disclosures.html, the story page in art/, store/header.css
        node tools/menu.js ../tbi-games       the games site: the hub and each game's page
        node tools/menu.js --check [folder]   changes nothing; exits 1 if a page is out of date
 
@@ -147,7 +147,11 @@ function stampPage(text, name, current) {
   if (head < 0 || end < 0) throw new Error(name + ': could not find the header styles. Nothing was changed.');
   const at = t.lastIndexOf('\n', end) + 1;
   t = t.slice(0, at).replace(/\n+$/, '\n') + '\n' + CSS + t.slice(at);
-  if (t.indexOf(FONT) < 0) t = between(t, '  <link href="https://fonts.bunny.net/css?family=merriweather', '\n', '@@M@@', 'the font links', name).replace('@@M@@\n', () => '  <link href="https://fonts.bunny.net/css?family=merriweather:300,700" rel="stylesheet">\n' + FONT);
+  if (t.indexOf(FONT) < 0) {   /* after the page's last font link */
+    const link = t.lastIndexOf('  <link href="https://fonts.bunny.net/css?family='), eol = t.indexOf('\n', link) + 1;
+    if (link < 0) throw new Error(name + ': could not find the font links. Nothing was changed.');
+    t = t.slice(0, eol) + FONT + t.slice(eol);
+  }
   /* icons, slide-out menu, menu bar, second row, script */
   t = without(t, '  <!-- Social icons, used by both menus', '  </svg>\n\n');
   t = between(t, '  <!-- Mobile slide-out nav', '', ICONS + '  <!-- Mobile slide-out nav', 'the slide-out menu', name).replace('<!-- Mobile slide-out nav  <!-- Mobile slide-out nav', '<!-- Mobile slide-out nav');
@@ -167,7 +171,8 @@ const stampCss = text => without(text, CSS_FROM, CSS_TO).replace(/\s*$/, '\n') +
 const args = process.argv.slice(2), check = args.includes('--check'), folder = args.find(a => a !== '--check');
 const PAGES = folder
   ? ['index.html', 'crosswords/index.html', 'fog_city_frenzy/index.html', 'trolley_problem/index.html'].map(f => [path.join(folder, f), stampPage, ''])
-  : [['index.html', stampPage, 'nav-going-out'], ['disclosures.html', stampPage, 'nav-going-out'], ['store/header.css', stampCss]].map(([f, how, cur]) => [path.join(HERE, f), how, cur]);
+  : [['index.html', stampPage, 'nav-going-out'], ['disclosures.html', stampPage, 'nav-going-out'],
+     ['art/the-san-francisco-restaurants-we-all-still-mourn/index.html', stampPage, ''], ['store/header.css', stampCss]].map(([f, how, cur]) => [path.join(HERE, f), how, cur]);
 try {
   const done = PAGES.map(([file, how, current]) => { const was = fs.readFileSync(file, 'utf8'), now = how(was, path.basename(path.dirname(file)) + '/' + path.basename(file), current); return [file, was, now]; });
   const stale = done.filter(([, was, now]) => was !== now);
