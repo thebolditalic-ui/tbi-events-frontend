@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <!-- GENERATED FILE. Do not edit la.html by hand: change index.html or tools/build-la.js,
-     then run: node tools/build-la.js     (built from index.html d44e85c1b783) -->
+     then run: node tools/build-la.js     (built from index.html 7174de0203b5) -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1063,12 +1063,10 @@
     /* ==== END SEARCH BUTTON ==== */
 
     /* ==== UPRIGHT IPAD (since 2026-12-26) ====
-       The main site's header on an iPad held upright. 744px is an iPad mini, which gets the phone layout on the main site too, so
-       only the icon's color changes there. The artwork keeps its extra fade on purpose: text sits on top of it on these pages.
+       The main site's header on an iPad held upright, and its black menu icon at every size. An iPad mini gets the phone layout,
+       on the main site too. The artwork keeps its extra fade on purpose: text sits on top of it on these pages.
        Put here by tools/menu.js in tbi-events-frontend. Change it there, not here. */
-    @media (min-width: 744px) and (max-width: 991px) {
-      .site-header .menu-mobile svg { color: #000; }
-    }
+    .site-header .menu-mobile svg { color: #000; }
     @media (min-width: 768px) and (max-width: 991px) {
       .site-header .menu-wrapper { padding-top: 45px; }   /* the logo row starts 50px down */
       .site-header .grid-container { padding-top: 0; padding-bottom: 0; }

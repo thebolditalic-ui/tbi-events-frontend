@@ -143,15 +143,14 @@ const SEARCH_CSS = `    /* ==== SEARCH BUTTON (since 2026-12-26) ====
     }
     /* ==== END SEARCH BUTTON ==== */
 `;
-/* An iPad held upright, 744 to 991px wide. The header on these pages used the phone layout there, which sat 20px higher than
-   the main site's, with the logo 10px off center and a gray menu icon. Held sideways, or wider than this, it already matched. */
+/* Two things that kept the header on these pages from matching the main site's. The menu icon was dark gray on phones and
+   upright iPads; the main site's is black at every size. And an iPad held upright (768 to 991px wide) used the phone layout,
+   which sat 20px higher than the main site's, with the logo 10px off center. Held sideways, or wider, it already matched. */
 const TABLET_CSS = `    /* ==== UPRIGHT IPAD (since 2026-12-26) ====
-       The main site's header on an iPad held upright. 744px is an iPad mini, which gets the phone layout on the main site too, so
-       only the icon's color changes there. The artwork keeps its extra fade on purpose: text sits on top of it on these pages.
+       The main site's header on an iPad held upright, and its black menu icon at every size. An iPad mini gets the phone layout,
+       on the main site too. The artwork keeps its extra fade on purpose: text sits on top of it on these pages.
        Put here by tools/menu.js in tbi-events-frontend. Change it there, not here. */
-    @media (min-width: 744px) and (max-width: 991px) {
-      .site-header .menu-mobile svg { color: #000; }
-    }
+    .site-header .menu-mobile svg { color: #000; }
     @media (min-width: 768px) and (max-width: 991px) {
       .site-header .menu-wrapper { padding-top: 45px; }   /* the logo row starts 50px down */
       .site-header .grid-container { padding-top: 0; padding-bottom: 0; }
