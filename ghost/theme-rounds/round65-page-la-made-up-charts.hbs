@@ -1,0 +1,108 @@
+{{!< default}}
+{{!--
+    Los Angeles Made-Up Charts (2026-12-26). Ghost uses this file automatically for the page whose
+    URL is /la-made-up-charts/. It is the Los Angeles twin of /tag/made-up-charts/.
+
+    It lists every story tagged "Made Up Charts". Los Angeles ones (the hidden tag #la or the public
+    tag "Los Angeles") come first: two so far, the 405 and the celebrity flowcharts. The rest follow,
+    because two charts don't make a page. Nothing is hand-picked. The two lookups for the rest cover
+    200 stories; there were 50 on 2026-12-26.
+
+    The page wears the Los Angeles header because the page itself carries the hidden #la tag (see
+    partials/tbi/editions.hbs). On Los Angeles pages the "Made-Up Charts" menu item points here
+    (partials/tbi/edition-la.hbs, part "nav-charts"). Its canonical address in Ghost is the tag page,
+    so Google sees one list, not two.
+
+    Built like the page at /la-maps/. The page's own text is not shown; its title is the
+    heading and its excerpt, if set, is the line beside it.
+--}}
+
+<main id="archives" class="main tbi-archive-card">
+
+    <div class="content-wrapper" data-aos="fade-up">
+        {{#post}}
+            <div class="grid-container grid-medium">
+                <div class="tag-description epcl-flex no-image">
+                    <div class="left epcl-flex">
+                        <h1 class="title usmall fw-normal no-margin"><span class="title large no-margin">{{title}}</span><span id="tbi-la-count"></span></h1>
+                    </div>
+                    {{#if custom_excerpt}}
+                        <div class="right"><p>{{custom_excerpt}}</p></div>
+                    {{/if}}
+                    <div class="clear"></div>
+                </div>
+            </div>
+        {{/post}}
+
+        <div class="content center grid-container grid-large">
+
+            <div class="articles grid-posts" id="tbi-la-list" data-per-page="12" data-columns="3">
+                {{!-- Los Angeles charts first, newest first. --}}
+                {{#get "posts" filter="tag:made-up-charts+tag:[hash-la,los-angeles]+tag:-hash-hidden" limit="100" include="tags,authors"}}
+                    {{#foreach posts visibility="all"}}
+                        {{> loop/grid-article}}
+                    {{/foreach}}
+                {{/get}}
+                {{!-- Then every other chart, newest first, 100 per lookup. --}}
+                {{#get "posts" filter="tag:made-up-charts+tag:-[hash-la,los-angeles]+tag:-hash-hidden" limit="100" page="1" include="tags,authors"}}
+                    {{#foreach posts visibility="all"}}
+                        {{> loop/grid-article}}
+                    {{/foreach}}
+                {{/get}}
+                {{#get "posts" filter="tag:made-up-charts+tag:-[hash-la,los-angeles]+tag:-hash-hidden" limit="100" page="2" include="tags,authors"}}
+                    {{#foreach posts visibility="all"}}
+                        {{> loop/grid-article}}
+                    {{/foreach}}
+                {{/get}}
+            </div>
+
+            <nav class="epcl-pagination section np-bottom" id="tbi-la-nav" hidden>
+                <div class="nav">
+                    <a class="prev epcl-button secondary" href="#tbi-la-list" id="tbi-la-prev">{{t "Prev"}}</a>
+                    <span class="page-number" id="tbi-la-pagenum"></span>
+                    <a class="next epcl-button secondary" href="#tbi-la-list" id="tbi-la-next">{{t "Next"}}</a>
+                </div>
+            </nav>
+
+        </div>
+    </div>
+
+</main>
+
+<script>
+(function () {
+    var grid = document.getElementById('tbi-la-list');
+    if (!grid) return;
+    var cards = Array.prototype.slice.call(grid.children);
+
+    // "A collection of N articles", as on every other archive page.
+    var count = document.getElementById('tbi-la-count');
+    if (count && cards.length) {
+        count.innerHTML = 'A collection of <b>' + (cards.length === 1 ? '1 article' : cards.length + ' articles') + '</b>';
+    }
+    if (cards.length < 2) return;
+
+    var per = parseInt(grid.getAttribute('data-per-page'), 10) || 12;
+    var pages = Math.ceil(cards.length / per);
+    var nav = document.getElementById('tbi-la-nav');
+    var prev = document.getElementById('tbi-la-prev');
+    var next = document.getElementById('tbi-la-next');
+    var label = document.getElementById('tbi-la-pagenum');
+    var page = 1;
+
+    function show() {
+        cards.forEach(function (c, k) {
+            var on = k >= (page - 1) * per && k < page * per;
+            c.style.display = on ? '' : 'none';
+        });
+        label.textContent = 'Page ' + page + ' of ' + pages;
+        prev.style.visibility = page > 1 ? '' : 'hidden';
+        next.style.visibility = page < pages ? '' : 'hidden';
+    }
+    prev.addEventListener('click', function (e) { e.preventDefault(); if (page > 1) { page--; show(); grid.scrollIntoView({block: 'start'}); } });
+    next.addEventListener('click', function (e) { e.preventDefault(); if (page < pages) { page++; show(); grid.scrollIntoView({block: 'start'}); } });
+
+    if (pages > 1) { nav.hidden = false; }
+    show();
+})();
+</script>

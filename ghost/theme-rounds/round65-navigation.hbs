@@ -1,0 +1,46 @@
+{{#if isSecondary}}
+    <nav class="secondary-nav grid-container grid-small textcenter">
+        <ul class="menu">
+            {{#foreach navigation visibility="all"}}
+                <li class="nav-{{slug}}{{#if current}} current-menu-item{{/if}}"><span class="sep"></span><a href="{{url absolute="true"}}">{{label}}</a></li>
+            {{/foreach}}
+        </ul>
+    </nav>
+{{else}}
+    {{!-- TBI (2026-12-26): two menu rows, both read from Ghost's own list (Settings, Navigation).
+          The first six items are the main menu. Everything after them is the second, smaller row,
+          and the social icons follow it. To move an item to the other row, drag it past the sixth
+          place in Ghost. To change how many the top row holds, change both numbers below.
+          The look is §19 in assets/tbi/tbi-site.css. --}}
+    <ul class="menu underline-effect">
+        {{#foreach navigation visibility="all" to="6"}}
+            {{> "tbi/menu-item"}}
+        {{/foreach}}
+        {{#if @member}}
+            <li class="border-effect"><a data-members-signout class="link-button">{{t "Sign Out"}}</a></li>
+            <li>
+                <a href="javascript:void(0)" data-portal="account" class="epcl-button link-button">
+                    {{t "My Account"}}
+                </a>  
+            </li>                                             
+        {{else}}
+            {{#if @site.members_enabled}}
+                <li class="epcl-nav-login"><a href="{{@site.url}}/signin" class="link-button epcl-login epcl-button">{{t "Sign In"}}</a></li>
+                {{!-- {{#unless @site.members_invite_only}}
+                    <a href="{{@site.url}}/subscribe" class="epcl-button gradient-button icon wave-button">
+                        <svg class="icon large"><use xlink:href="#bell-icon"></use></svg>
+                        {{t "Subscribe"}}
+                    </a>  
+                {{/unless}}   --}}
+            {{/if}}                                                      
+        {{/if}}
+    </ul>
+    <div class="second-row">
+        <ul class="menu menu-second">
+            {{#foreach navigation visibility="all" from="7"}}
+                {{> "tbi/menu-item"}}
+            {{/foreach}}
+        </ul>
+        {{> "tbi/menu-social"}}
+    </div>
+{{/if}}

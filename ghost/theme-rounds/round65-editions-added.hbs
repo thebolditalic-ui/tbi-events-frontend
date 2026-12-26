@@ -1,0 +1,76 @@
+{{#match part "nav-charts"}}
+    {{!-- One menu item: "Made-Up Charts" (2026-12-26). Los Angeles pages link it to /la-made-up-charts/. Same test as "nav-love" above. --}}
+    {{#is "post, page"}}
+        {{#post}}
+            {{#has tag="#la, Los Angeles"}}
+                {{> "tbi/edition-la" part="nav-charts" li_slug=../li_slug li_current=../li_current li_label=../li_label li_url=../li_url}}
+            {{else}}
+                {{#has tag="#travel"}}
+                    <li class=" nav-{{../li_slug}}{{#if ../li_current}} current-menu-item{{/if}}"><a href="{{../li_url}}">{{../li_label}}</a></li>
+                {{else}}
+                    {{#is "page"}}
+                        {{#match slug "la"}}
+                            {{> "tbi/edition-la" part="nav-charts" li_slug=../li_slug li_current=../li_current li_label=../li_label li_url=../li_url}}
+                        {{else match slug "los-angeles"}}
+                            {{> "tbi/edition-la" part="nav-charts" li_slug=../li_slug li_current=../li_current li_label=../li_label li_url=../li_url}}
+                        {{else}}
+                            <li class=" nav-{{../li_slug}}{{#if ../li_current}} current-menu-item{{/if}}"><a href="{{../li_url}}">{{../li_label}}</a></li>
+                        {{/match}}
+                    {{else}}
+                        <li class=" nav-{{../li_slug}}{{#if ../li_current}} current-menu-item{{/if}}"><a href="{{../li_url}}">{{../li_label}}</a></li>
+                    {{/is}}
+                {{/has}}
+            {{/has}}
+        {{/post}}
+    {{else}}
+        {{#is "tag"}}
+            {{#tag}}
+                {{#match slug "i-love-los-angeles"}}
+                    {{> "tbi/edition-la" part="nav-charts" li_slug=../li_slug li_current=../li_current li_label=../li_label li_url=../li_url}}
+                {{else}}
+                    <li class=" nav-{{../li_slug}}{{#if ../li_current}} current-menu-item{{/if}}"><a href="{{../li_url}}">{{../li_label}}</a></li>
+                {{/match}}
+            {{/tag}}
+        {{else}}
+            <li class=" nav-{{li_slug}}{{#if li_current}} current-menu-item{{/if}}"><a href="{{li_url}}">{{li_label}}</a></li>
+        {{/is}}
+    {{/is}}
+{{/match}}
+{{#match part "nav-astrology"}}
+    {{!-- One menu item: "Horoscopes & Astrology" (2026-12-26). Los Angeles pages link it to /la-astrology/. Same test as "nav-love" above. --}}
+    {{#is "post, page"}}
+        {{#post}}
+            {{#has tag="#la, Los Angeles"}}
+                {{> "tbi/edition-la" part="nav-astrology" li_slug=../li_slug li_current=../li_current li_label=../li_label li_url=../li_url}}
+            {{else}}
+                {{#has tag="#travel"}}
+                    <li class=" nav-{{../li_slug}}{{#if ../li_current}} current-menu-item{{/if}}"><a href="{{../li_url}}">{{../li_label}}</a></li>
+                {{else}}
+                    {{#is "page"}}
+                        {{#match slug "la"}}
+                            {{> "tbi/edition-la" part="nav-astrology" li_slug=../li_slug li_current=../li_current li_label=../li_label li_url=../li_url}}
+                        {{else match slug "los-angeles"}}
+                            {{> "tbi/edition-la" part="nav-astrology" li_slug=../li_slug li_current=../li_current li_label=../li_label li_url=../li_url}}
+                        {{else}}
+                            <li class=" nav-{{../li_slug}}{{#if ../li_current}} current-menu-item{{/if}}"><a href="{{../li_url}}">{{../li_label}}</a></li>
+                        {{/match}}
+                    {{else}}
+                        <li class=" nav-{{../li_slug}}{{#if ../li_current}} current-menu-item{{/if}}"><a href="{{../li_url}}">{{../li_label}}</a></li>
+                    {{/is}}
+                {{/has}}
+            {{/has}}
+        {{/post}}
+    {{else}}
+        {{#is "tag"}}
+            {{#tag}}
+                {{#match slug "i-love-los-angeles"}}
+                    {{> "tbi/edition-la" part="nav-astrology" li_slug=../li_slug li_current=../li_current li_label=../li_label li_url=../li_url}}
+                {{else}}
+                    <li class=" nav-{{../li_slug}}{{#if ../li_current}} current-menu-item{{/if}}"><a href="{{../li_url}}">{{../li_label}}</a></li>
+                {{/match}}
+            {{/tag}}
+        {{else}}
+            <li class=" nav-{{li_slug}}{{#if li_current}} current-menu-item{{/if}}"><a href="{{li_url}}">{{li_label}}</a></li>
+        {{/is}}
+    {{/is}}
+{{/match}}

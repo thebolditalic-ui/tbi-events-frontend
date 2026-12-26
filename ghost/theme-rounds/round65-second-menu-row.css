@@ -1,0 +1,46 @@
+/* ============================================================
+   §19  Second menu row and social icons (2026-12-26, round 65)
+   ============================================================ */
+/* The smaller white row under the main menu: Maps, Games, Made-Up Charts, Horoscopes & Astrology,
+   then the social icons. The markup is in partials/navigation.hbs, which also says how to move an
+   item between the rows in Ghost. The events and games sites wear a copy of this (tools/menu.js in
+   the GitHub repo tbi-events-frontend), so a change to the look has to be made there too.
+   To undo: delete this section, §17 in tbi-site.js, and put back the older navigation.hbs. */
+.second-row .menu-social { list-style: none; margin: 0; padding: 0; }
+.second-row .menu-social svg { display: block; width: 18px; height: 18px; fill: currentColor; }
+
+/* From 1201px up, where the theme shows the full menu */
+@media screen and (min-width: 1201px) {
+  /* Both rows hold their height from the start. The theme gives a menu no height until its script
+     has run, which made the page jump down as it loaded. */
+  #header.classic nav.main-nav ul.menu { height: auto; opacity: 1; overflow: visible; }
+  #header.classic nav.main-nav { padding: 2px 0 0 !important; vertical-align: top; }
+  #header.classic nav.main-nav::before { border-bottom: 0; }          /* no line under the second row */
+  #header.classic nav.main-nav li.epcl-nav-login { display: none; }   /* the hidden Sign In held the menu 15px left of center */
+  #header.classic .epcl-search-button { margin-top: -41px; }          /* was -20px. It is centered on the header, which is 42px taller now, so this keeps it where it was */
+  #header.classic .second-row { position: relative; display: flex; align-items: center; justify-content: center; height: 42px; margin-top: 2px; padding-right: 5px; }   /* 5px: centers what you see, not the icons' round hover spots */
+  #header.classic .second-row::before { content: ""; position: absolute; top: -1px; left: 50%; width: 100vw; height: 1px; transform: translateX(-50%); background: #000; }   /* the line between the rows */
+  #header.classic .second-row ul { display: flex; align-items: center; justify-content: center; gap: 0; margin: 0; padding: 0; }
+  #header.classic .second-row li { display: block; padding: 0 14px; }
+  #header.classic nav.main-nav .second-row a { display: block; position: relative; padding: 10px 4px 8px; font: 700 15px/24px var(--epcl-font-family); letter-spacing: .02em; text-transform: none; white-space: nowrap; color: #3B3A3A !important; background: none; transition: color .18s ease-out, background-color .18s ease-out; }
+  #header.classic nav.main-nav .second-row a:hover, #header.classic nav.main-nav .second-row a:focus-visible { color: #000 !important; }
+  #header.classic .second-row ul.menu > li > a::after { left: 4px; right: 4px; bottom: 7px; }
+  #header.classic .second-row .menu-social { position: relative; margin-left: 16px; padding-left: 16px; }
+  #header.classic .second-row .menu-social::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 18px; margin-top: -9px; background: #b3a48a; }
+  #header.classic .second-row .menu-social li { padding: 0 5px; }
+  #header.classic nav.main-nav .second-row .menu-social a { padding: 7px; border-radius: 50%; }
+  #header.classic nav.main-nav .second-row .menu-social a:hover, #header.classic nav.main-nav .second-row .menu-social a:focus-visible { background: #FFD682; }
+}
+
+/* The slide-out menu: the main menu, the second row under a line, then the icons. Its spacing
+   follows the height of the screen, so all of it shows on a phone without scrolling. */
+nav.mobile.main-nav { bottom: auto; height: 100dvh; padding: clamp(24px, 5vh, 60px) 40px 24px; }   /* dvh: as tall as what you can see, so the smallest phones can scroll to the end */
+nav.mobile.main-nav ul.menu { margin: 0; padding: clamp(16px, 2.5vh, 30px) 0 0; }
+nav.mobile.main-nav ul.menu > li { padding: 0; }
+nav.mobile.main-nav ul.menu > li > a:not(.link-button) { display: block; padding: clamp(7px, 1.25vh, 13px) 0; font-size: 17px; line-height: 1.25; }
+nav.mobile.main-nav .second-row { margin-top: clamp(8px, 1.5vh, 16px); border-top: 1px solid #d3c5ac; }
+nav.mobile.main-nav ul.menu.menu-second { padding: clamp(8px, 1.5vh, 16px) 0 0; }
+nav.mobile.main-nav ul.menu-social { display: flex; gap: 6px; margin: clamp(6px, 1.2vh, 14px) 0 0 -11px; padding: 0; }
+nav.mobile.main-nav .menu-social a { display: block; padding: 11px; color: #1E1B1B; }
+nav.mobile.main-nav .menu-social svg { width: 21px; height: 21px; }
+nav.mobile.main-nav .nav-login { margin-top: clamp(10px, 2.2vh, 28px); }

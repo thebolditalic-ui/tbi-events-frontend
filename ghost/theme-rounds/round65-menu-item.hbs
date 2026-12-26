@@ -1,0 +1,42 @@
+{{!--
+    One menu item (2026-12-26). partials/navigation.hbs prints every item of both menu rows with
+    this, in the header and in the slide-out menu.
+
+    Each item is printed as it stands in Ghost (Settings, Navigation). On Los Angeles pages the ones
+    named below change: partials/tbi/editions.hbs works out whether the page is Los Angeles, and
+    partials/tbi/edition-la.hbs holds the Los Angeles version of each. An item is recognised by its
+    link, so it can be renamed or moved in Ghost without touching this file.
+--}}
+{{#match this.url "~" "/tag/i-love-san-francisco"}}
+    {{!-- Los Angeles: "I ❤️ SF" becomes "I ❤️ LA". --}}
+    {{> "tbi/editions" @root part="nav-love" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
+{{else match this.url "~" "events.thebolditalic.com"}}
+    {{!-- Los Angeles: "Going Out" goes to the Los Angeles events page. --}}
+    {{> "tbi/editions" @root part="nav-events" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
+{{else match this.url "~" "/tag/food-and-drink"}}
+    {{!-- Los Angeles: "Food & Drink" goes to Los Angeles Food & Drink. --}}
+    {{> "tbi/editions" @root part="nav-food" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
+{{else match this.url "~" "/tag/lgbtq"}}
+    {{!-- Los Angeles: "LGBTQ+" goes to the Los Angeles LGBTQ+ page. --}}
+    {{> "tbi/editions" @root part="nav-lgbtq" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
+{{else match this.url "~" "/about/"}}
+    {{!-- Los Angeles: "About Us" carries "#la", so the About page shows the Los Angeles header. --}}
+    {{> "tbi/editions" @root part="nav-about" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
+{{else match this.url "~" "/tag/maps"}}
+    {{!-- Los Angeles: "Maps" goes to Los Angeles Maps. --}}
+    {{> "tbi/editions" @root part="nav-maps" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
+{{else match this.url "~" "games.thebolditalic.com"}}
+    {{!-- Los Angeles: "Games" goes to the Los Angeles version of the games site. --}}
+    {{> "tbi/editions" @root part="nav-games" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
+{{else match this.url "~" "/tag/made-up-charts"}}
+    {{!-- Los Angeles: "Made-Up Charts" goes to the page at /la-made-up-charts/. --}}
+    {{> "tbi/editions" @root part="nav-charts" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
+{{else match this.url "~" "/tag/astrology"}}
+    {{!-- Los Angeles: "Horoscopes & Astrology" goes to the page at /la-astrology/. --}}
+    {{> "tbi/editions" @root part="nav-astrology" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
+{{else match this.url "~" "san-francisco-horoscope"}}
+    {{!-- The same item, in case its link is ever pointed at the page that shows this week's horoscope. --}}
+    {{> "tbi/editions" @root part="nav-astrology" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
+{{else}}
+    <li class=" nav-{{slug}}{{#if current}} current-menu-item{{/if}}"><a href="{{url absolute="true"}}">{{label}}</a></li>
+{{/match}}

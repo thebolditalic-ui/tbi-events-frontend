@@ -273,26 +273,39 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 - **To undo all of it:** delete that block from the site header. Until 2026-12-15 only About did this, with its own script,
   kept in `ghost/old/about-la-header-2026-12-14.html`.
 
-## The second menu row (San Francisco events page only, since 2026-12-26)
+## The menu: two rows on every page (since 2026-12-26)
 
-- **What it is:** Saul asked for the public menu to work like the admin's Social page: the main menu, then a white row under it.
-  The main menu is About Us, Going Out, I love SF, Food & Drink, LGBTQ+, Get Our Newsletter. The second row is Maps, Games,
-  Made-Up Charts, Horoscopes, then Instagram, Facebook, Threads and Twitter as icons. The order is his.
-- **Where:** `index.html` only. The styles sit between `SECOND MENU ROW` and `END SECOND MENU ROW`; the markup is
-  `<nav class="second-nav">` in the header and `ul.menu-second` / `ul.menu-social` in the slide-out menu. Both rows show from
-  1201px up, like the main menu. Narrower screens have all of it in the slide-out menu, sized to fit a phone without scrolling.
-- **Tuned so far:** no line under the second row (2026-12-26).
-- **The slide-out menu closes itself** when the window gets wide enough for the full menu. Left open, it kept the page pushed over
-  and dimmed. That fix is in the menu script at the end of `index.html`, so Los Angeles has it too. Take it along to the other pages:
-  on thebolditalic.com the slide-out menu stays open beside the full one, and `disclosures.html` still has the old script.
-- **Horoscopes has no page of its own yet.** It opens the Astrology tag for now. When the column starts, change the link in both
-  menus in `index.html`.
-- **Everywhere else still has the one-row menu.** Saul is tuning it on this page first, then it goes to every page: the Ghost theme
-  (menu and slide-out menu), `disclosures.html`, the order pages (`store/header.css`, `tools/build-store.js`), the four pages of
-  the games site, and Los Angeles.
-- **Los Angeles:** `oneRowMenu()` in `tools/build-la.js` puts the old menu back when it builds `la.html`, so a rebuild for some
-  other reason doesn't bring the new one along. It takes that menu from `disclosures.html`, and says what to do once that page
-  has the second row too.
+- **What it is:** Saul asked for the public menu to work like the admin's Social page, a main menu with a white row under it.
+  Top row: About Us, Going Out, I love SF, Food & Drink, LGBTQ+, Get Our Newsletter. Second row: Maps, Games, Made-Up Charts,
+  Horoscopes & Astrology, then Instagram, Facebook, Threads, Twitter and Bluesky as icons. The order is his. No line under the
+  second row, also his pick. Both rows show from 1201px up. Narrower screens have all of it in the slide-out menu.
+- **There are two copies, so a change to the menu is made twice:**
+  1. **thebolditalic.com:** the items come from Ghost, Settings, Navigation. The first six are the top row and everything after
+     them is the second row, so drag an item past the sixth place to move it down. The icons are in the theme
+     (`partials/tbi/menu-social.hbs`), the look is §19 in `assets/tbi/tbi-site.css`.
+  2. **Everything else** (events, disclosures, the order pages, the story page in `art/`, the four games pages): `tools/menu.js`.
+     Edit the lists at its top, then `node tools/menu.js && node tools/build-la.js && node tools/build-store.js` here and
+     `node tools/menu.js ../tbi-games` for the games site. `--check` says whether a page is out of date. Don't edit the menu in
+     the pages themselves; the next run overwrites it.
+- **Los Angeles:** every item goes to its Los Angeles version. Made-Up Charts goes to `/la-made-up-charts/` and Horoscopes &
+  Astrology to `/la-astrology/`. Those are two Ghost pages with the hidden tag `#la`, each with a template of its own that lists
+  the Los Angeles stories first and then the rest, like `/la-lgbtq/`. Their canonical addresses are the San Francisco tag pages, so
+  Google sees one list. A new item with a Los Angeles version needs a line in four places: `partials/tbi/menu-item.hbs` with
+  `editions.hbs` and `edition-la.hbs` in the theme, `SWAPS` in `tools/build-la.js`, and `MENU` in the four games pages.
+- **Pages both cities share** copy their Los Angeles menu from `/la/` and keep it for the visit. When the menu gains or loses an
+  item, raise the number in `KEEP` in `assets/la-header.js`, or someone in the middle of a visit sees the old one.
+- **The slide-out menu closes itself** when the window gets wide enough for the full menu. Left open, it used to keep the page
+  pushed over and dimmed.
+- **Horoscopes & Astrology opens the Astrology tag page**, which the theme heads "Horoscopes & Astrology" (`tag.hbs`); the tag's
+  browser title in Ghost says the same. The tag itself is still named Astrology, because the weekly horoscopes are filed under it.
+  So a new horoscope shows up at the top of that page by itself. To open `/your-san-francisco-horoscope/` instead, change the
+  link in both copies above, and the old address in the "menu: Horoscopes & Astrology" line of `tools/build-la.js` to match. Los
+  Angeles pages keep going to `/la-astrology/`.
+- **The weekly San Francisco horoscopes will also be listed on `/la-astrology/`**, the way `/la-lgbtq/` lists the regular LGBTQ+
+  stories. To keep them off, add `+tag:-horoscopes` to its two "every other one" lookups in the theme.
+- **Not included:** the "Missing story or content" page on thebolditalic.com. It never had a menu.
+- **To undo:** thebolditalic.com is in "The Ghost theme that is live", round 65. For the rest, revert commits `2dd8da9`,
+  `5955277`, `666c16c`, `6588510` and `c6725fc` here and `f36a933` in `tbi-games`.
 
 ## Category pill colors (since 2026-12-26)
 
@@ -498,7 +511,19 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2026-12-22 (later) the live theme is `edger-7-round51-roundup-heading-stars`.** It is round 50 with one rule
+- **As of 2026-12-26 the live theme is `edger-7-round65-second-menu-row`.** It is round 64
+  (`edger-7-round64-horoscope-early-posts`) with the two-row menu; see "The menu: two rows on every page" for how it works.
+  - Changed: `partials/navigation.hbs`, `partials/tbi/editions.hbs` and `edition-la.hbs` (two parts added to each), `tag.hbs` (the
+    Astrology tag's heading), `assets/tbi/tbi-site.css` (§19) and `assets/tbi/tbi-site.js` (§17, the slide-out menu closes itself).
+  - New: `partials/tbi/menu-item.hbs`, `partials/tbi/menu-social.hbs`, `page-la-made-up-charts.hbs`, `page-la-astrology.hbs`.
+  - All of it is kept in `ghost/theme-rounds/round65-*`. The 20 design settings were the same before and after.
+  - **To undo:** activate round 64, and put Ghost's Navigation list back to: About Us `/about/`, I love SF
+    `/tag/i-love-san-francisco/`, Going Out `https://events.thebolditalic.com`, Food & Drink `/tag/food-and-drink/`, LGBTQ+
+    `/tag/lgbtq/`, Games `https://games.thebolditalic.com/`, Maps `/tag/maps/`, Get Our Newsletter `/#/portal/signup`. Going back
+    a round without doing that puts all ten items in one row.
+- **Rounds 52 to 64** are not written up in this file. Rounds 62 to 64, the pages that always show the week's roundup and
+  horoscope, are in the Supabase table `claude_runbook` (rows `standing_roundup_pages` and `standing_horoscope_page`).
+- **Round 51** (`edger-7-round51-roundup-heading-stars`, 2026-12-22) is round 50 with one rule
   added to the end of `assets/tbi/tbi-site.css`: on a weekly roundup, the theme's four-pointed star (the pink one beside
   the byline, the theme's `.dot`) sits in front of every section heading: "If you only do one thing", "Free this
   week", the day headings, "Running all week", "The rest of the calendar". The lead pick's name and the picks' names

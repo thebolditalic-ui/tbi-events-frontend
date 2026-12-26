@@ -1,0 +1,26 @@
+{{#match part "nav-charts"}}
+    {{!-- The page at /la-made-up-charts/ (template: page-la-made-up-charts.hbs, 2026-12-26). It keeps the name the item has in
+          Ghost's Navigation. Same fallbacks as "nav-love": no page, or a failed lookup, prints the normal item. --}}
+    {{#get "pages" filter="slug:la-made-up-charts" limit="1" as |ch|}}
+        {{#foreach ch visibility="all"}}
+            <li class=" nav-{{../../li_slug}}"><a href="{{url absolute="true"}}">{{../../li_label}}</a></li>
+        {{else}}
+            <li class=" nav-{{../li_slug}}{{#if ../li_current}} current-menu-item{{/if}}"><a href="{{../li_url}}">{{../li_label}}</a></li>
+        {{/foreach}}
+    {{else}}
+        <li class=" nav-{{li_slug}}{{#if li_current}} current-menu-item{{/if}}"><a href="{{li_url}}">{{li_label}}</a></li>
+    {{/get}}
+{{/match}}
+{{#match part "nav-astrology"}}
+    {{!-- The page at /la-astrology/ (template: page-la-astrology.hbs, 2026-12-26). It keeps the name the item has in
+          Ghost's Navigation. Same fallbacks as "nav-love": no page, or a failed lookup, prints the normal item. --}}
+    {{#get "pages" filter="slug:la-astrology" limit="1" as |astro|}}
+        {{#foreach astro visibility="all"}}
+            <li class=" nav-{{../../li_slug}}"><a href="{{url absolute="true"}}">{{../../li_label}}</a></li>
+        {{else}}
+            <li class=" nav-{{../li_slug}}{{#if ../li_current}} current-menu-item{{/if}}"><a href="{{../li_url}}">{{../li_label}}</a></li>
+        {{/foreach}}
+    {{else}}
+        <li class=" nav-{{li_slug}}{{#if li_current}} current-menu-item{{/if}}"><a href="{{li_url}}">{{li_label}}</a></li>
+    {{/get}}
+{{/match}}

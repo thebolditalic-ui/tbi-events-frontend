@@ -1,0 +1,7 @@
+tag.hbs, round 65: the page at /tag/astrology/ is headed "Horoscopes & Astrology". Every other tag page keeps its tag's name.
+
+Was:
+<span class="title large no-margin">{{name}}</span>
+
+Now:
+<span class="title large no-margin">{{#match slug "astrology"}}Horoscopes &amp; Astrology{{else}}{{name}}{{/match}}</span>
