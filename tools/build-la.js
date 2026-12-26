@@ -275,15 +275,41 @@ function buildDisclosures() {
   return out.replace('<html lang="en">\n', '<html lang="en">\n' + banner);
 }
 
+/* The second menu row (Maps, Games, Made-Up Charts, Horoscopes, social icons) is being tuned on the San Francisco events
+   page first, since 2026-12-26. Until it goes to the rest of the site, la.html keeps the one-row menu: this puts back the
+   header that disclosures.html still has and drops the row's styles, before the swaps above run.
+   To give Los Angeles the second row: take the oneRowMenu() call out of build(). The swaps above already turn Maps and
+   Games into their Los Angeles links; Made-Up Charts and Horoscopes would need a decision, they only exist for the main site. */
+function oneRowMenu(src) {
+  const old = fs.readFileSync(DISC_SRC, 'utf8');
+  const cut = function (text, from, to, name) {
+    const a = text.indexOf(from); const b = text.indexOf(to, a);
+    if (a === -1 || b === -1 || text.indexOf(from, a + 1) !== -1) throw new Error('build-la.js, one-row menu: could not find ' + name + '.');
+    return [a, b];
+  };
+  const oldAt = cut(old, '  <!-- Mobile slide-out nav', '  <main class="tbi-disclosures">', 'the header in disclosures.html');
+  const oldMenu = old.slice(oldAt[0], oldAt[1]);
+  if (oldMenu.indexOf('second-nav') !== -1) throw new Error('disclosures.html has the second menu row now, so Los Angeles can have it too. Take oneRowMenu() out of build() in tools/build-la.js.');
+  const now = cut(src, '  <!-- Social icons, used by both menus.', '  <div id="tbi-events">', 'the header in index.html');
+  let out = src.slice(0, now[0]) + oldMenu + src.slice(now[1]);
+  const END = '    /* ==== END SECOND MENU ROW ==== */\n';
+  const css = cut(out, '\n    /* ==== SECOND MENU ROW', END, 'the styles between SECOND MENU ROW and END SECOND MENU ROW in index.html');
+  out = out.slice(0, css[0] + 1) + out.slice(css[1] + END.length);
+  const font = '  <link href="https://fonts.bunny.net/css?family=quattrocento-sans:700&display=swap" rel="stylesheet">\n';
+  if (count(out, font) !== 1) throw new Error('build-la.js, one-row menu: could not find the row\'s font line in index.html.');
+  return out.replace(font, '');
+}
+
 function build() {
   const src = fs.readFileSync(SRC, 'utf8');
   ruleCopiesMatch(src);
-  const out = applySwaps(src, SWAPS, 'index.html', 'la.html');
+  const out = applySwaps(oneRowMenu(src), SWAPS, 'index.html', 'la.html');
   /* Nothing on the LA page may still point at the SF data or the SF root. */
   const leaks = [];
   if (/\/rest\/v1\/(events_public|events\?|featured_slots)/.test(out)) leaks.push('a San Francisco table');
   if (/hash-featuredevent|hash-editorspick/.test(out)) leaks.push('a San Francisco Ghost tag');
   if (/href=\\?["']\/(?!la\/)["'a-z]/.test(out)) leaks.push('a link outside /la/');
+  if (/second-nav|SECOND MENU ROW|tbi-icons/.test(out)) throw new Error('la.html would have half of the second menu row. Not built.');
   if (leaks.length) throw new Error('la.html would still use ' + leaks.join(', ') + '. Not built.');
   if (out.indexOf('!roundupIsOver(r.title') === -1) throw new Error('la.html would no longer take a finished weekly roundup out of its box. Not built.');
   if (out.indexOf('roundupNow(GHOST_URL, GHOST_CONTENT_KEY, ROUNDUP_LA)') === -1 || out.indexOf('var ROUNDUP_LA = true;') === -1) throw new Error('la.html would no longer put the Los Angeles roundup in box 1 by itself. Not built.');

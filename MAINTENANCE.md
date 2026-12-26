@@ -273,6 +273,23 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 - **To undo all of it:** delete that block from the site header. Until 2026-12-15 only About did this, with its own script,
   kept in `ghost/old/about-la-header-2026-12-14.html`.
 
+## The second menu row (San Francisco events page only, since 2026-12-26)
+
+- **What it is:** Saul asked for the public menu to work like the admin's Social page: the main menu, then a white row under it.
+  The main menu is About Us, Going Out, I love SF, Food & Drink, LGBTQ+, Get Our Newsletter. The second row is Maps, Games,
+  Made-Up Charts, Horoscopes, then Instagram, Facebook, Threads and Twitter as icons. The order is his.
+- **Where:** `index.html` only. The styles sit between `SECOND MENU ROW` and `END SECOND MENU ROW`; the markup is
+  `<nav class="second-nav">` in the header and `ul.menu-second` / `ul.menu-social` in the slide-out menu. Both rows show from
+  1201px up, like the main menu. Narrower screens have all of it in the slide-out menu, sized to fit a phone without scrolling.
+- **Horoscopes has no page of its own yet.** It opens the Astrology tag for now. When the column starts, change the link in both
+  menus in `index.html`.
+- **Everywhere else still has the one-row menu.** Saul is tuning it on this page first, then it goes to every page: the Ghost theme
+  (menu and slide-out menu), `disclosures.html`, the order pages (`store/header.css`, `tools/build-store.js`), the four pages of
+  the games site, and Los Angeles.
+- **Los Angeles:** `oneRowMenu()` in `tools/build-la.js` puts the old menu back when it builds `la.html`, so a rebuild for some
+  other reason doesn't bring the new one along. It takes that menu from `disclosures.html`, and says what to do once that page
+  has the second row too.
+
 ## Category pill colors (since 2026-12-26)
 
 `CATEGORY_COLORS` in `index.html` colors the filter row, the pills on each listing and the listing pages. After a change,
