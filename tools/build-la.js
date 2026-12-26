@@ -136,7 +136,7 @@ const SWAPS = [
   ['disclosures links', 'https://events.thebolditalic.com/disclosures', 'https://events.thebolditalic.com/la/disclosures', 2],
 
   /* ---- data: LA's own table, view, featured slots and Ghost tags ---- */
-  ['listings view', '/rest/v1/events_public', '/rest/v1/la_events_public', 6],
+  ['listings view', '/rest/v1/events_public', '/rest/v1/la_events_public', 5],
   ['listings table', '/rest/v1/events?', '/rest/v1/la_events?', 2],
 
   /* The three boxes up top fill themselves until Saul picks them in the admin. In Los Angeles the

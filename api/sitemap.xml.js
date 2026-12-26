@@ -66,29 +66,38 @@ module.exports = async function handler(req, res) {
       + '?select=slug,event_date,updated_at,' + LISTING.COLUMNS
       + '&event_date=gte.' + encodeURIComponent(cutoffIso)
       + '&hidden_reason=is.null'
-      // Drop the pulled calendars inside the database: Supabase returns at most 1,000 rows,
-      // and unfiltered they would crowd out the listings that belong here.
+      // Drop the pulled calendars inside the database, so we only page through listings
+      // that belong here.
       + LISTING.NOT_PULLED_FILTER
-      + '&order=event_date.desc'
-      + '&limit=10000';
+      + '&order=event_date.desc,slug.asc';
 
-    var r = await fetch(apiUrl, {
-      headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+    // Supabase returns at most 1,000 rows per request, whatever limit is asked for. Keep asking
+    // from where the last answer stopped until the whole count is in. (Newest dates come first,
+    // so stopping at 1,000 would have dropped the soonest events.)
+    var rows = [];
+    for (var tries = 0; tries < 40; tries++) {
+      var r = await fetch(apiUrl + '&limit=1000&offset=' + rows.length, {
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+          'Prefer': 'count=exact'
+        }
+      });
+
+      if (!r.ok) {
+        console.error('sitemap fetch failed', r.status, await r.text());
+        // 503 keeps Google's existing sitemap-derived index intact — they'll
+        // retry. A 200 with an empty sitemap would tell them "delete everything".
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('Retry-After', '120');
+        return res.status(503).send('Service temporarily unavailable');
       }
-    });
 
-    if (!r.ok) {
-      console.error('sitemap fetch failed', r.status, await r.text());
-      // 503 keeps Google's existing sitemap-derived index intact — they'll
-      // retry. A 200 with an empty sitemap would tell them "delete everything".
-      res.setHeader('Cache-Control', 'no-store');
-      res.setHeader('Retry-After', '120');
-      return res.status(503).send('Service temporarily unavailable');
+      var batch = await r.json();
+      rows = rows.concat(batch);
+      var total = parseInt((r.headers.get('content-range') || '').split('/')[1], 10);
+      if (!batch.length || isNaN(total) || rows.length >= total) break;
     }
-
-    var rows = await r.json();
     var seen = {};
     var urls = [];
 

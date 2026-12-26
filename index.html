@@ -1983,14 +1983,30 @@
     return { events: events, totalCount: totalCount, totalPages: totalPages };
   }
 
+  /* Supabase hands back at most 1,000 rows per request, whatever limit is asked for. The category numbers, the month
+     buttons and the "Jump to date" menu need every upcoming listing, so keep asking from where the last answer
+     stopped until the whole count is in. */
+  async function fetchAllListings(query) {
+    var all = [];
+    for (var tries = 0; tries < 40; tries++) {
+      var resp = await fetch(SUPABASE_URL + '/rest/v1/events_public' + query + '&order=slug.asc&limit=1000&offset=' + all.length, {
+        headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON, 'Prefer': 'count=exact' }
+      });
+      if (!resp.ok) {
+        if (!all.length) throw new Error('listings request failed: ' + resp.status);
+        break;
+      }
+      var rows = await resp.json();
+      all = all.concat(rows);
+      var total = parseInt((resp.headers.get('content-range') || '').split('/')[1], 10);
+      if (!rows.length || isNaN(total) || all.length >= total) break;
+    }
+    return all;
+  }
   async function fetchCategoryCounts() {
     try {
       var today = pacificToday();
-      var url = SUPABASE_URL + '/rest/v1/events_public?select=category,categories,editors_pick' + (pendingCat === 'holiday' ? ',holiday' : '') + '&sold_out=eq.false&or=(event_date.gte.' + today + ',end_date.gte.' + today + ')';
-      var resp = await fetch(url, {
-        headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON }
-      });
-      var rows = await resp.json();
+      var rows = await fetchAllListings('?select=category,categories,editors_pick' + (pendingCat === 'holiday' ? ',holiday' : '') + '&sold_out=eq.false&or=(event_date.gte.' + today + ',end_date.gte.' + today + ')');
       var counts = {};
       var edPickCount = 0;
       var holidayCount = 0;
@@ -2017,11 +2033,7 @@
   async function fetchAvailableMonths() {
     try {
       var today = pacificToday();
-      var url = SUPABASE_URL + '/rest/v1/events_public?select=event_date&sold_out=eq.false&event_date=gte.' + today;
-      var resp = await fetch(url, {
-        headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON }
-      });
-      var rows = await resp.json();
+      var rows = await fetchAllListings('?select=event_date&sold_out=eq.false&event_date=gte.' + today);
 
       var now = new Date();
       var currentMonthKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
@@ -2220,7 +2232,7 @@
     datePickerHtml += '<select id="ev-pick-month" class="ev-pick-select"><option value="">Month</option>';
     monthOrder.forEach(function(monthKey) {
       var md = monthSet[monthKey];
-      datePickerHtml += '<option value="' + esc(monthKey) + '">' + esc(md.monthName) + '</option>';
+      datePickerHtml += '<option value="' + esc(monthKey) + '">' + esc(getMonthLabel(md)) + '</option>';
     });
     datePickerHtml += '</select>';
     datePickerHtml += '<select id="ev-pick-day" class="ev-pick-select" disabled><option value="">Day</option></select>';
