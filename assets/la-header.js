@@ -21,7 +21,7 @@
   'use strict';
   if (window.tbiLosAngeles) return; window.tbiLosAngeles = true;
   var SHARED = ['about', 'the-bold-italic-staff', 'pitch-please', 'how-to-write-for-the-bold-italic', 'privacy-policy-for-the-bold-italic', 'independent-media-statement', 'ethics-and-corrections-policy'];
-  var d = document, root = d.documentElement, MENUS = ['#header nav.main-nav', 'nav.mobile.main-nav'], KEEP = 'tbi-la-header';
+  var d = document, root = d.documentElement, MENUS = ['#header nav.main-nav', 'nav.mobile.main-nav'], KEEP = 'tbi-la-header-2';   /* change the number when the menu gains or loses an item: a kept copy of the old one no longer fits */
   var all = function (scope, sel) { return Array.prototype.slice.call(scope.querySelectorAll(sel)); };
   var show = function () { if (!/(^| )tbi-la-on( |$)/.test(root.className)) root.className += ' tbi-la-on'; };
 

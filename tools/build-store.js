@@ -26,7 +26,7 @@ js = '/* Built by tools/build-store.js. Edit the files in /store, not this one. 
 
 const shell = (src, city) => {
 const cut = (a, b) => src.slice(src.indexOf(a), src.indexOf(b));
-const header = cut('  <!-- Mobile slide-out nav', '  <main class="tbi-disclosures">'), menuJs = src.slice(src.indexOf('// --- Mobile menu toggle'), src.lastIndexOf('</script>')).trim();
+const header = cut('  <!-- Social icons, used by both menus', '  <main class="tbi-disclosures">'), menuJs = src.slice(src.indexOf('// --- Mobile menu toggle'), src.lastIndexOf('</script>')).trim();
 const vars = cut('    :root {', '    /* =============================================\n       TBI Events');
 const laCss = city === 'la' ? (/<style>\n\s*\/\* LA edition[\s\S]*?<\/style>\n/.exec(src) || [''])[0] : '';
 if (city === 'la' && !laCss) throw new Error('la-disclosures.html has no Los Angeles header styles');
@@ -43,6 +43,7 @@ return `<!DOCTYPE html>
   <link rel="icon" href="https://www.thebolditalic.com/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link data-tbi-store href="https://fonts.bunny.net/css?family=playfair-display:400,400i,700,800,800i,900,900i&display=swap" rel="stylesheet">
+  <link href="https://fonts.bunny.net/css?family=quattrocento-sans:700&display=swap" rel="stylesheet">
   <script defer src="/assets/tbi-footer.js"${city === 'la' ? ' data-city="la"' : ''}></script>
   <style>
 ${vars}${read('store/header.css').trimEnd()}

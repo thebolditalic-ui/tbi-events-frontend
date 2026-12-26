@@ -351,3 +351,42 @@
       }
       .site-header .menu-mobile svg { display: block; width: 32px; height: 32px; margin-top: -2px; color: #000; }
     }
+
+    /* ==== SECOND MENU ROW (since 2026-12-26) ====
+       Maps, Games, Made-Up Charts, Horoscopes & Astrology and the social icons, in their own white row under the menu.
+       Put here by tools/menu.js in tbi-events-frontend. Change it there, not here. */
+    .tbi-icons { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .second-nav { display: none; }
+    .second-nav ul, nav.mobile-main-nav ul.menu-social { list-style: none; margin: 0; padding: 0; }
+    .second-nav svg, nav.mobile-main-nav .menu-social svg { display: block; width: 18px; height: 18px; fill: currentColor; }
+
+    /* From 1201px up, the same width where the main menu shows */
+    @media (min-width: 1201px) {
+      .site-header .main-nav { vertical-align: top; }               /* no gap between the two rows */
+      .site-header .main-nav li.epcl-nav-login { display: none; }   /* the hidden Sign In held the menu 15px left of center */
+      .second-nav { display: block; background: #fff; }   /* no line under it: Saul's pick, 2026-12-26 */
+      .second-nav ul { display: flex; align-items: center; justify-content: center; height: 42px; padding-right: 5px; }   /* 5px: centers what you see, not the icons' round hover spots */
+      .second-nav li { padding: 0 14px; }
+      .second-nav a { display: block; position: relative; padding: 10px 4px 8px; font: 700 15px/24px 'Quattrocento Sans', Arial, sans-serif; letter-spacing: .02em; color: #3B3A3A; text-decoration: none; white-space: nowrap; transition: color .18s ease-out, background-color .18s ease-out; }
+      .second-nav a:hover, .second-nav a:focus-visible { color: #000; }
+      .second-nav li:not(.social) a::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 7px; height: 2px; background: #111; transform: scaleX(0); transition: transform .18s ease-out; }
+      .second-nav li:not(.social) a:hover::after, .second-nav li:not(.social) a:focus-visible::after { transform: scaleX(1); }
+      .second-nav li.social { padding: 0 5px; }
+      .second-nav li.social a { padding: 7px; border-radius: 50%; }
+      .second-nav li.social a:hover, .second-nav li.social a:focus-visible { background: #FFD682; }
+      .second-nav li.social-first { position: relative; margin-left: 16px; padding-left: 21px; }
+      .second-nav li.social-first::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 18px; margin-top: -9px; background: #b3a48a; }
+    }
+
+    /* The slide-out menu: the main menu, the second row under a line, then the icons. Its spacing follows the height of
+       the screen, so all of it shows on a phone without scrolling. */
+    nav.mobile-main-nav { bottom: auto; height: 100dvh; padding: clamp(24px, 5vh, 60px) 40px 24px; }   /* dvh: as tall as what you can see, so the smallest phones can scroll to the end */
+    nav.mobile-main-nav ul.menu { padding: clamp(8px, 1.8vh, 22px) 0 0; }
+    nav.mobile-main-nav ul.menu > li { padding: 0; }
+    nav.mobile-main-nav ul.menu > li > a { display: block; padding: clamp(7px, 1.25vh, 13px) 0; }
+    nav.mobile-main-nav ul.menu.menu-second { margin-top: clamp(8px, 1.5vh, 16px); padding-top: clamp(8px, 1.5vh, 16px); border-top: 1px solid #d3c5ac; }
+    nav.mobile-main-nav ul.menu-social { display: flex; gap: 6px; margin: clamp(6px, 1.2vh, 14px) 0 0 -11px; }
+    nav.mobile-main-nav .menu-social a { display: block; padding: 11px; color: #1E1B1B; }
+    nav.mobile-main-nav .menu-social svg { width: 21px; height: 21px; }
+    nav.mobile-main-nav .nav-login { margin-top: clamp(10px, 2.2vh, 28px); }
+    /* ==== END SECOND MENU ROW ==== */
