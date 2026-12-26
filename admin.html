@@ -708,6 +708,8 @@ body {
   box-shadow: 0 8px 30px rgba(0,0,0,0.2);
 }
 .confirm-box p { margin-bottom: 20px; font-size: 15px; line-height: 1.5; }
+.confirm-box .confirm-story { display: none; background: #fff3d6; border: 1px solid var(--gold); border-radius: 8px; padding: 12px 14px; font-size: 14px; text-align: left; }
+.confirm-box .confirm-story a { color: inherit; font-weight: 600; }
 .confirm-box .confirm-actions { display: flex; gap: 10px; justify-content: center; }
 
 /* ---- Featured Manager ---- */
@@ -1508,6 +1510,7 @@ body {
 <div class="confirm-overlay" id="confirm-dialog">
   <div class="confirm-box">
     <p id="confirm-msg">Are you sure?</p>
+    <p id="confirm-story" class="confirm-story"></p>
     <div class="confirm-actions">
       <button class="btn btn-outline btn-sm" id="confirm-no">Cancel</button>
       <button class="btn btn-danger btn-sm" id="confirm-yes">Delete</button>
@@ -1568,6 +1571,7 @@ body {
   var $formDelete = document.getElementById('form-delete');
   var $confirmDialog = document.getElementById('confirm-dialog');
   var $confirmMsg = document.getElementById('confirm-msg');
+  var $confirmStory = document.getElementById('confirm-story');
   var $confirmYes = document.getElementById('confirm-yes');
   var $confirmNo = document.getElementById('confirm-no');
 
@@ -2176,13 +2180,73 @@ body {
     if (ev) confirmDelete(ev);
   });
 
+  var deleteCheck = 0;
+
   function confirmDelete(ev) {
+    var check = ++deleteCheck;
     pendingDeleteId = ev.id;
     $confirmMsg.textContent = 'Delete "' + ev.title + '"? This cannot be undone.';
+    $confirmStory.style.display = 'none';
+    $confirmYes.textContent = 'Checking stories...';
+    $confirmYes.disabled = true;
     $confirmDialog.classList.add('active');
+    storyLinkingTo(ev).then(function(story) {
+      if (check !== deleteCheck) return; // the box was closed, or opened for another event, while this was looking
+      if (story) {
+        $confirmStory.innerHTML = '<strong>A story links to this event.</strong> If you delete it, '
+          + (story.title
+            ? 'the link in <a href="' + esc(story.url) + '" target="_blank" rel="noopener">' + esc(story.title) + '</a> will stop working.'
+            : 'that link will stop working.');
+        $confirmStory.style.display = 'block';
+      }
+      $confirmYes.textContent = story ? 'Delete anyway' : 'Delete';
+      $confirmYes.disabled = false;
+    });
+  }
+
+  /* The published story that links to this listing, or null if there isn't one. A nightly job marks the listings
+     that stories link to (keep_forever, with the story's slug in keep_note; see MAINTENANCE.md, "Listings that
+     stories link to are kept"). The mark is read fresh, because this page may have been open since before last
+     night's run. The newest stories are read too, because one published today isn't marked until tomorrow.
+     A check that fails or takes too long never blocks the delete. */
+  async function storyLinkingTo(ev) {
+    var posts = GHOST_URL + '/ghost/api/content/posts/';
+    function within(ms, work, otherwise) {
+      return Promise.race([
+        Promise.resolve(work).catch(function() { return otherwise; }),
+        new Promise(function(done) { setTimeout(function() { done(otherwise); }, ms); })
+      ]);
+    }
+    async function readStories(path) {
+      var resp = await fetch(posts + path);
+      if (!resp.ok) return [];
+      return (await resp.json()).posts || [];
+    }
+    function address(slug) { return 'https://www.thebolditalic.com/' + slug + '/'; }
+
+    async function marked() {
+      var res = await within(5000, sb.from('events').select('keep_forever, keep_note').eq('id', ev.id).maybeSingle(), null);
+      var row = (res && res.data) || ev;
+      if (!row.keep_forever) return null;
+      var slug = (/^Linked from story:\s*([a-z0-9-]+)/.exec(row.keep_note || '') || [])[1];
+      var story = slug ? (await within(5000, readStories('slug/' + slug + '/?key=' + GHOST_CONTENT_KEY + '&fields=title'), []))[0] : null;
+      return story ? { title: story.title, url: address(slug) } : { title: '', url: '' };
+    }
+    async function brandNew() {
+      if (!ev.slug) return null;
+      var since = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 19).replace('T', ' ');
+      var link = new RegExp('//events\\.thebolditalic\\.com/' + ev.slug.replace(/[^a-z0-9-]/gi, '\\$&') + '/?(?=["\'#?<\\s)]|$)');
+      var story = (await readStories('?key=' + GHOST_CONTENT_KEY + '&fields=slug,title,html&limit=50&filter='
+        + encodeURIComponent("published_at:>'" + since + "'"))).find(function(p) { return link.test(p.html || ''); });
+      return story ? { title: story.title, url: address(story.slug) } : null;
+    }
+
+    var found = await Promise.all([within(11000, marked(), null), within(6000, brandNew(), null)]);
+    return found[0] && found[0].title ? found[0] : (found[1] || found[0]);
   }
 
   $confirmNo.addEventListener('click', function() {
+    deleteCheck++;
     pendingDeleteId = null;
     $confirmDialog.classList.remove('active');
   });

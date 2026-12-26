@@ -467,8 +467,12 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   was not changed.
 - **Deleting a kept listing by hand** still works from the admin page and in SQL. It does not work through
   `/api/update-event`: that route uses the service key, so it answers "Deleted 0". Set `keep_forever` to false first.
+- **The admin's delete box warns first (since 2026-12-26).** If a published story links to the listing, the box names the
+  story and the button reads "Delete anyway" (`storyLinkingTo` in `admin.html`). It reads the mark fresh from the
+  database, and also reads the last three days of stories from Ghost, because a story out today is not marked until
+  tomorrow. If either lookup fails or is slow, the button still comes back within about ten seconds.
 - **A scheduled story** is not seen until it is published. It is picked up the next morning, months before anything it
-  links to would be cleared.
+  links to would be cleared. The delete box can't see scheduled stories either, so it gives no warning for them.
 - **A hidden listing can be kept too.** One hidden as a duplicate still opens from its link, so stories that link to it
   keep working.
 - **The log:** `story_link_runs` gets one row per run: stories read, links found, newly kept, and `missing`, the links
@@ -484,6 +488,8 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **First run, 2026-12-21:** 122 stories, 94 links, 88 listings kept. Three links were already dead. The two in the June
   story about the Sunset District now go to the SF Symphony's and Broadway Bares SF's own pages. The one in the March
   Superfair story had its link taken off; the sentence around it stayed.
+- **2026-12-26:** the one dead link left, in the June 4 story "An Evening with The Bold Italic and SF Symphony," works
+  again. Its listing was put back at the same address from the details in the story, as a past, hand-added, sponsored one.
 - **To switch it off:** `select cron.unschedule('keep-story-linked-events');` stops new listings being kept. To let the
   cleanup take kept rows again: `alter table public.events disable trigger events_skip_cleanup_of_kept;` and the same on
   `la_events` with `la_events_skip_cleanup_of_kept`. To release one listing:
