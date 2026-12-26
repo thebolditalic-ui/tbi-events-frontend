@@ -290,7 +290,7 @@ function oneRowMenu(src) {
   const oldAt = cut(old, '  <!-- Mobile slide-out nav', '  <main class="tbi-disclosures">', 'the header in disclosures.html');
   const oldMenu = old.slice(oldAt[0], oldAt[1]);
   if (oldMenu.indexOf('second-nav') !== -1) throw new Error('disclosures.html has the second menu row now, so Los Angeles can have it too. Take oneRowMenu() out of build() in tools/build-la.js.');
-  const now = cut(src, '  <!-- Social icons, used by both menus.', '  <div id="tbi-events">', 'the header in index.html');
+  const now = cut(src, '  <!-- Social icons, used by both menus', '  <div id="tbi-events">', 'the header in index.html');
   let out = src.slice(0, now[0]) + oldMenu + src.slice(now[1]);
   const END = '    /* ==== END SECOND MENU ROW ==== */\n';
   const css = cut(out, '\n    /* ==== SECOND MENU ROW', END, 'the styles between SECOND MENU ROW and END SECOND MENU ROW in index.html');
