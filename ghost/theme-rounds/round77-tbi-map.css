@@ -41,6 +41,9 @@ html.tbi-mp-wait .main-content > div:has([class*="chips"], #cat-chips, .bbq-cats
 .tbi-mp-pin.is-dot { width: 22px; height: 22px; }
 .tbi-mp-pin.is-on { width: 38px; height: 38px; font-size: 16px; box-shadow: 0 0 0 3px var(--mp-ink), 0 3px 10px rgba(0,0,0,.4); }
 .tbi-mp-pin.is-dot.is-on { width: 28px; height: 28px; }
+/* maps of areas (zip codes, neighborhoods): the shaded area is the thing to tap, so its number can be small */
+.tbi-mp-areas .tbi-mp-pin { width: 23px; height: 23px; border-width: 1.5px; font-size: 11px; }
+.tbi-mp-areas .tbi-mp-pin.is-on { width: 34px; height: 34px; font-size: 15px; }
 .tbi-mp-many { appearance: none; -webkit-appearance: none; height: 30px; margin: 0; padding: 0 11px; border: 2px solid #fff; border-radius: 999px; background: #1E1B1B; color: #fff; font: 700 13px/1 var(--epcl-font-family); white-space: nowrap; box-shadow: 0 1px 5px rgba(0,0,0,.4); cursor: pointer; }
 .tbi-mp-many:focus-visible, .tbi-mp-pin:focus-visible, .tbi-mp-chip:focus-visible { outline: 3px solid #1E1B1B; outline-offset: 2px; }
 /* the card that slides up on the map when a pin is tapped */

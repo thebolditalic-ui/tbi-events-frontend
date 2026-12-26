@@ -1,0 +1,7 @@
+/* node cards.js <preview id> <folder> : a picture of every card on a draft. The cards draw only when they are on screen, so a full-page picture
+   comes out blank. cards.py lays them out on one sheet. */
+const L=require('./lib.js'); const fs=require('fs'); const [,,id,out]=process.argv;
+(async()=>{ const b=await L.launch('chrome'); const c=await b.newContext({viewport:{width:1280,height:1000}}); await c.route(/mediavine|google-analytics|googletagmanager|doubleclick|googlesyndication|facebook|supabase\.co|amazon-adsystem|clarity|disqus|grow\.me|journity|\/members\/api|traffic_analytics|tinybird/i,r=>r.abort());
+ const p=await c.newPage(); await p.goto('https://www.thebolditalic.com/p/'+id+'/',{waitUntil:'domcontentloaded',timeout:60000}); await p.waitForTimeout(3500); fs.mkdirSync(out,{recursive:true});
+ const n=await p.evaluate(()=>document.querySelectorAll('.tbi-mp-spot').length); for(let i=0;i<n;i++){ await p.evaluate(i=>document.querySelectorAll('.tbi-mp-spot')[i].scrollIntoView({block:'center'}),i); await p.waitForFunction(i=>{const m=document.querySelectorAll('.tbi-mp-spot')[i].querySelector('img'); return !m||(m.complete&&m.naturalWidth)},i,{timeout:9000}).catch(()=>{}); await p.waitForTimeout(140); const f=await p.$$('.tbi-mp-spot'); await f[i].screenshot({path:`${out}/${String(i).padStart(2,'0')}.jpg`,type:'jpeg',quality:70}).catch(e=>console.log(i,e.message.slice(0,60))); }
+ console.log(n); await b.close(); })();

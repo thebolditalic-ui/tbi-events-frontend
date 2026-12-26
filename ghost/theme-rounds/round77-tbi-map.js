@@ -1,5 +1,5 @@
 /* ============================================================
-   TBI: map stories (2026-12-26, rounds 71, 72 and 74 to 76)
+   TBI: map stories (2026-12-26, rounds 71, 72 and 74 to 77)
    ============================================================
    Loaded only on stories tagged Maps (see partials/tbi/map-head.hbs and default.hbs). Styles are in tbi-map.css.
 
@@ -29,6 +29,10 @@
         </script></div>
       Each place can carry three more, in this order: a line for its card on the map, a website, and where "Directions" should
       go when that isn't the pin (a trailhead, say: "Palomarin Trailhead, Bolinas, CA").
+      A map of areas (zip codes, neighborhoods) also carries "areas": {"94105, Rincon Hill": "<shape>"}. Each shape belongs to
+      the pin of that name and is shaded in the pin's color; tapping it opens the pin's card. A shape is one or more
+      outlines in Google's encoded polyline format, with a space between them (tools/map-story/shapes.py makes them).
+      "directions": false leaves "Directions" off, for places nobody would drive to, like a zip code.
 
    How to write an "In brief" list: a heading that says exactly "In brief", then for each neighborhood a label (a bold line
    or a smaller heading) and a bulleted list, each bullet opening with the place's name in bold, then its address and
@@ -78,15 +82,22 @@
   function ink(c) { var l = hex(c).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 1.05 / (0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2] + 0.05) < 3.6 ? INK : '#fff'; }
 
   /* ---------- 1. the pins ---------- */
+  /* an area's outlines, as rings of [lng, lat] */
+  function rings(s) {
+    return s ? s.split(' ').map(function (e) {
+      var i = 0, y = 0, x = 0, r = []; function step() { var b, k = 0, v = 0; do { b = e.charCodeAt(i++) - 63; v |= (b & 31) << k; k += 5; } while (b >= 32); return v & 1 ? ~(v >> 1) : v >> 1; }
+      while (i < e.length) { y += step(); x += step(); r.push([x / 1e5, y / 1e5]); } return r;
+    }) : null;
+  }
   function fromList() {
     var node = root.querySelector('[data-tbi-map]'), d, keys = [], only = -1;
     if (!node) return null;
     d = JSON.parse(node.querySelector('script').textContent);
     return {
-      node: node, title: d.title, toggles: [],
+      node: node, title: d.title, toggles: [], areas: !!d.areas, nogo: d.directions === false,
       note: (d.note ? esc(d.note) + ' ' : '') + 'Basemap &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, tiles by <a href="https://openfreemap.org/">OpenFreeMap</a>, &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a>.',
       cats: d.cats.map(function (c) { keys.push(c[0]); return { label: c[1], color: c[2] }; }),
-      pins: d.spots.map(function (s) { return { cat: keys.indexOf(s[0]), name: s[1], ll: [s[2], s[3]], addr: s[4] || '', rows: [], notes: s[5] || '', links: s[6] ? [{ t: 'Website', u: s[6] }] : [], go: s[7] || '' }; }),
+      pins: d.spots.map(function (s) { return { cat: keys.indexOf(s[0]), name: s[1], ll: [s[2], s[3]], addr: s[4] || '', rows: [], notes: s[5] || '', links: s[6] ? [{ t: 'Website', u: s[6] }] : [], go: s[7] || '', area: rings((d.areas || {})[s[1]]) }; }),
       show: function (k) { only = k; }, isShown: function (p) { return only < 0 || p.cat === only; }
     };
   }
@@ -266,7 +277,7 @@
     /* the line under the card. It is what ads and the house banner go after: see the notes at the top */
     var many = b.pins.length > 1, p0 = b.pins[0], go = el('p', 'tbi-mp-go');
     if (p0) go.innerHTML = '<a href="#tbi-map" data-show="' + b.no + '">' + (b.pins.length === 2 ? 'See both on the map' : many ? 'See all ' + b.pins.length + ' on the map' : 'See on map') + '<span class="tbi-mp-vh">: ' + esc(b.name + (p0.addr && !many ? ', ' + p0.addr : '')) + '</span></a>' +
-      (many ? '' : ' <a href="' + esc(dirs(p0.name, p0.addr, p0.ll, p0.go)) + '" target="_blank" rel="noopener">Directions' + G_MARK + '<span class="tbi-mp-vh"> to ' + esc(b.name) + ' in Google Maps</span></a>');
+      (many || src.nogo ? '' : ' <a href="' + esc(dirs(p0.name, p0.addr, p0.ll, p0.go)) + '" target="_blank" rel="noopener">Directions' + G_MARK + '<span class="tbi-mp-vh"> to ' + esc(b.name) + ' in Google Maps</span></a>');
     b.go = go;
     if (long) { /* an essay: number and links, but the text stays as it is */
       b.top = h; if (!h.id) h.id = 'spot-' + b.no; b.id = h.id; b.nodes = []; /* the filters narrow the map only */
@@ -457,7 +468,7 @@
 
   /* ---------- 4. the map ---------- */
   function mapBlock(src, spots, areas, lists) {
-    var box = el('section', 'tbi-mp-box'), pins = src.pins, map = null, marks = [], on = null, cat = -1, G;
+    var box = el('section', 'tbi-mp-box'), pins = src.pins, map = null, marks = [], on = null, cat = -1, shaded = false, G;
     box.id = 'tbi-map'; box.setAttribute('aria-label', 'Map');
     function chip(k, label, n, extra) { return '<button type="button" class="tbi-mp-chip" aria-pressed="' + (k < 0) + '" data-cat="' + k + '"' + (extra || '') + '>' + (k < 0 ? '' : '<i></i>') + '<b>' + label + '</b> <span>' + n + '</span></button>'; }
     var chips = src.cats.length > 1 ? chip(-1, 'All', pins.length) + src.cats.map(function (c, k) { return chip(k, esc(c.label) + (c.sub ? '<small>' + esc(c.sub) + '</small>' : ''), pins.filter(function (p) { return p.cat === k; }).length, ' style="--c:' + c.color + '"'); }).join('') : '';
@@ -471,9 +482,11 @@
     src.node.parentNode.insertBefore(box, src.node); box.appendChild(src.node);
     var mapEl = box.querySelector('.tbi-mp-map'), peek = box.querySelector('.tbi-mp-peek'), count = box.querySelector('.tbi-mp-count');
     var PAD = PHONE ? { top: 28, bottom: 28, left: 24, right: 58 } : { top: 40, bottom: 40, left: 50, right: 70 };
+    /* how close pins get before they are joined; on maps of areas they are smaller and may sit closer */
+    var NEAR = 26, WIDE = 14, TALL = 29, APART = 31; if (src.areas) { box.classList.add('tbi-mp-areas'); NEAR = 17; WIDE = 11; TALL = 23; APART = 24; PAD = PHONE ? { top: 14, bottom: 14, left: 10, right: 46 } : { top: 24, bottom: 24, left: 40, right: 60 }; }
 
     function shown() { return pins.filter(src.isShown); }
-    function bounds(list) { var b = new G.LngLatBounds(); list.forEach(function (p) { b.extend([p.ll[1], p.ll[0]]); }); return b; }
+    function bounds(list) { var b = new G.LngLatBounds(); list.forEach(function (p) { b.extend([p.ll[1], p.ll[0]]); (p.area || []).forEach(function (r) { r.forEach(function (q) { b.extend(q); }); }); }); return b; }
     /* what the map opens on: every pin, unless a few far-off ones would shrink the rest */
     function home() {
       if (!src.inView) return pins;
@@ -481,12 +494,28 @@
       function span(l) { var y = l.map(function (p) { return p.ll[0]; }), x = l.map(function (p) { return p.ll[1]; }); return Math.max(Math.max.apply(0, y) - Math.min.apply(0, y), (Math.max.apply(0, x) - Math.min.apply(0, x)) * 0.8); }
       return span(pins) > span(near) * 1.6 ? near : pins;
     }
+    /* maps of areas: each pin's area is shaded in its color, under the street names, and opens the pin when tapped */
+    function shade() {
+      if (shaded || !pins.some(function (p) { return p.area; })) return;
+      var top = map.getStyle().layers.filter(function (l) { return l.type === 'symbol'; })[0], under = top && top.id;
+      map.addSource('tbi-areas', { type: 'geojson', data: { type: 'FeatureCollection', features: pins.map(function (p, i) { return p.area && { type: 'Feature', properties: { i: i, c: p.cat >= 0 ? src.cats[p.cat].color : INK }, geometry: { type: 'MultiPolygon', coordinates: p.area.map(function (r) { return [r]; }) } }; }).filter(Boolean) } });
+      map.addLayer({ id: 'tbi-area', type: 'fill', source: 'tbi-areas', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.6 } }, under);
+      map.addLayer({ id: 'tbi-area-line', type: 'line', source: 'tbi-areas', paint: { 'line-color': '#fff', 'line-width': 1.6 } }, under);
+      map.addLayer({ id: 'tbi-area-on', type: 'line', source: 'tbi-areas', filter: ['==', ['get', 'i'], -1], paint: { 'line-color': INK, 'line-width': 2.6 } }, under);
+      map.on('click', 'tbi-area', function (e) { var f = e.features && e.features[0]; if (f) open(pins[f.properties.i]); });
+      map.on('mouseenter', 'tbi-area', function () { map.getCanvas().style.cursor = 'pointer'; }); map.on('mouseleave', 'tbi-area', function () { map.getCanvas().style.cursor = ''; });
+      shaded = true; draw();
+    }
     function draw() {
       marks.forEach(function (m) { m.remove(); }); marks = [];
+      if (shaded) {
+        var some = ['in', ['get', 'i'], ['literal', shown().map(function (p) { return pins.indexOf(p); })]], now = on ? pins.indexOf(on.pin || on.spot.pins[0]) : -1;
+        map.setFilter('tbi-area', some); map.setFilter('tbi-area-line', some); map.setFilter('tbi-area-on', ['==', ['get', 'i'], now]);
+      }
       var close = map.getZoom() >= 14.5, groups = [];
       function lit(p) { return on && (on.pin ? on.pin === p : on.spot === p.spot); }
       function mid(g) { g.x = g.y = 0; g.list.forEach(function (p) { g.x += p.at.x / g.list.length; g.y += p.at.y / g.list.length; }); return g; }
-      function half(g) { return g.list.length > 2 ? 38 : g.list.length > 1 ? 29 : 14; }
+      function half(g) { return g.list.length > 2 ? 38 : g.list.length > 1 ? WIDE * 2 + 1 : WIDE; }
       function put(b, ll, dx, dy, z) { b.type = 'button'; if (z) b.style.zIndex = z; marks.push(new G.Marker({ element: b, offset: [dx || 0, dy || 0] }).setLngLat(ll).addTo(map)); }
       function pin(p, dx, dy) {
         var c = p.cat >= 0 ? src.cats[p.cat].color : INK, n = p.spot && p.spot.no, b = el('button', 'tbi-mp-pin' + (n ? '' : ' is-dot') + (lit(p) ? ' is-on' : ''), n ? String(n) : '');
@@ -496,7 +525,7 @@
       }
       shown().forEach(function (p) {
         p.at = map.project([p.ll[1], p.ll[0]]); var g = null;
-        if (!close && !lit(p)) groups.forEach(function (q) { if (!g && !q.solo && Math.abs(q.x - p.at.x) < 26 && Math.abs(q.y - p.at.y) < 26) g = q; });
+        if (!close && !lit(p)) groups.forEach(function (q) { if (!g && !q.solo && Math.abs(q.x - p.at.x) < NEAR && Math.abs(q.y - p.at.y) < NEAR) g = q; });
         if (g) { g.list.push(p); mid(g); } else groups.push(mid({ list: [p], solo: lit(p) }));
       });
       if (close) { /* close up, every pin shows and ones that would overlap are pushed apart */
@@ -508,12 +537,12 @@
         again = false;
         for (var i = 0; i < groups.length && !again; i++) for (var j = i + 1; j < groups.length && !again; j++) {
           var a = groups[i], b = groups[j]; if (a.solo || b.solo) continue;
-          if (Math.abs(a.x - b.x) < half(a) + half(b) && Math.abs(a.y - b.y) < 29) { groups.splice(j, 1); groups[i] = mid({ list: a.list.concat(b.list) }); again = true; }
+          if (Math.abs(a.x - b.x) < half(a) + half(b) && Math.abs(a.y - b.y) < TALL) { groups.splice(j, 1); groups[i] = mid({ list: a.list.concat(b.list) }); again = true; }
         }
       }
       groups.forEach(function (g) {
         if (g.list.length === 1) return pin(g.list[0]);
-        if (g.list.length === 2) { var l = g.list.slice().sort(function (a, b) { return a.at.x - b.at.x; }), gap = Math.max(0, 31 - Math.hypot(l[0].at.x - l[1].at.x, l[0].at.y - l[1].at.y)) / 2; pin(l[0], -gap); pin(l[1], gap); return; }
+        if (g.list.length === 2) { var l = g.list.slice().sort(function (a, b) { return a.at.x - b.at.x; }), gap = Math.max(0, APART - Math.hypot(l[0].at.x - l[1].at.x, l[0].at.y - l[1].at.y)) / 2; pin(l[0], -gap); pin(l[1], gap); return; }
         var b = el('button', 'tbi-mp-many', g.list.length + ' spots'); b.setAttribute('aria-label', 'Zoom in on ' + g.list.length + ' spots');
         b.onclick = function (e) { e.stopPropagation(); hide(); map.fitBounds(bounds(g.list), { padding: 60, maxZoom: 17, duration: 500 }); }; put(b, map.unproject([g.x, g.y]));
       });
@@ -523,7 +552,7 @@
       var s = p.spot, n = s && s.no, read = n && !s.row, many = whole && s && s.pins.length > 1, photo = s && s.img ? (lite(s.img.getAttribute('src') || '', 600) || s.img.currentSrc || s.img.src) : '', rows = p.rows.filter(function (r) { return r[1]; });
       on = { spot: s, pin: many ? null : p };
       var links = (read ? '<a href="#' + esc(s.id) + '">Read more</a>' : p.links.filter(function (l) { return !/^directions$/i.test(l.t); }).slice(0, 1).map(function (l) { return '<a href="' + esc(l.u) + '" target="_blank" rel="noopener">' + esc(l.t) + '</a>'; }).join('')) +
-        (many ? '' : '<a href="' + esc(dirs(p.name, p.addr, p.ll, p.go)) + '" target="_blank" rel="noopener">Directions' + G_MARK + '<span class="tbi-mp-vh"> in Google Maps</span></a>');
+        (many || src.nogo ? '' : '<a href="' + esc(dirs(p.name, p.addr, p.ll, p.go)) + '" target="_blank" rel="noopener">Directions' + G_MARK + '<span class="tbi-mp-vh"> in Google Maps</span></a>');
       peek.className = 'tbi-mp-peek' + (photo ? '' : ' no-photo');
       peek.innerHTML = (photo ? '<img alt="" src="' + esc(photo) + '">' : '') + '<div><strong>' + (n ? n + '. ' : '') + esc(p.first ? p.first + ', ' + p.name : p.name) + '</strong><em>' + esc(many ? s.pins.length + ' addresses' : p.addr) + '</em>' +
         (read ? (rows[0] ? '<span class="tbi-mp-peek-1">' + esc(rows[0][1]) + '</span>' : '') : rows.map(function (r) { return '<span>' + (r[0] ? '<b>' + esc(r[0]) + ':</b> ' : '') + esc(r[1]) + '</span>'; }).join('') + (p.notes ? '<span>' + esc(p.notes) + '</span>' : '') + ((p.tags || []).length ? '<span>' + esc(p.tags.join(' \u00b7 ')) + '</span>' : '')) +
@@ -580,7 +609,7 @@
       }
       map.addControl(new G.NavigationControl({ showCompass: false }), 'top-right');
       map.addControl(new G.GeolocateControl({ trackUserLocation: false }), 'top-right');
-      map.touchZoomRotate.disableRotation(); map.on('zoomend', draw); map.on('click', hide); map.on('load', function () { M.drawn = true; }); draw(); M.map = map;
+      map.touchZoomRotate.disableRotation(); map.on('zoomend', draw); map.on('click', hide); map.on('load', function () { try { shade(); } catch (e) { if (W.console) console.error('[tbi-map.js] areas', e); } M.drawn = true; }); draw(); M.map = map;
     }
     function soon() {
       if (!('IntersectionObserver' in W)) return start();

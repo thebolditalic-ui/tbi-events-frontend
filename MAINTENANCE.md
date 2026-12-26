@@ -570,7 +570,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2026-12-26 the live theme is `edger-7-round76-map-note`.** Rounds 71, 72, 74, 75 and 76 are the map stories; see
+- **As of 2026-12-26 the live theme is `edger-7-round77-map-areas`.** Rounds 71, 72 and 74 to 77 are the map stories; see
   "Map stories" below. Round 73 (`edger-7-round73-horoscope-cards`) came from another chat and is carried in all of the later
   ones. Rounds 66 to 70 are not written up here. Always read the active theme's name in Ghost before building the next round:
   several chats change the theme, sometimes on the same day.
@@ -685,14 +685,16 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **What it does.** On any story tagged Maps that has a map card, the theme redraws the map in the site's look (numbered
   pins, filters, a card that slides up) and turns the write-ups into white cards like the weekly roundups. Nothing in the
   Ghost editor changes. How it works, what a new map needs and the rules for ads are written at the top of
-  `assets/tbi/tbi-map.js`, kept here as `ghost/theme-rounds/round76-tbi-map.js` and `.css`.
+  `assets/tbi/tbi-map.js`, kept here as `ghost/theme-rounds/round77-tbi-map.js` and `.css`.
 - **The rounds.** 71 (`map-stories`) added `tbi-map.js`, `tbi-map.css`, `partials/tbi/map-head.hbs` and two lines in
   `default.hbs`. After that only the two map files changed: 72 (`map-lists`) made "In brief" lists into cards with "See more
   details" and put a G on Directions, because those links open Google Maps. 74 (`photo-pills`) put photo captions in a small
   white pill on the lower part of the photo; on phones, stories with more than 15 photos or 40 places show small photos, and a
   "Photo credit" pill opens the caption. 75 (`map-directions`) lets a place say where Directions should go when that isn't the
   pin, such as a trailhead. 76 (`map-note`) fixed a mistake from round 74: on phones the note under the map sat on top of the
-  "Jump to" row, because the new pill used a class name the note already had.
+  "Jump to" row, because the new pill used a class name the note already had. 77 (`map-areas`) lets a map shade areas, such as
+  zip codes or neighborhoods: each pin can own a shape, colored like the pin, and tapping the shape opens its card. It is what
+  a neighborhood map should use. Maps without shapes draw exactly as they did in round 76 (compared on all 26, phone and computer).
 - **After any change to the map files,** run `tools/map-story/check.js` on every map story, phone and computer, on the live
   site. Round 74 went out without that, and the note was wrong on phones for a little over an hour.
 - **To undo only the maps:** take the two map lines out of `default.hbs` in the newest theme. Going back to round 70 would also
@@ -700,6 +702,11 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **Making a new map.** The steps are at the top of `tools/map-story/kit.py`. In short: the story is written as data, `kit.py`
   turns it into a Ghost draft with a photo and a linked credit for every place, and `story.js` saves it from a signed-in Ghost
   tab. It only ever saves drafts. Saul reads them and publishes them himself.
+  - The other tools in that folder: `photos.py` (Flickr and Wikimedia photos we may use, also by place on the map), `sources.py`
+    (pin coordinates from the city's address file, and addresses of Wikimedia pictures), `shapes.py` (outlines for a map of
+    areas), `check.js` (looks at a draft or at every live map), `cards.js` and `cards.py` (a picture of every card on one sheet).
+  - Flickr, data.sf.gov, the Census (TIGERweb, Census Reporter), OpenStreetMap (overpass.kumi.systems) and ProPublica's Nonprofit
+    Explorer all answer from Claude's workspace. Wikimedia and Wikipedia usually don't; ask them from a tab in Saul's Chrome.
 - **Photos.** Every place gets one. Use TBI's own, CC BY, CC BY-SA, CC0, public domain or "no known restrictions"; never
   NonCommercial or NoDerivatives, and never a picture off a business's site or Google. The credit reads
   "Photo: Name/CC BY 2.0", linked to the photo and to its license.
@@ -713,6 +720,18 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   1,257,536 tickets, $139.6 million. "PK STANDS" means parking in a taxi or shuttle stand; `hnxa-ebrb` lists the tech shuttle
   stops and their hours, and that is how the weekday morning tickets on Castro, 24th and Gough were explained. (The citywide
   totals include garages and lots; the ranking of blocks doesn't.)
+- **Private clubs map: where the money figures come from.** "Door money" is line 10a (initiation fees and capital contributions)
+  of each club's public tax return, from ProPublica's Nonprofit Explorer. Dues came from the clubs' own sites in December 2026.
+  Check both again before running it another year.
+- **Steepest streets map: how to run it again.** `tools/map-story/steepest.py` measures every block from the government's 2023
+  laser survey and prints the ranking. It gives 22nd and Filbert the city's own 31.5 percent.
+- **Zip codes map: how to run it again.** Median household income is Census table B19013 by zip code (this run: the 2020 to 2024
+  survey, by way of censusreporter.org). The average tax return is total income divided by returns, from the IRS zip code file
+  (this run: 2023). Both come out once a year. 94104 has too few people for a median, and 94188 is only a post office.
+- **Drafts waiting for Saul** (2026-12-26, all in Ghost under his byline, none published): "The Parking Ticket Map of San
+  Francisco", "Every Waterfall I Could Find Near San Francisco", "Every Private Club I Could Find in San Francisco, and What It
+  Costs to Get In", "The Steepest Streets in San Francisco, Measured by Laser" and "San Francisco's Richest Zip Codes, All 27 of
+  Them, Ranked". When one publishes, add a line to the older story it follows (named in the idea sheet's last column).
 - **Pins corrected 2026-12-26**, from the city's address list (`3mea-di5p`): ramen 37, ice cream 83, store cats 16, where famous
   people eat 9, where celebrities drink 7, where to get stoned 5. The places and their new spots are in `ghost/map-pins/`. The
   ramen story also got seven neighborhood headings. Each story's version from before is in its Ghost revision history.
