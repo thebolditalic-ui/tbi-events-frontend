@@ -384,8 +384,9 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 ## The monthly roundup run (since 2026-12-21)
 
 - **What it is:** a scheduled Claude task, "TBI weekly roundups, monthly run", on the 15th of every month at 2:17 p.m.
-  Pacific through 2027. Each run writes and schedules the next two weeks that have no roundup, for San Francisco and for
-  Los Angeles, and adds any listings those stories need. Web only; it cannot email.
+  Pacific through 2027. Each run writes and schedules every week that has no roundup yet and starts by the end of the
+  following month, for San Francisco and for Los Angeles, and adds any listings those stories need. (Until 2026-12-26 it
+  was the next two open weeks, which would have fallen behind in a four- or five-week month.) Web only; it cannot email.
 - **Always in:** the galas, openings, performances and parties from "How to party like it's the Met Gala in San
   Francisco" and Saul's other arts coverage, plus a matching Los Angeles list. Both lists are written into the task.
 - **No browser:** it reaches Ghost through the Supabase edge function `roundup-publish` (list, read a roundup's full text, upload a picture
@@ -407,7 +408,12 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   names where to look; the ones the calendar misses most are the San Francisco Public Library, KQED Live, DNA Lounge,
   Great American Music Hall, Public Works, the Roxie, YBCA's film series, SF Performances and SF Ballet's programs.
   More than about five weeks out these go in with source name `Manual`, because the crawler does not read that far ahead.
-- **Written so far (as of 2026-12-26):** San Francisco through March 4, 2027. Los Angeles through Jan. 24, 2027. The run
+- **Where Los Angeles events come from:** the 136 listings added on 2026-12-26 for Jan. 25 to April 18 came mostly from the
+  venues' own calendars: the Hammer and the UCLA Film & Television Archive, ALOUD at the Central Library, CAP UCLA, REDCAT,
+  LA Phil, the Soraya, the Wallis, Colburn School, Pepperdine, Largo, Lodge Room, the Regent, Teragram Ballroom, Zebulon,
+  El Cid and 2220 Arts (all three sell on DICE), Sid the Cat, the Ebell, MOCA, ICA LA, Getty, LA Plaza, Center Theatre
+  Group, Akbar and Micky's. The calendar's crawler reads few of these.
+- **Written so far (as of 2026-12-26):** San Francisco through April 15, 2027. Los Angeles through April 18, 2027. The run
   carries on from the first week that has none.
 - **When Saul gives a new roundup rule in chat, write it into the task's instructions in the same sitting.** He asked
   for that on 2026-12-22. The task knows only what is written in it; it does not read this file or the chat.
