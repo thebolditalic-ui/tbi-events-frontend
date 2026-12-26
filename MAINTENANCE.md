@@ -405,7 +405,12 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **No browser:** it reaches Ghost through the Supabase edge function `roundup-publish` (list, read a roundup's full text, upload a picture
   from a web address, make a draft, replace the body, schedule). `read` came in version 2, 2026-12-22. Two SQL helpers call it without exposing the service key:
   `roundup_publish(jsonb)` and `roundup_reply(request id)`. It only touches posts titled "What to do in San Francisco /
-  Los Angeles this week: ...".
+  Los Angeles this week: ...". Version 4, 2026-12-26: `list` pages through every roundup however many there are, and
+  `update_meta` changes the excerpt, feature picture, alt text or caption without touching the body.
+- **It rechecks before it writes** (added 2026-12-26 at Saul's word). Each run first goes back over the scheduled
+  roundups: a full check of everything that publishes by the 20th of the next month (still on, same date, time, place and
+  price, tickets left), and a light check of the rest (times and lineups that were still to come, galas and festivals that
+  have announced a date or a venue, thin weeks). Canceled picks are hidden, never deleted, and replaced in the story.
 - **It needs** the Supabase connector to be usable by scheduled tasks without asking each time.
 - **To change what it does:** edit the task's instructions in Claude (Scheduled). To stop it: delete the task there.
 - **It studies the earlier roundups first** (added 2026-12-22 at Saul's word). Before choosing a pick, each run reads
@@ -421,15 +426,27 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   names where to look; the ones the calendar misses most are the San Francisco Public Library, KQED Live, DNA Lounge,
   Great American Music Hall, Public Works, the Roxie, YBCA's film series, SF Performances and SF Ballet's programs.
   More than about five weeks out these go in with source name `Manual`, because the crawler does not read that far ahead.
+- **Free museum days go in every new roundup** (added 2026-12-26 at Saul's word). They are a second free list right after
+  "Free this week", and each day is a listing of its own. The heading is "Free this week at the museums". It has to begin
+  with "Free this week", because that is what the theme looks for when it draws the white box around a free list. The list
+  of which museum is free when, for both cities, is written into the task. Closed, so never listed: the Cartoon Art Museum.
+  The La Brea Tar Pits museum is shut for construction.
+- **Left out on purpose** (Saul, 2026-12-26): San Francisco Giants games, any event with no venue or address, any listing
+  with no photo. Festivals that had not named a venue are saved but hidden: `select title, date from events where
+  hidden_reason = 'removed_by_venue' order by date;`. The run looks them up and shows them once a venue is posted.
 - **Where Los Angeles events come from:** the 142 listings added on 2026-12-26 for Jan. 25 to April 18 came mostly from the
   venues' own calendars: the Hammer and the UCLA Film & Television Archive, ALOUD at the Central Library, CAP UCLA, REDCAT,
   LA Phil, the Soraya, the Wallis, Colburn School, Pepperdine, Largo, Lodge Room, the Regent, Teragram Ballroom, Zebulon,
   El Cid and 2220 Arts (all three sell on DICE), Sid the Cat, the Ebell, MOCA, ICA LA, Getty, LA Plaza, Center Theatre
   Group, Akbar and Micky's. The calendar's crawler reads few of these. For LGBTQ+ picks further out, Precinct's repeating
   events are on its own calendar months ahead, and The Abbey posts its weekly nights. longbeachpride.com lists Long Beach
-  events and is good for leads.
-- **Written so far (as of 2026-12-26):** San Francisco through April 15, 2027. Los Angeles through April 18, 2027. The run
-  carries on from the first week that has none.
+  events and is good for leads. For the April to September batch the best finds were the State of California's Exposition Park
+  calendar (expositionpark.ca.gov, which has the museums' galas and festivals a year out but only opens in a real browser,
+  so the monthly run cannot read it), the Convention Center, BMO Stadium, Intuit Dome, the Greek, the Wiltern, the Bellwether,
+  Blue Note, Boston Court, Akbar's own events page, the Queer Mercado and the LA Frontrunners.
+- **Written so far (as of 2026-12-26):** San Francisco through Sept. 2, 2027. Los Angeles through Sept. 5, 2027. The run
+  carries on from the first week that has none, so until the run of Aug. 15 it is mostly rechecking. The free museum lists
+  start with the weeks of April 16 (San Francisco) and April 19 (Los Angeles).
 - **When Saul gives a new roundup rule in chat, write it into the task's instructions in the same sitting.** He asked
   for that on 2026-12-22. The task knows only what is written in it; it does not read this file or the chat.
 - Migration: `roundup_publish_helpers`. The function's source is in Supabase, not in this repo.
