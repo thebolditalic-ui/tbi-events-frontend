@@ -739,12 +739,17 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **Drafts waiting for Saul** (2026-12-26, all in Ghost under his byline, none published): "The Parking Ticket Map of San
   Francisco", "Every Waterfall I Could Find Near San Francisco", "Every Private Club I Could Find in San Francisco, and What It
   Costs to Get In", "The Steepest Streets in San Francisco, Measured by Laser", "San Francisco's Richest Zip Codes, All 27 of
-  Them, Ranked", "Where to Get Dumped in San Francisco", "What Survived 1906: A Map of the San Francisco That Didn't Burn" and "28 Hikes You
-  Can Take Without Leaving San Francisco".
+  Them, Ranked", "Where to Get Dumped in San Francisco", "What Survived 1906: A Map of the San Francisco That Didn't Burn", "28 Hikes You
+  Can Take Without Leaving San Francisco" and "The Women Who Built San Francisco".
   The idea sheet links to each one. When one publishes, add a line to the older story it follows (named in the sheet's last column).
 - **Pins corrected 2026-12-26**, from the city's address list (`3mea-di5p`): ramen 37, ice cream 83, store cats 16, where famous
   people eat 9, where celebrities drink 7, where to get stoned 5. The places and their new spots are in `ghost/map-pins/`. The
   ramen story also got seven neighborhood headings. Each story's version from before is in its Ghost revision history.
+- **Maps that can't be finished without Saul's photos.** Free photos cover parks, landmarks and history well, and shops and
+  restaurants badly. For bookstores, usable ones turned up for about 18 (City Lights, Dog Eared, Borderlands, Booksmith, Adobe,
+  Bird & Beckett, Omnivore, Christopher's, Books Inc., Book Passage, Kinokuniya, Isotope, Comix Experience, William Stout, Bound
+  Together, Phoenix, the Beat Museum, Friends of the Library) and none for Green Apple, Browser, Russian Hill, Medicine for
+  Nightmares, Folio, Argonaut, Globus, West Portal, Charlie's Corner or Black Bird. Expect the same for most food maps.
 - **Waiting on Saul:** two ramen places look closed for good and are still on that map: Rural Ramen Bar (1059 Powell) and Kui
   Shin Bo's Lombard location (1424 Lombard).
 - **Old maps a 2027 map would replace:** the 2015 pho list, the 2015 grilling-in-parks map and the 2014 Los Angeles speakeasy
