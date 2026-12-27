@@ -1,7 +1,8 @@
 """Writes a map story as Ghost's own format, so it can be saved as a draft with every photo and credit in place.
 
 How a new map is made (first used for the parking ticket and waterfall maps, 2026-12-26):
-1. Gather the places and check every fact. Never copy photos from a business's site or from Google.
+1. Gather the places and check every fact. Never use photos from Google or Yelp. Photos from a business's own site or Instagram are fine
+   in a draft since 2026-12-26, because Saul asks permission before anything goes live: that way of working is in business/README.md.
 2. Find a photo for each place with photos.py: only TBI's own, CC BY, CC BY-SA, CC0, public domain or "no known restrictions".
    Look at every one before using it. Skip photos that are mainly of one private person.
 3. Write the story as Python data (see story below) and run lint(): it lists banned phrases, places with no photo, and pins

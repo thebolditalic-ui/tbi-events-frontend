@@ -713,12 +713,18 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   tab. It only ever saves drafts. Saul reads them and publishes them himself.
   - The other tools in that folder: `photos.py` (Flickr and Wikimedia photos we may use, also by place on the map), `sources.py`
     (pin coordinates from the city's address file, and addresses of Wikimedia pictures), `shapes.py` (outlines for a map of
-    areas), `trails.py` (routes with miles and climbing), `routes-check.js` (taps a route and looks), `check.js` (looks at a draft or at every live map), `cards.js` and `cards.py` (a picture of every card on one sheet).
+    areas), `trails.py` (routes with miles and climbing), `routes-check.js` (taps a route and looks), `check.js` (looks at a draft or at every live map), `draftcheck.js` (one draft, phone and computer), `cards.js` and `cards.py` (a picture of every card on one sheet), and `business/` (maps whose photos come from the businesses).
   - Flickr, data.sf.gov, the Census (TIGERweb, Census Reporter), OpenStreetMap (overpass.kumi.systems) and ProPublica's Nonprofit
     Explorer all answer from Claude's workspace. Wikimedia and Wikipedia usually don't; ask them from a tab in Saul's Chrome.
-- **Photos.** Every place gets one. Use TBI's own, CC BY, CC BY-SA, CC0, public domain or "no known restrictions"; never
-  NonCommercial or NoDerivatives, and never a picture off a business's site or Google. The credit reads
-  "Photo: Name/CC BY 2.0", linked to the photo and to its license.
+- **Photos.** Every place gets one, or it comes off the map. Three kinds are fine:
+  - TBI's own, and free ones: CC BY, CC BY-SA, CC0, public domain or "no known restrictions". Never NonCommercial or
+    NoDerivatives. The credit reads "Photo: Name/CC BY 2.0", linked to the photo and to its license.
+  - Since 2026-12-26, photos from a business's own website or Instagram. Saul said to use them in drafts and that **he asks
+    permission before anything goes live**. The credit reads "Photo: Business", linked to where it came from. Those drafts carry
+    the internal tag `#photo-permission`. Whom to ask, how to reach them and what they said is the "Photo permissions" tab of
+    the "2027 map ideas" sheet. If somebody says no, or doesn't answer, swap the photo or drop the place before it runs.
+  - Never from Google, Yelp, a delivery app, a stock agency or a news site, and never a picture with a photographer's name on it.
+  How to collect and check them: `tools/map-story/business/README.md`, with a list of fake "official" sites to skip.
 - **Saul's rules for the 2027 maps** (2026-12-26). Eight a month, four San Francisco and four Los Angeles. A new post each time:
   where TBI already ran something close, the old story gets one line pointing to the new one when it publishes. Maps of a whole
   neighborhood say up front that they aren't everything. No generic public restroom map; he is planning a sequel to "The best
@@ -747,7 +753,25 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   with the house note only, without the "Saul Sugarman is editor-in-chief" line that his own stories carry.
 - **Headlines.** Saul took ", Measured by Laser" off the steepest streets headline (2026-12-26). How a map was measured goes in the
   story, not the headline.
-- **Drafts waiting for Saul** (2026-12-26, all in Ghost under The Bold Italic's byline, none published): "The Parking Ticket Map of San
+- **Drafts waiting for Saul, the second 20** (2026-12-26, all in Ghost under The Bold Italic's byline, none published, business
+  photos in all of them): Burgers, Tacos, Croissants, Cake, Sourdough, Diners, Vegan, Japantown, Oldest Restaurants, Rooftops,
+  Late-Night Food, Where to Eat Alone, Saunas, Where to Learn to Make Something, Bookstores, Tiled Staircases, Inside SFO, Treasure
+  Island, Hot Springs and the Bay to Breakers Survival Map. The Plan column of the sheet links to each one.
+- **Check these again right before they run.** Everything was checked in December 2026.
+  - *Bay to Breakers* (May): the race is Sunday, May 16, 2027, but the stops, street times and trains are from the 2026 race. Redo
+    them when the 2027 runner's guide comes out.
+  - *Inside SFO* (May): the airport turns 100 on May 7, 2027. The lowrider bikes in the main hall come down July 11, 2027.
+  - *Sourdough* (November): The Mill burned on June 29, 2026, and Josey Baker was baking at Saltwater Bakeshop, 1309 Howard. See
+    whether he's back on Divisadero. Tartine's price is from August 2026.
+  - *Cake* (June): Yvonne's Southern Sweets said she was away until Feb. 1, 2027.
+  - *Hot springs* (December): Esalen's public night hours were closed, and Highway 1 comes and goes. In 2015 Orr asked TBI not to
+    write about it; the map says so, nicely.
+  - *Treasure Island* (July): the last ferry was 8 p.m. on weekdays and 8:30 on weekends.
+  - *Late-night* (February), *Burgers*, *Croissants* and *Saunas*: hours and prices.
+- **Not ready:** the Dutch crunch map. Only Rhea's, Roxie Food Center, Deli Board, Cheese Plus, Freddie's and Ike's could be
+  confirmed online; the rest need a phone call. Three little tiled staircases (Quesada Gardens, Unity Plaza and Bella Vista Way)
+  have no photo we can use, so they're only mentioned at the end of that story.
+- **Drafts waiting for Saul, the first nine** (2026-12-26, all in Ghost under The Bold Italic's byline, none published): "The Parking Ticket Map of San
   Francisco", "Every Waterfall I Could Find Near San Francisco", "Every Private Club I Could Find in San Francisco, and What It
   Costs to Get In", "The Steepest Streets in San Francisco", "A Map of San Francisco's Richest Zip Codes", "Where to Get Dumped in San Francisco", "What Survived 1906: A Map of the San Francisco That Didn't Burn", "28 Hikes You
   Can Take Without Leaving San Francisco" and "The Women Who Built San Francisco".
@@ -755,11 +779,6 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **Pins corrected 2026-12-26**, from the city's address list (`3mea-di5p`): ramen 37, ice cream 83, store cats 16, where famous
   people eat 9, where celebrities drink 7, where to get stoned 5. The places and their new spots are in `ghost/map-pins/`. The
   ramen story also got seven neighborhood headings. Each story's version from before is in its Ghost revision history.
-- **Maps that can't be finished without Saul's photos.** Free photos cover parks, landmarks and history well, and shops and
-  restaurants badly. For bookstores, usable ones turned up for about 18 (City Lights, Dog Eared, Borderlands, Booksmith, Adobe,
-  Bird & Beckett, Omnivore, Christopher's, Books Inc., Book Passage, Kinokuniya, Isotope, Comix Experience, William Stout, Bound
-  Together, Phoenix, the Beat Museum, Friends of the Library) and none for Green Apple, Browser, Russian Hill, Medicine for
-  Nightmares, Folio, Argonaut, Globus, West Portal, Charlie's Corner or Black Bird. Expect the same for most food maps.
 - **Waiting on Saul:** two ramen places look closed for good and are still on that map: Rural Ramen Bar (1059 Powell) and Kui
   Shin Bo's Lombard location (1424 Lombard).
 - **Old maps a 2027 map would replace:** the 2015 pho list, the 2015 grilling-in-parks map and the 2014 Los Angeles speakeasy
