@@ -749,8 +749,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   story, not the headline.
 - **Drafts waiting for Saul** (2026-12-26, all in Ghost under The Bold Italic's byline, none published): "The Parking Ticket Map of San
   Francisco", "Every Waterfall I Could Find Near San Francisco", "Every Private Club I Could Find in San Francisco, and What It
-  Costs to Get In", "The Steepest Streets in San Francisco", "San Francisco's Richest Zip Codes, All 27 of
-  Them, Ranked", "Where to Get Dumped in San Francisco", "What Survived 1906: A Map of the San Francisco That Didn't Burn", "28 Hikes You
+  Costs to Get In", "The Steepest Streets in San Francisco", "A Map of San Francisco's Richest Zip Codes", "Where to Get Dumped in San Francisco", "What Survived 1906: A Map of the San Francisco That Didn't Burn", "28 Hikes You
   Can Take Without Leaving San Francisco" and "The Women Who Built San Francisco".
   The idea sheet links to each one. When one publishes, add a line to the older story it follows (named in the sheet's last column).
 - **Pins corrected 2026-12-26**, from the city's address list (`3mea-di5p`): ramen 37, ice cream 83, store cats 16, where famous
