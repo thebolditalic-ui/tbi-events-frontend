@@ -314,25 +314,27 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 ## The menu: two rows on every page (since 2026-12-26)
 
 - **What it is:** Saul asked for the public menu to work like the admin's Social page, a main menu with a white row under it.
-  Top row: About Us, Going Out, I love SF, Food & Drink, LGBTQ+, Get Our Newsletter. Second row: Maps, Games, Made-Up Charts,
+  Top row: About Us, Going Out, I love SF, Food & Drink, LGBTQ+, Get Our Newsletter. Second row: Maps, Games, Made Up Charts,
   Horoscopes & Astrology, then Instagram, Facebook, Threads, Twitter and Bluesky as icons. The order is his. No line under the
-  second row, also his pick. Both rows show from 1201px up. Narrower screens have all of it in the slide-out menu.
+  second row, also his pick. "Made Up Charts" has no hyphen anywhere (his call, 2026-12-27); the addresses still do. Both rows
+  show from 1201px up. Narrower screens have all of it in the slide-out menu.
 - **There are two copies, so a change to the menu is made twice:**
   1. **thebolditalic.com:** the items come from Ghost, Settings, Navigation. The first six are the top row and everything after
      them is the second row, so drag an item past the sixth place to move it down. The icons are in the theme
      (`partials/tbi/menu-social.hbs`), the look is §19 in `assets/tbi/tbi-site.css`.
-  2. **Everything else** (events, disclosures, the order pages, the story page in `art/`, the four games pages): `tools/menu.js`.
+  2. **Everything else** (events, disclosures, the order pages, the story page in `art/`, the hub and every game on the games site): `tools/menu.js`.
+     A new game's page has to be added to `PAGES` near the end of that file, or it keeps an old menu.
      Edit the lists at its top, then `node tools/menu.js && node tools/build-la.js && node tools/build-store.js` here and
      `node tools/menu.js ../tbi-games` for the games site. `--check` says whether a page is out of date. Don't edit the menu in
      the pages themselves; the next run overwrites it.
 - **Los Angeles:** every item goes to its Los Angeles version. Get Our Newsletter opens the Los Angeles sign-up (see "The Los
-  Angeles email list"). Made-Up Charts goes to `/la-made-up-charts/` and Horoscopes &
+  Angeles email list"). Made Up Charts goes to `/la-made-up-charts/` and Horoscopes &
   Astrology to `/la-astrology/`. Those are two Ghost pages with the hidden tag `#la`, each with a template of its own that lists
   the Los Angeles stories first and then the rest, like `/la-lgbtq/`. Their canonical addresses are the San Francisco tag pages, so
   Google sees one list. A new item with a Los Angeles version needs a line in four places: `partials/tbi/menu-item.hbs` with
   `editions.hbs` and `edition-la.hbs` in the theme, `SWAPS` in `tools/build-la.js`, and `MENU` in the four games pages.
-- **Pages both cities share** copy their Los Angeles menu from `/la/` and keep it for the visit. When the menu gains or loses an
-  item, raise the number in `KEEP` in `assets/la-header.js`, or someone in the middle of a visit sees the old one.
+- **Pages both cities share** copy their Los Angeles menu from `/la/` and keep it for the visit. When the menu gains, loses or
+  renames an item, raise the number in `KEEP` in `assets/la-header.js`, or someone in the middle of a visit sees the old one.
 - **The slide-out menu closes itself** when the window gets wide enough for the full menu. Left open, it used to keep the page
   pushed over and dimmed.
 - **Horoscopes & Astrology opens the Astrology tag page**, which the theme heads "Horoscopes & Astrology" (`tag.hbs`); the tag's

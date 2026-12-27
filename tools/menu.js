@@ -28,7 +28,7 @@ const MAIN = [
 const SECOND = [
   ['nav-maps', WWW + '/tag/maps/', 'Maps'],
   ['nav-games', 'https://games.thebolditalic.com/', 'Games'],
-  ['nav-made-up-charts', WWW + '/tag/made-up-charts/', 'Made-Up Charts'],
+  ['nav-made-up-charts', WWW + '/tag/made-up-charts/', 'Made Up Charts'],
   ['nav-horoscopes', WWW + '/tag/astrology/', 'Horoscopes &amp; Astrology'],
 ];
 /* [name, address, icon]. Instagram, Facebook and Twitter are the icons on thebolditalic.com's own share buttons. Threads
@@ -43,7 +43,7 @@ const SOCIAL = [
 const FONT = '  <link href="https://fonts.bunny.net/css?family=quattrocento-sans:700&display=swap" rel="stylesheet">\n';
 
 const CSS = `    /* ==== SECOND MENU ROW (since 2026-12-26) ====
-       Maps, Games, Made-Up Charts, Horoscopes & Astrology and the social icons, in their own white row under the menu.
+       Maps, Games, Made Up Charts, Horoscopes & Astrology and the social icons, in their own white row under the menu.
        Put here by tools/menu.js in tbi-events-frontend. Change it there, not here. */
     .tbi-icons { position: absolute; width: 0; height: 0; overflow: hidden; }
     .second-nav { display: none; }
@@ -251,7 +251,7 @@ const stampCss = text => noStyles(text).replace(/\s*$/, '\n') + '\n' + STYLES;
 /* ---- which pages ---- */
 const args = process.argv.slice(2), check = args.includes('--check'), folder = args.find(a => a !== '--check');
 const PAGES = folder
-  ? ['index.html', 'crosswords/index.html', 'fog_city_frenzy/index.html', 'trolley_problem/index.html'].map(f => [path.join(folder, f), stampPage, ''])
+  ? ['index.html', 'crosswords/index.html', 'fog_city_frenzy/index.html', 'this_old_victorian/index.html', 'trolley_problem/index.html'].map(f => [path.join(folder, f), stampPage, ''])
   : [['index.html', stampPage, 'nav-going-out'], ['disclosures.html', stampPage, 'nav-going-out'],
      ['art/the-san-francisco-restaurants-we-all-still-mourn/index.html', stampPage, ''], ['store/header.css', stampCss]].map(([f, how, cur]) => [path.join(HERE, f), how, cur]);
 try {
