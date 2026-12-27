@@ -342,8 +342,9 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   So a new horoscope shows up at the top of that page by itself. To open `/your-san-francisco-horoscope/` instead, change the
   link in both copies above, and the old address in the "menu: Horoscopes & Astrology" line of `tools/build-la.js` to match. Los
   Angeles pages keep going to `/la-astrology/`.
-- **The weekly San Francisco horoscopes will also be listed on `/la-astrology/`**, the way `/la-lgbtq/` lists the regular LGBTQ+
-  stories. To keep them off, add `+tag:-horoscopes` to its two "every other one" lookups in the theme.
+- **Each city's weekly horoscopes stay on that city's page** (since 2026-12-26, theme round 69): `/tag/astrology/` leaves out Los
+  Angeles stories and `/la-astrology/` leaves out the San Francisco horoscopes. More in the `claude_runbook` row
+  `standing_horoscope_page`.
 - **The search button at the top right (since 2026-12-26)** is on every page in copy 2 as well. It is the main site's: same circle,
   same spot at every width, same pop-up, which is Ghost's own search. So it finds stories, writers and tags, not event
   listings; the events page keeps its "Search events..." box for those. `tools/menu.js` stamps the button, its styles and its
