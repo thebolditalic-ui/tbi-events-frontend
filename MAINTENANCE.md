@@ -777,12 +777,14 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   - Since 2026-12-26, photos from a business's own website or Instagram. Saul said to use them in drafts and that **he asks
     permission before anything goes live**. The credit reads "Photo: Business", linked to where it came from. Those drafts carry
     the internal tag `#photo-permission`. Whom to ask, how to reach them and what they said is in the "2027 map ideas" sheet: the
-    "Photo permissions, SF" tab (277 owners) and the "Photo permissions, LA" tab (227). If somebody says no, or doesn't answer, swap the photo or drop the place before it runs.
+    "Photo permissions, SF" tab (474 owners) and the "Photo permissions, LA" tab (441). If somebody says no, or doesn't answer, swap the photo or drop the place before it runs.
   - Never from Google, Yelp, a delivery app, a stock agency or a news site, and never a picture with a photographer's name on it.
-  How to collect and check them: `tools/map-story/business/README.md`, with a list of fake "official" sites to skip.
+  How to collect and check them: `tools/map-story/business/README.md` and `tools/map-story/gather/README.md`, each with a list of
+  fake "official" sites to skip.
 - **Saul's rules for the 2027 maps** (2026-12-26). Eight a month, four San Francisco and four Los Angeles. A new post each time:
   where TBI already ran something close, the old story gets one line pointing to the new one when it publishes. Maps of a whole
-  neighborhood say up front that they aren't everything. No generic public restroom map; he is planning a sequel to "The best
+  neighborhood say up front that they aren't everything. Settle every doubt before a draft is saved: look it up, reword the line so
+  it stays true, or drop the place. He doesn't want a list of things to check (2026-12-27). No generic public restroom map; he is planning a sequel to "The best
   places to poop in San Francisco". Pizza is held for his own series. The list of ideas, with his marks, is a Claude sheet
   called "2027 map ideas".
 - **Parking ticket map: how to run it again.** City data `ab4h-6ztd` (tickets), a full year, tickets with a fine only, city
@@ -819,8 +821,8 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   - *Sourdough* (November): The Mill burned on June 29, 2026, and Josey Baker was baking at Saltwater Bakeshop, 1309 Howard. See
     whether he's back on Divisadero. Tartine's price is from August 2026.
   - *Cake* (June): Yvonne's Southern Sweets said she was away until Feb. 1, 2027.
-  - *Hot springs* (December): Esalen's public night hours were closed, and Highway 1 comes and goes. In 2015 Orr asked TBI not to
-    write about it; the map says so, nicely.
+  - *Hot springs* (December): Esalen's public night hours were closed, and Highway 1 comes and goes. Orr isn't on the map, because in
+    2015 it asked TBI not to write about it.
   - *Treasure Island* (July): the last ferry was 8 p.m. on weekdays and 8:30 on weekends.
   - *Late-night* (February), *Burgers*, *Croissants* and *Saunas*: hours and prices.
 - **Drafts waiting for Saul, the first 20 for Los Angeles** (2026-12-27, all in Ghost under The Bold Italic's byline, none
@@ -831,8 +833,9 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **Los Angeles drafts carry** the tags `Los Angeles` (first), `#la` and `Maps`, and never "Homepage Story", so they stay off the
   San Francisco front page. How to find and check places there: `tools/map-story/la/README.md`.
 - **Check the Los Angeles ones again right before they run.** Everything was checked in December 2026.
-  - *Grunion* (April): the 2027 nights in it were counted from a moon calendar. The state posts its own list on
-    wildlife.ca.gov around March. Swap those in. The guided nights and their prices are from 2026.
+  - *Grunion* (April): the 2027 nights and times were worked out from the federal tide tables, the way the state does it (the same
+    method gives the state's own 2026 list, night for night). The state posts its 2027 list on wildlife.ca.gov around March, so
+    compare. The guided nights and their prices are from 2026.
   - *Smoothies* (January): Erewhon changes its celebrity smoothie every few weeks, and Lizzo's was the December one.
   - *Dinner* (January): the totals are menu prices plus sales tax plus a 20% tip. Tax was 10.25% in Los Angeles, 11.25% in Santa
     Monica, 11% in Glendale and Burbank and 10.75% in Inglewood, from cdtfa.ca.gov. If a price moves, redo the total.
@@ -846,6 +849,32 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **Put off in Los Angeles:** waterfalls and secret stairs. Only six of the falls and about four of the stairs have a photo we may
   use, so tiny museums and chopped salads went ahead of them. For the falls, look up closings first: Eaton Canyon is closed through
   Dec. 31, 2027, and the Mt. Baldy area was closed as of Dec. 21, 2026.
+  Pho and "LA Punk at 50" waited too: about half of the pho shops, and all but one of the punk clubs, had no photo we could use.
+  The jacaranda and tamale maps went ahead of them.
+- **Drafts waiting for Saul, the 40 of December 27, 2026** (all in Ghost under The Bold Italic's byline, none published). The Plan
+  column of the sheet links to each one.
+  - San Francisco: What the Rest of San Francisco Thinks of Your Neighborhood, Happy Hour, Eating With Kids, Queer Bars Open and
+    Gone, Microclimates, Black-Owned, Dessert, Outside Lands Outside the Gates, Naps, TV Shows, Vintage and Thrift, Fabric, Dive
+    Bars, Dead Movie Palaces, Victorians, the Witch Map, Where to Hide From the Blue Angels, Costumes, Pie and Lost Department Stores.
+  - Los Angeles: Jacarandas, Queer Los Angeles, Gay Bars, Hollywood Bowl Picnics, Rooftops, Shaved Ice, Campgrounds, Ice Cream,
+    Drive-Thrus, Fan Bars, Eat the D Line, the Fashion District, Bagels, Late-Night Food, Graves, Thai Town, Noir, Oldest
+    Restaurants, Private Clubs and Tamales.
+  - Nobody has to be asked for the photos in eight of them: Neighborhoods, Microclimates, TV Shows, Department Stores, Jacarandas,
+    Campgrounds, Graves and Noir.
+- **Check these again right before they run.** Everything was checked in December 2026.
+  - *Happy hour* (May): every deal says "Checked December 2026". Look at each bar's own page and change the date.
+  - *Black-owned* (June): the African American Art & Culture Complex is at 1426 Fillmore until about mid-2028.
+  - *Movie palaces* (October): two of the empty ones have apartment plans in front of the city.
+  - *Department stores* (December): what's in the empty buildings downtown.
+  - *D Line* (September): the map says Beverly Drive and Century City are due in 2027. See if they've opened.
+  - *Fan bars* (September): which bar each club uses this season.
+  - *Late-night food*, *Rooftops*, *Bagels* and *Ice cream*: hours.
+  - *Oldest restaurants* (November): Cole's and the Original Pantry had both just reopened, and the name of the Saugus Cafe was in dispute.
+  - *Tamales* (December): it gives the 2026 cutoffs for Christmas orders. Swap in the new ones around Dec. 1.
+- **Jacaranda map: where the counts come from.** Each city's own street tree list: Los Angeles (15,388 jacarandas, last updated in 2020),
+  Beverly Hills (1,342) and Pasadena (1,639). `tools/map-story/gather/jacaranda/` finds the blocks with the most. Every photo is free.
+- **Los Angeles private clubs map:** same method as the San Francisco one. "Door money" is line 10a of the club's tax return on
+  ProPublica, and each figure links to the return it came from.
 - **Not ready:** the Dutch crunch map. Only Rhea's, Roxie Food Center, Deli Board, Cheese Plus, Freddie's and Ike's could be
   confirmed online; the rest need a phone call. Three little tiled staircases (Quesada Gardens, Unity Plaza and Bella Vista Way)
   have no photo we can use, so they're only mentioned at the end of that story.
@@ -857,8 +886,12 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **Pins corrected 2026-12-26**, from the city's address list (`3mea-di5p`): ramen 37, ice cream 83, store cats 16, where famous
   people eat 9, where celebrities drink 7, where to get stoned 5. The places and their new spots are in `ghost/map-pins/`. The
   ramen story also got seven neighborhood headings. Each story's version from before is in its Ghost revision history.
-- **Waiting on Saul:** two ramen places look closed for good and are still on that map: Rural Ramen Bar (1059 Powell) and Kui
-  Shin Bo's Lombard location (1424 Lombard).
+- **Waiting on Saul:** taking two closed places off the live ramen map. The city's business registry ended Rural Ramen Bar (1059
+  Powell) on June 17, 2026; the same owner runs Ruay Mitr there now. It ended Kui Shin Bo's Lombard location (1424 Lombard) on June
+  30, 2026, and JJ's Diner registered there in August. The Japantown Kui Shin Bo is still open. Both write-ups are saved in full in
+  `ghost/map-pins/2026-12-27-ramen-closed.json`.
+- **Is a San Francisco place still open?** The city's business registry answers by address: data.sfgov.org `g8m3-pdis`, where
+  `location_end_date` is the day it left.
 - **Old maps a 2027 map would replace:** the 2015 pho list, the 2015 grilling-in-parks map and the 2014 Los Angeles speakeasy
   list still bring clicks from Google. Redo them at the same address, or redirect the old address to the new one, so the two
   versions don't compete.

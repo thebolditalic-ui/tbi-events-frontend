@@ -42,7 +42,7 @@ CARD=lambda h:{'type':'html','version':1,'html':h,'visibility':VIS}
 sp=lambda t:'<span style="white-space: pre-wrap;">'+html.escape(t,quote=False)+'</span>'
 LICURL={'CC BY 2.0':'https://creativecommons.org/licenses/by/2.0/','CC BY-SA 2.0':'https://creativecommons.org/licenses/by-sa/2.0/','CC BY 3.0':'https://creativecommons.org/licenses/by/3.0/','CC BY-SA 3.0':'https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 2.5':'https://creativecommons.org/licenses/by-sa/2.5/','CC BY 2.5':'https://creativecommons.org/licenses/by/2.5/','CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/','CC BY-SA 4.0':'https://creativecommons.org/licenses/by-sa/4.0/','CC0':'https://creativecommons.org/publicdomain/zero/1.0/'}
 def caption(p):
-    c=(p.get('cap') or '').strip(); lead=(c+' ' if c else '')+'Photo: '; L=p.get('lic') or ''
+    c=(p.get('cap') or '').strip(); lead=(c+' ' if c else '')+(p.get('kind') or 'Photo')+': '; L=p.get('lic') or ''
     who=f'<a href="{html.escape(p["page"])}">{sp(p["by"])}</a>' if p.get('page') else sp(p['by'])
     return sp(lead)+who+(sp('/')+(f'<a href="{LICURL[L]}">{sp(L)}</a>' if L in LICURL else sp(L)) if L else '')
 def IMG(p): return {'type':'image','version':1,'src':p.get('ghost') or p['src'],'width':p['w'],'height':p['h'],'title':'','alt':p['alt'],'caption':caption(p),'cardWidth':'regular','href':''}

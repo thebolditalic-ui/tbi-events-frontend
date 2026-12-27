@@ -1,0 +1,22 @@
+{
+ "story": "All the Ramen I Could Find in San Francisco",
+ "url": "https://www.thebolditalic.com/all-the-ramen-i-could-find-in-san-francisco/",
+ "post_id": "6a14911e8b93630001a45077",
+ "status": "Both are still on the live map as of 2026-12-27. Taking them out needs Saul's OK.",
+ "places": [
+  {
+   "name": "Rural Ramen Bar",
+   "why": "The city's business registry ended this location on June 17, 2026. The same owner now runs Ruay Mitr there.",
+   "after": "Denya Ramen | Nob Hill",
+   "map_entry": "{n:\"Rural Ramen Bar\", c:\"a\", lat:37.794508, lng:-122.409901, a:\"1059 Powell St · Nob Hill\",\n     k:\"Neighborhood ramen counter near the cable-car line\", note:\"\",\n     url:\"https://www.yelp.com/biz/rural-ramen-bar-san-francisco\", ul:\"See on Yelp\"},",
+   "story_html": "<h3 id=\"rural-ramen-bar-nob-hill\"><strong>Rural Ramen Bar | Nob Hill</strong></h3><p><em>1059 Powell St.</em><br><a href=\"https://www.yelp.com/biz/rural-ramen-bar-san-francisco?ref=thebolditalic.com\">Yelp</a></p><figure class=\"kg-card kg-image-card\"><img src=\"https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2026/05/image-240.png\" class=\"kg-image\" alt=\"\" loading=\"lazy\" width=\"856\" height=\"1000\" srcset=\"https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/size/w600/2026/05/image-240.png 600w, https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2026/05/image-240.png 856w\" sizes=\"(min-width: 720px) 720px\"></figure><p>A low-key neighborhood counter right where the cable car clangs past, the kind of bowl you grab without making an event of it.</p>"
+  },
+  {
+   "name": "Kui Shin Bo (Location #2)",
+   "why": "The city's business registry ended this location on June 30, 2026. JJ's Diner registered there on Aug. 13, 2026. The Japantown one is still open and still on the map.",
+   "after": "Torraku Ramen | Cow Hollow",
+   "map_entry": "{n:\"Kui Shin Bo (Location #2)\", c:\"b\", lat:37.801551, lng:-122.425197, a:\"1424 Lombard St · Cow Hollow\",\n     k:\"Sushi-and-everything spot with a real ramen section\", note:\"\",\n     url:\"https://www.kuishinborestaurant.com\", ul:\"Website\"},",
+   "story_html": "<h3 id=\"kui-shin-bo-location-2-cow-hollow\"><strong>Kui Shin Bo (Location #2) | Cow Hollow</strong></h3><p><em>1424 Lombard St.</em><br><a href=\"https://www.kuishinborestaurant.com/?ref=thebolditalic.com\">kuishinborestaurant.com</a></p><figure class=\"kg-card kg-image-card\"><img src=\"https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2026/05/image-261.png\" class=\"kg-image\" alt=\"\" loading=\"lazy\" width=\"750\" height=\"1000\" srcset=\"https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/size/w600/2026/05/image-261.png 600w, https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2026/05/image-261.png 750w\" sizes=\"(min-width: 720px) 720px\"></figure><p>The same sushi-and-everything spot from Japantown, ramen section intact, now closer to the Marina crowd.</p>"
+  }
+ ]
+}

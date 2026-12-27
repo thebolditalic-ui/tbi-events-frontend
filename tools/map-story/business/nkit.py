@@ -11,6 +11,15 @@ def census(a):
     r=json.loads(urllib.request.urlopen('https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?'+urllib.parse.urlencode({'address':a,'benchmark':'Public_AR_Current','format':'json'}),timeout=40).read())['result']['addressMatches']
     v=[r[0]['coordinates']['y'],r[0]['coordinates']['x']] if r else None; json.dump(v,open(f,'w')); return v
 SUF={'st':'ST','street':'ST','ave':'AVE','avenue':'AVE','blvd':'BLVD','way':'WAY','dr':'DR','pl':'PL','ln':'LN','rd':'RD','ter':'TER','ct':'CT','aly':'ALY','plz':'PLZ','hwy':'HWY'}
+_ov=None
+def ovsf(street):
+    """where the open list of Bay Area businesses puts this address"""
+    global _ov
+    import sqlite3
+    if _ov is None: _ov=sqlite3.connect('ov/sf.db')
+    w=street.replace('.','').replace("'",'%').split(); q=w[0]+' '+' '.join(w[1:-1] if len(w)>2 else w[1:])+'%'
+    R=_ov.execute("select lat,lng from p where addr like ? and city like 'San Francisco%' order by conf desc limit 5",(q,)).fetchall()
+    return list(R[0]) if R else None
 def ll(a):
     if isinstance(a,(tuple,list)): return round(a[0],5),round(a[1],5)
     street,_,city=a.partition(','); city=city.strip()
@@ -18,7 +27,7 @@ def ll(a):
         w=street.replace('.','').split(); w[-1]=SUF.get(w[-1].lower(),w[-1]); q=' '.join(w)
         r=geo.eas(q)
         if r: return round(float(r[0]['latitude']),5),round(float(r[0]['longitude']),5)
-        v=census(street+', San Francisco, CA')
+        v=ovsf(street) or census(street+', San Francisco, CA')
     else: v=census(a)
     if not v: raise SystemExit('no location for '+a)
     return round(v[0],5),round(v[1],5)
@@ -33,8 +42,10 @@ def process(im,focus=.45,ratio=None,maxw=1200):
 class Book:
     def __init__(s,story): s.story=story; s.A=[]; s.P=[]; s.names={}; 
     def meta(s,key,story=None): return json.load(open(f'{N}cand/{story or s.story}/{key}/meta.json'))
-    def ph(s,key,i,alt,cap='',by=None,page=None,focus=.45,ratio=None,story=None,box=None):
+    def ph(s,key,i,alt,cap='',by=None,page=None,focus=.45,ratio=None,story=None,box=None,trim=False):
         st=story or s.story; m=s.meta(key,st)[i]; f=f'{N}cand/{st}/{key}/{i}.jpg'; im=Image.open(f)
+        if trim:
+            bb=im.convert('L').point(lambda v:255 if v>28 else 0).getbbox(); im=im.crop(bb) if bb else im
         if box: W,H=im.size; im=im.crop((round(box[0]*W),round(box[1]*H),round(box[2]*W),round(box[3]*H)))
         im=process(im,focus,ratio); ig=m.get('ig')
         pg=page or (f"https://www.instagram.com/p/{m['code']}/" if m.get('code') else m['page'])
@@ -104,3 +115,7 @@ class Book:
         for i,a in enumerate(L): im=a['photo']['im'].copy(); im.thumbnail((W,H)); x,y=i%cols*(W+6),i//cols*(H+20); g.text((x+2,y+2),f"{a['name'][:34]} {a['photo']['w']}x{a['photo']['h']}",fill='black',font=F); o.paste(im,(x,y+18))
         f=f'{N}sheets/look_{s.story}.jpg'; o.save(f,quality=82); print(f,o.size)
 def fl(r,cap,alt): return dict(src=r['full'],w=r['w'],h=r['h'],alt=alt,cap=cap,by=re.sub(r' from .*| - .*','',r['by']).strip(),page=r['page'],lic=r['lic'])
+GHI='https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/'
+def ours(f,w,h,alt,by='The Bold Italic',page='',cap='',lic='',kind=''):
+    """a picture already in our own archive: f = path after content/images/"""
+    return dict(src=GHI+f,w=w,h=h,alt=alt,cap=cap,by=by,page=page,lic=lic,biz=False,key='',story='',kind=kind)

@@ -23,6 +23,9 @@ Work in a copy of this folder, with `kit.py`, `photos.py` and `story.js` one lev
 9. **Who to ask:** `contacts.py` finds the email, contact page and Instagram on each business's own site, `contacts2.py` tries again for
    the ones it missed, and `permsheet.py` writes one row for each business. San Francisco goes in the "Photo permissions, SF" tab of the
    "2027 map ideas" sheet and Los Angeles in "Photo permissions, LA". Keep the contacts there, not in this repo.
+   For a later batch, `contacts_more.py sf <story> <story>` (or `la`) looks up only the owners you don't have yet, and `marks_some.py
+   <story>` runs the photographer's-name check on just those stories. An owner who is already on the list gets the new map added to
+   their row instead of a second row.
 
 What went wrong the first time, so you can skip it:
 
