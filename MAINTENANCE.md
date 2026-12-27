@@ -917,6 +917,19 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   Calendar were leaving out the last 63. They now read in pages (`queuedPosts()`). Still reading only 1,000: the spacing rules
   (`cadenceContext`), Auto-fill, "Next available" (`upcomingSlots`) and Spread out (`spreadQueue`).
 
+## Games in the admin (since 2026-12-27)
+
+- **When a play counts:** in a story, the first real move (a choice in the Trolley Problem, a swap in This Old Victorian), not a
+  view or a scroll past. On a game's own page, the first tap or key. Every game writes the same two things straight to Supabase:
+  one `play` row in `game_plays`, and `reader_presence` beats while they keep going, which is what "Reading right now" shows. A
+  game running as a banner inside a story uses a path of its own there, `/trolley-embed/` or `/this-old-victorian-embed/`.
+  There's no page at those addresses.
+- **A new game has to be added in two places** or the admin doesn't know it's a game: `GAME_PAGES` and `GAME_BANNERS` in
+  `dashboard.html` (otherwise its row looks like a story and its link goes to a missing page), and `STATS_GAMES` in `games.html`
+  (otherwise it's left out of "Views & plays").
+- **The Trolley Problem's banner counted too many people as reading:** coming back to a tab with the banner in it sent a beat
+  whether or not they'd played. Its `play` count was always right. The banner has been off since 2026-12-27.
+
 ## Health checks
 
 - 2026-12-22: **The scheduled refresh call was refused twice, at 08:00 and 16:00 UTC.** `tbi-events-crawl` fired both
