@@ -16,7 +16,9 @@
        when the script tag says data-city="la".
      - Quick Links are read from Ghost (Settings, Navigation, Secondary), once a day per reader. Change the list there
        and every footer follows. The list typed in below is only what shows until Ghost answers, or if it can't.
-     - The newsletter box signs the reader up with Ghost, the same request Ghost's own sign-up form sends.
+     - The newsletter box signs the reader up with Ghost, the same request Ghost's own sign-up form sends. On Los Angeles
+       pages it says so and signs them up for the Los Angeles list instead of the main one (since 2026-12-27). The theme does
+       the same on the main site: assets/tbi/tbi-site.js, section 19. Keep the two alike.
      - The year in the copyright line is the current year.
 
    Where the look comes from
@@ -46,11 +48,15 @@
     sf: WWW + '/content/images/2025/11/TBI-Logo.png',
     la: 'https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2026/12/TheBoldItalic_LA_matched_v2.png'
   };
+  /* Los Angeles has an email list of its own in Ghost (Settings, Newsletters). LIST is its address there. The sign-up
+     window on the main site signs people up for that list when it is opened over /la/. */
+  var LIST = 'los-angeles', JOIN = { sf: WWW + '/#/portal/signup', la: WWW + '/la/#/portal/signup' };
+  var LA_WORDS = 'Los Angeles stories, maps and events in your inbox, plus <b>your horoscope</b> every Monday.';
   /* Pages both cities share. Keep this list the same as SHARED in assets/la-header.js. */
   var SHARED = ['about', 'the-bold-italic-staff', 'pitch-please', 'how-to-write-for-the-bold-italic', 'privacy-policy-for-the-bold-italic', 'independent-media-statement', 'ethics-and-corrections-policy'];
   /* Quick Links until Ghost answers (see refresh). Copied from Ghost on 2026-12-17. */
   var LINKS = [
-    { label: 'Sign up', url: WWW + '/#/portal/signup' },
+    { label: 'Sign up', url: JOIN.sf },
     { label: 'About Us', url: WWW + '/about/' },
     { label: 'Advertise With Us', url: WWW + '/advertise/' },
     { label: 'Privacy Policy', url: WWW + '/privacy-policy-for-the-bold-italic/' },
@@ -298,9 +304,11 @@ div:not(.post-template) #footer .widget_epcl_subscribe .bg-box::after { border-c
     if (/(^| )tbi-la( |$)/.test(d.documentElement.className) || p === '/la' || p.indexOf('/la/') === 0 || /[?&]city=la(&|$)/.test(location.search)) return 'la';
     return 'sf';
   }
-  /* A Los Angeles reader stays on the Los Angeles side: the ad store's LA page, and "#la" on pages both cities share. */
+  /* A Los Angeles reader stays on the Los Angeles side: the ad store's LA page, the LA sign-up, and "#la" on pages both
+     cities share. */
   function forCity(url, city) {
     if (city !== 'la') return url;
+    if (url === JOIN.sf) return JOIN.la;
     var m = /^https?:\/\/(?:www\.)?thebolditalic\.com\/([a-z0-9-]+)\/?(#.*)?$/.exec(url);
     if (!m) return url;
     if (m[1] === 'advertise') return WWW + '/la-advertise/' + (m[2] || '');
@@ -345,27 +353,32 @@ div:not(.post-template) #footer .widget_epcl_subscribe .bg-box::after { border-c
   }
 
   /* ---- the newsletter box: the request Ghost's own sign-up form sends ---- */
-  function signUp(form) {
+  function signUp(form, city) {
     var box = form.querySelector('input[type="email"]'), note = form.querySelector('.error-detail');
     var email = (box.value || '').trim();
     if (!email || /(^| )loading( |$)/.test(form.className)) return;
     form.classList.remove('success', 'error'); form.classList.add('loading');
     var failed = function (words, link) {
       form.classList.remove('loading'); note.textContent = words;
-      if (link) { var a = d.createElement('a'); a.href = WWW + '/#/portal/signup'; a.textContent = 'Sign up on thebolditalic.com'; a.style.textDecoration = 'underline'; note.appendChild(d.createTextNode(' ')); note.appendChild(a); }
+      if (link) { var a = d.createElement('a'); a.href = JOIN[city]; a.textContent = 'Sign up on thebolditalic.com'; a.style.textDecoration = 'underline'; note.appendChild(d.createTextNode(' ')); note.appendChild(a); }
       form.classList.add('error');
     };
-    fetch(WWW + '/members/api/integrity-token/', { method: 'GET' })
-      .then(function (r) { if (!r.ok) throw new Error('token ' + r.status); return r.text(); })
-      .then(function (token) {
-        return fetch(WWW + '/members/api/send-magic-link/', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: email, emailType: 'subscribe', integrityToken: token,
-            /* Tells Ghost where the sign-up came from, so it shows under the member's "Signup info". */
-            urlHistory: [{ time: Date.now(), referrerSource: location.hostname, referrerMedium: 'Embed', referrerUrl: location.origin + location.pathname }]
-          })
-        });
+    /* Ghost takes a list by its name. Asked for by its address, so renaming the list in Ghost doesn't break this. */
+    var name = city !== 'la' ? null : fetch(GHOST + '/ghost/api/content/newsletters/?key=' + GHOST_KEY + '&filter=slug:' + LIST)
+      .then(function (r) { return r.json(); }).then(function (j) { return j.newsletters[0].name; }).catch(function () { return 'The Bold Italic Los Angeles'; });
+    var token = fetch(WWW + '/members/api/integrity-token/', { method: 'GET' })
+      .then(function (r) { if (!r.ok) throw new Error('token ' + r.status); return r.text(); });
+    Promise.all([token, name])
+      .then(function (got) {
+        var ask = {
+          email: email, emailType: 'subscribe', integrityToken: got[0],
+          /* Tells Ghost where the sign-up came from, so it shows under the member's "Signup info". */
+          urlHistory: [{ time: Date.now(), referrerSource: location.hostname, referrerMedium: 'Embed', referrerUrl: location.origin + location.pathname }]
+        };
+        /* The link in the email opens the Los Angeles homepage. "list=" there adds the list for somebody who already gets
+           our email: Ghost only signs them in and skips the list they asked for. */
+        if (got[1]) { ask.newsletters = [{ name: got[1] }]; ask.redirect = WWW + '/la/?list=' + LIST; }
+        return fetch(WWW + '/members/api/send-magic-link/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ask) });
       })
       .then(function (r) {
         if (r.ok) { form.classList.remove('loading'); form.classList.add('success'); return; }
@@ -405,6 +418,7 @@ div:not(.post-template) #footer .widget_epcl_subscribe .bg-box::after { border-c
     pageStyles();
     root.innerHTML = '<style>' + CSS + '</style>' + HTML;
     all(root, '.logo a').forEach(function (a) { a.href = HOME[city]; a.querySelector('img').src = LOGO[city]; });
+    if (city === 'la') all(root, '.widget_epcl_subscribe .widget-content > p').forEach(function (p) { p.innerHTML = LA_WORDS; });
     all(root, '.tbi-copyright').forEach(function (p) { p.textContent = '\u00a9 ' + new Date().getFullYear() + ' The Bold Italic. All rights reserved.'; });
     /* A page can set its own space above the band: data-gap="40" on the script tag, in pixels. */
     var gap = me && me.getAttribute('data-gap');
@@ -413,7 +427,7 @@ div:not(.post-template) #footer .widget_epcl_subscribe .bg-box::after { border-c
     drawLinks(root, k ? k.links : LINKS, city);
     if (!k || Date.now() - k.at > 864e5) refresh(function (links) { drawLinks(root, links, city); });
     all(root, 'form.subscribe-form').forEach(function (form) {
-      form.addEventListener('submit', function (e) { e.preventDefault(); signUp(form); });
+      form.addEventListener('submit', function (e) { e.preventDefault(); signUp(form, city); });
     });
     /* The pale dot that follows the pointer across the Submit button, the way the main site's theme does it. */
     all(root, '.epcl-button').forEach(function (b) {

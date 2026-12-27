@@ -99,8 +99,12 @@ const SWAPS = [
   /* On Los Angeles pages the main site links Food & Drink to its LA page (theme: edition-la.hbs, "nav-food"). */
   ['menu: Food & Drink', '<a href="https://www.thebolditalic.com/tag/food-and-drink/">Food &amp; Drink</a>',
     '<a href="https://www.thebolditalic.com/la-food-and-drink/">Food &amp; Drink</a>', 2],
+  /* Los Angeles has an email list of its own. Opened over /la/, the main site's sign-up window signs people up for that one
+     (theme: assets/tbi/tbi-site.js, section 19). */
   ['menu: Get Our Newsletter', 'https://www.thebolditalic.com/subscribe/">Get Our Newsletter',
-    'https://www.thebolditalic.com/#/portal/signup">Get Our Newsletter', 2],
+    'https://www.thebolditalic.com/la/#/portal/signup">Get Our Newsletter', 2],
+  ['menu: Subscribe button', 'https://www.thebolditalic.com/subscribe" class="epcl-button">Subscribe',
+    'https://www.thebolditalic.com/la/#/portal/signup" class="epcl-button">Subscribe', 1],
 
   /* ---- header details that differ from SF, matched to thebolditalic.com/la (checked 2026-12-13) ----
      The LA backdrop picture is a different shape from SF's (1350x337 against 2000x463). The main
@@ -261,7 +265,7 @@ function applySwaps(src, swaps, srcName, outName) {
 /* The Los Angeles disclosures page uses the header swaps from the list above (picked by name, so
    the header is defined once, and the footer's city with it) plus its own. The words of the page are left exactly as they are. */
 const HEADER_SWAP_NAMES = ['logo link and image', 'logo link and image (desktop header)', 'backdrop image',
-  'menu: I love SF', 'menu class', 'menu: Going Out', 'menu: Food & Drink', 'menu: Get Our Newsletter',
+  'menu: I love SF', 'menu class', 'menu: Going Out', 'menu: Food & Drink', 'menu: Get Our Newsletter', 'menu: Subscribe button',
   'backdrop box', 'LA header styles', 'footer: Los Angeles', 'menu: Maps', 'menu: LGBTQ+', 'menu: Games', 'menu: Made-Up Charts', 'menu: Horoscopes & Astrology', 'menu: About Us'];
 const DISC_SWAPS = HEADER_SWAP_NAMES.map(function (name) {
   const found = SWAPS.filter(function (s) { return s[0] === name; });

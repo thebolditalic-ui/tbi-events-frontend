@@ -12,6 +12,9 @@
    Opened from the Los Angeles side it says "on the brains and lips of Angelenos. (And San Francisco.)", with San Francisco
    linking to the main homepage. The page in Ghost keeps the San Francisco wording; see words() below.
 
+   "Get Our Newsletter" opens the sign-up window on the page itself. Opened from the Los Angeles side, that window signs people
+   up for the Los Angeles list; the theme does that part (assets/tbi/tbi-site.js, section 19).
+
    Nothing about the header is written down here. It's copied from /la/, so when that changes, this follows. If /la/ can't be
    reached, the normal header stays.
 
@@ -75,7 +78,8 @@
       mine.forEach(function (li, i) {
         var l = li.querySelector('a'), t = theirs[i], here = /(^| )current-menu-item( |$)/.test(li.className);
         if (!l || !t.href) return;
-        li.className = t.cls + (here ? ' current-menu-item' : ''); l.setAttribute('href', t.href); l.innerHTML = t.html;
+        li.className = t.cls + (here ? ' current-menu-item' : ''); l.innerHTML = t.html;
+        if (l.getAttribute('href').indexOf('#/portal/') < 0) l.setAttribute('href', t.href);   // "Get Our Newsletter" opens the sign-up on this page, so it keeps its own link
       });
     });
   }
