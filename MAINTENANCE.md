@@ -777,7 +777,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   - Since 2026-12-26, photos from a business's own website or Instagram. Saul said to use them in drafts and that **he asks
     permission before anything goes live**. The credit reads "Photo: Business", linked to where it came from. Those drafts carry
     the internal tag `#photo-permission`. Whom to ask, how to reach them and what they said is in the "2027 map ideas" sheet: the
-    "Photo permissions, SF" tab (474 owners) and the "Photo permissions, LA" tab (441). If somebody says no, or doesn't answer, swap the photo or drop the place before it runs.
+    "Photo permissions, SF" tab (533 owners) and the "Photo permissions, LA" tab (519). If somebody says no, or doesn't answer, swap the photo or drop the place before it runs.
   - Never from Google, Yelp, a delivery app, a stock agency or a news site, and never a picture with a photographer's name on it.
   How to collect and check them: `tools/map-story/business/README.md` and `tools/map-story/gather/README.md`, each with a list of
   fake "official" sites to skip.
@@ -846,11 +846,6 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   - *Bookstores* (April): Vroman's and Book Soup changed hands in September 2026.
   - *Soul food* (February): Roscoe's had closed all six of its restaurants on Dec. 5, 2026. See whether that has changed.
   - *Speakeasies*, *Spas*, *Chopped Salads* and the rest: hours and prices.
-- **Put off in Los Angeles:** waterfalls and secret stairs. Only six of the falls and about four of the stairs have a photo we may
-  use, so tiny museums and chopped salads went ahead of them. For the falls, look up closings first: Eaton Canyon is closed through
-  Dec. 31, 2027, and the Mt. Baldy area was closed as of Dec. 21, 2026.
-  Pho and "LA Punk at 50" waited too: about half of the pho shops, and all but one of the punk clubs, had no photo we could use.
-  The jacaranda and tamale maps went ahead of them.
 - **Drafts waiting for Saul, the 40 of December 27, 2026** (all in Ghost under The Bold Italic's byline, none published). The Plan
   column of the sheet links to each one.
   - San Francisco: What the Rest of San Francisco Thinks of Your Neighborhood, Happy Hour, Eating With Kids, Queer Bars Open and
@@ -875,9 +870,41 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   Beverly Hills (1,342) and Pasadena (1,639). `tools/map-story/gather/jacaranda/` finds the blocks with the most. Every photo is free.
 - **Los Angeles private clubs map:** same method as the San Francisco one. "Door money" is line 10a of the club's tax return on
   ProPublica, and each figure links to the return it came from.
-- **Not ready:** the Dutch crunch map. Only Rhea's, Roxie Food Center, Deli Board, Cheese Plus, Freddie's and Ike's could be
-  confirmed online; the rest need a phone call. Three little tiled staircases (Quesada Gardens, Unity Plaza and Bella Vista Way)
-  have no photo we can use, so they're only mentioned at the end of that story.
+- **Three little tiled staircases** (Quesada Gardens, Unity Plaza and Bella Vista Way) have no photo we can use, so they're only mentioned
+  at the end of the tiled staircases story.
+- **Drafts waiting for Saul, the last 21** (2026-12-27, all in Ghost under The Bold Italic's byline, none published). That's every idea
+  he marked Keep: 57 for San Francisco and 53 for Los Angeles. The Plan column of the sheet links to each one.
+  - San Francisco: Dutch Crunch, Food Trucks, Air Conditioning, Sunny Patios, Día de los Muertos, Christmas Lights, Tamales and Gifts.
+    The air conditioning map and the patio map can go into the stories we already have instead of running as new ones.
+  - Los Angeles: Waterfalls, Secret Stairs, Drag, Outdoor Movies, Bacon-Wrapped Hot Dogs, LA Punk at 50, Night Markets, Murals,
+    Restaurants Los Angeles Still Mourns, Pho, Christmas Lights, Open on Christmas Day and Snow.
+  - Where there was no free photo of the spot itself, a close one stands in and its caption says so ("The general idea", "Another set, over in Echo Park").
+- **Sponsored pins on the gift map** (Saul's idea: up to five, sold separately, in their own color). In the draft, open the map's HTML card.
+  Add `["s", "Sponsored", "#8A3FA0"]` to `"cats"`, and one line per sponsor to `"spots"`, in the same shape as the others but starting
+  with `"s"`. Then add a heading, "From our sponsors", above "If you only have an afternoon" at the end, and under it a write-up for each: its name as a
+  smaller heading, spelled exactly as in the card, then the details line, a photo and the text. The theme does the rest. Say "Sponsored"
+  on every one of them.
+- **Check these again right before they run.** Everything was checked in December 2026.
+  - *Dutch crunch* (March): hours, and that Roxie Food Center, Freddie's and the Boys' Deli still bake or buy the roll. Shops run out.
+  - *LA waterfalls* (March): look at the Angeles National Forest alerts first. The Eaton Fire closure runs through Dec. 31, 2027. Millard was
+    open on foot only, from the gate on Chaney Trail, and Mt. Baldy closes its high trails in snow.
+  - *Drag* and *Outdoor movies* (June), *Night markets* (August): nights and times change every season. The outdoor movie dates are from
+    summer 2026, and the 2027 calendars come out in spring.
+  - *Food trucks* (August): stops come from the city's permits, which renew in mid-November, and from each truck's own page.
+  - *LA Punk at 50* (August): the anniversary is Aug. 18, 2027. Oki-Dog on Fairfax closed in August 2024; Oki's Dog on Pico is open.
+  - *Air conditioning* (September): the city's list of cooling libraries, and museum closing days (SFMOMA is closed Wednesday, the Asian Art
+    Museum Tuesday and Wednesday).
+  - *Patios* (September): sun times were worked out for mid-September from the height of the buildings (`tools/map-story/gather/sun/`).
+  - *Murals* (September): paint fades and walls get sold. Each wall was checked in December 2026.
+  - *Día de los Muertos* (November): Nov. 2, 2027, is a Tuesday. The organizers confirm the route each October.
+  - *Mourned restaurants* (November): what's in each space now. The Original Pantry and Cole's reopened in November 2026. Taix's sign says
+    "See you 2029."
+  - *San Francisco Christmas lights* (December): which houses are lit, the Union Square rink's dates and prices ($22 and $17, Nov. 4 to
+    Jan. 18 in the 2026 season), ZooLights and Lightscape (both through Jan. 3).
+  - *Los Angeles Christmas lights* (December): all dates are from the 2026 season. The Marina del Rey boat parade is the second Saturday,
+    Dec. 11, 2027. Astra Lumina has left Los Angeles, and the Balian house has been dark since the late 2010s.
+  - *Tamales* and *Gifts* (December): order cutoffs, prices and holiday hours.
+  - *Open on Christmas Day* and *Snow* (December): Christmas hours are from 2026, and the rinks and snow parks change dates every year.
 - **Drafts waiting for Saul, the first nine** (2026-12-26, all in Ghost under The Bold Italic's byline, none published): "The Parking Ticket Map of San
   Francisco", "Every Waterfall I Could Find Near San Francisco", "Every Private Club I Could Find in San Francisco, and What It
   Costs to Get In", "The Steepest Streets in San Francisco", "A Map of San Francisco's Richest Zip Codes", "Where to Get Dumped in San Francisco", "What Survived 1906: A Map of the San Francisco That Didn't Burn", "28 Hikes You
@@ -886,10 +913,10 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **Pins corrected 2026-12-26**, from the city's address list (`3mea-di5p`): ramen 37, ice cream 83, store cats 16, where famous
   people eat 9, where celebrities drink 7, where to get stoned 5. The places and their new spots are in `ghost/map-pins/`. The
   ramen story also got seven neighborhood headings. Each story's version from before is in its Ghost revision history.
-- **Waiting on Saul:** taking two closed places off the live ramen map. The city's business registry ended Rural Ramen Bar (1059
-  Powell) on June 17, 2026; the same owner runs Ruay Mitr there now. It ended Kui Shin Bo's Lombard location (1424 Lombard) on June
-  30, 2026, and JJ's Diner registered there in August. The Japantown Kui Shin Bo is still open. Both write-ups are saved in full in
-  `ghost/map-pins/2026-12-27-ramen-closed.json`.
+- **Two closed places came off the live ramen map** (2026-12-27, with Saul's yes). The city's business registry ended Rural Ramen Bar
+  (1059 Powell) on June 17, 2026; the same owner runs Ruay Mitr there now. It ended Kui Shin Bo's Lombard location (1424 Lombard) on
+  June 30, 2026, and JJ's Diner registered there in August. The Japantown Kui Shin Bo is still open, and still on the map. Both
+  write-ups are saved in full in `ghost/map-pins/2026-12-27-ramen-closed.json`, so they can go back in.
 - **Is a San Francisco place still open?** The city's business registry answers by address: data.sfgov.org `g8m3-pdis`, where
   `location_end_date` is the day it left.
 - **Old maps a 2027 map would replace:** the 2015 pho list, the 2015 grilling-in-parks map and the 2014 Los Angeles speakeasy
