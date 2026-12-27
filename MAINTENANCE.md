@@ -570,7 +570,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2026-12-26 the live theme is `edger-7-round79-map-routes`.** Rounds 71, 72 and 74 to 79 are the map stories; see
+- **As of 2026-12-26 the live theme is `edger-7-round80-map-every-pin`.** Rounds 71, 72 and 74 to 80 are the map stories; see
   "Map stories" below. Round 73 (`edger-7-round73-horoscope-cards`) came from another chat and is carried in all of the later
   ones. Rounds 66 to 70 are not written up here. Always read the active theme's name in Ghost before building the next round:
   several chats change the theme, sometimes on the same day.
@@ -685,7 +685,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **What it does.** On any story tagged Maps that has a map card, the theme redraws the map in the site's look (numbered
   pins, filters, a card that slides up) and turns the write-ups into white cards like the weekly roundups. Nothing in the
   Ghost editor changes. How it works, what a new map needs and the rules for ads are written at the top of
-  `assets/tbi/tbi-map.js`, kept here as `ghost/theme-rounds/round79-tbi-map.js` and `.css`.
+  `assets/tbi/tbi-map.js`, kept here as `ghost/theme-rounds/round80-tbi-map.js` and `.css`.
 - **The rounds.** 71 (`map-stories`) added `tbi-map.js`, `tbi-map.css`, `partials/tbi/map-head.hbs` and two lines in
   `default.hbs`. After that only the two map files changed: 72 (`map-lists`) made "In brief" lists into cards with "See more
   details" and put a G on Directions, because those links open Google Maps. 74 (`photo-pills`) put photo captions in a small
@@ -698,8 +698,14 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   78 (`map-backdrop`) lets a map shade one area behind the pins with its own line in the key, such as what burned in 1906, holes
   included; and lets it open without places that are far away (`far`), which stay on the map for anyone who scrolls. 79
   (`map-routes`) draws a route for a pin, such as a trail: tapping it zooms to the whole route, and closing the card goes back.
+  80 (`map-every-pin`) took out the "4 spots" labels, which Saul found hard to use: when a map opened on a phone, they hid 1,163
+  of the 1,403 places. Now every place has its own pin at every zoom. A pin shows its number where there's room. Where places
+  crowd, some are small dots in the same color, and they turn into numbers as you zoom in; the note under the map says so.
+  Pins that would overlap move apart by a few pixels, and a tapped one goes back to its exact spot. With a mouse, pointing at a
+  pin shows its name. The + button heads for the places instead of the middle of the map, the - button ends on the whole map,
+  and closing a card puts the map back if opening it had moved it. Don't bring back labels that count places.
 - **After any change to the map files,** run `tools/map-story/check.js` on every map story, phone and computer, on the live
-  site. Round 74 went out without that, and the note was wrong on phones for a little over an hour.
+  site. It also makes sure every place has a pin that can be tapped, and that the + button never leaves the map empty. Round 74 went out without that, and the note was wrong on phones for a little over an hour.
 - **To undo only the maps:** take the two map lines out of `default.hbs` in the newest theme. Going back to round 70 would also
   undo round 73.
 - **Making a new map.** The steps are at the top of `tools/map-story/kit.py`. In short: the story is written as data, `kit.py`
