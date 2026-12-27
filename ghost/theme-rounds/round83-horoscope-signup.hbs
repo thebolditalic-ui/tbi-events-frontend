@@ -1,0 +1,45 @@
+{{!-- TBI weekly horoscopes: the "Get your horoscope by email" box (2026-12-26, round 81).
+      Called with "list", the Ghost filter for one city's newsletter, from three places: default-post.hbs (only for
+      stories titled "Your San Francisco horoscope, " or "Your Los Angeles horoscope, "),
+      page-your-san-francisco-horoscope.hbs and page-your-los-angeles-horoscope.hbs.
+
+      Signing up is Ghost's own form (data-members-form), so Ghost sends the confirmation email and does the rest. The
+      hidden field puts a new person on that city's horoscope list only. The checkbox adds the main newsletter, and it
+      starts unchecked. Both take the newsletter's name from Ghost, so renaming a newsletter there doesn't break this.
+      If the newsletter is archived in Ghost, the box goes away by itself.
+
+      Los Angeles (2026-12-27, round 82): its horoscope goes out on the one Los Angeles list, "The Bold Italic Los Angeles",
+      along with everything else for Los Angeles, so on that side the box says so. The rest of the Los Angeles sign-ups are
+      §19 in assets/tbi/tbi-site.js.
+
+      Ghost's form ignores the list for somebody who already gets TBI email; it only sends them a sign-in link.
+      assets/tbi/tbi-horoscope.js finishes the job when they come back from that link, and shows a signed-in reader one
+      button instead of the form. It also moves the box up under "Jump to your sign" (or under the "isn't up yet" note).
+      If it doesn't run, the box stays under the story and still works for new people. Looks: tbi-horoscope.css.
+      To undo: delete the lines that call this file. --}}
+{{#get "newsletters" filter=list limit="1"}}{{#foreach newsletters}}
+<aside class="tbi-hs-mail" id="by-email" aria-label="Get your horoscope by email" data-list="{{id}}"{{#if @member}} data-member="1"{{/if}}>
+    <div class="tbi-hs-mail-in">
+        <div class="tbi-hs-mail-words">
+            <div class="tbi-hs-mail-title">Get your horoscope by email</div>
+            <div class="tbi-hs-mail-line">All 12 signs, every Monday morning, before you get on {{#match slug "~^" "los-angeles"}}the 405. It’s part of our Los Angeles newsletter, and it’s free.{{else}}the bus. It’s free.{{/match}}</div>
+        </div>
+        <div class="tbi-hs-mail-do">
+            <form class="tbi-hs-mail-form" data-members-form="subscribe">
+                <div class="tbi-hs-mail-row">
+                    <label class="tbi-hs-mail-hide" for="tbi-hs-email">Your email</label>
+                    <input id="tbi-hs-email" type="email" placeholder="Your email" autocomplete="email" required data-members-email>
+                    <button type="submit">Sign me up</button>
+                </div>
+                <input type="hidden" value="{{name}}" data-members-newsletter>
+                {{#get "newsletters" filter="slug:default-newsletter" limit="1"}}{{#foreach newsletters}}
+                <label class="tbi-hs-mail-also"><input type="checkbox" value="{{name}}" data-members-newsletter> <span>Also send me {{#match ../../slug "~^" "los-angeles"}}our San Francisco newsletter{{else}}The Bold Italic’s newsletter{{/match}}</span></label>
+                {{/foreach}}{{/get}}
+                <div class="tbi-hs-mail-error" role="alert" data-members-error></div>
+            </form>
+            <div class="tbi-hs-mail-sent">Check your email and click the link. Then you’re on the list.</div>
+            <div class="tbi-hs-mail-note" role="status"></div>
+        </div>
+    </div>
+</aside>
+{{/foreach}}{{/get}}

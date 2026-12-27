@@ -238,13 +238,14 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   which load it from `https://events.thebolditalic.com/assets/tbi-footer.js`. A page shown inside another page gets none.
 - **Los Angeles:** a page under `/la`, an order link with `city=la`, the games site under `/la/`, or a script tag that
   says `data-city="la"` gets the Los Angeles logo, and its links stay on the Los Angeles side ("Advertise With Us" to
-  `/la-advertise/`, `#la` on the pages both cities share). That list of shared pages is `SHARED`, in this file and in
-  `assets/la-header.js`. Change both.
+  `/la-advertise/`, "Sign up" to the Los Angeles sign-up, `#la` on the pages both cities share). That list of shared pages is
+  `SHARED`, in this file and in `assets/la-header.js`. Change both.
 - **Quick Links** are read from Ghost (Settings, Navigation, Secondary), once a day per reader, so a change there reaches
   every footer by itself. The list typed into the file is only what shows until Ghost answers.
 - **The newsletter box** sends Ghost the same sign-up request Ghost's own form sends. Ghost emails the reader a link to
   confirm, and the member's "Signup info" in Ghost names the page they signed up on. If Ghost can't be reached from the
-  page, the box offers the sign-up on the main site.
+  page, the box offers the sign-up on the main site. On Los Angeles pages it says so and signs people up for the Los Angeles
+  list; see the next section.
 - **The look** is the main site's own: every rule that touches the footer there, read off thebolditalic.com on 2026-12-17
   and checked against it element by element at fifteen screen widths, San Francisco and Los Angeles. Nothing keeps it in
   step by itself. If the main site's footer is redesigned, the `CSS` block in the file is what to bring up to date.
@@ -254,6 +255,41 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 - **Space above the band:** `data-gap="0"` on the script tag sets it in pixels (the games pages use it; they have their own
   padding). Without it the footer keeps the main site's 70 pixels, 50 on phones.
 - **A new page:** add the script line. **To take the footer off a page:** remove it.
+
+## The Los Angeles email list (since 2026-12-26)
+
+- **What it is:** a list of its own in Ghost (Settings, Newsletters) called **The Bold Italic Los Angeles**, address `los-angeles`.
+  Ghost's plan allows three lists and all three are in use: the main one, San Francisco Horoscopes and this. It was "Los Angeles
+  Horoscopes" for one evening, with nobody on it, until Saul asked for a Los Angeles list and there was no slot left. A fourth
+  list means Ghost's next plan up.
+- **What people on it get:** the Los Angeles horoscope every Monday at 2:05 a.m., which goes out by itself (53 are scheduled to
+  this list), and any story Saul emails to it. Ghost's publish screen starts on the main list, so an email meant for Los Angeles
+  has to be switched to this one there.
+- **Never archive or delete it while stories are scheduled to it.** Ghost then refuses to publish them. More in the Supabase
+  table `claude_runbook`, rows `los_angeles_email_list` and `standing_horoscope_page`.
+- **Every way to sign up on a Los Angeles page leads to it:** the menu, the phone menu's Subscribe button, the floating Subscribe
+  button, the footer's Sign up link and newsletter box, "become a paid subscriber" under stories, and the horoscope box.
+  San Francisco pages sign people up for the main list, as before.
+- **The link to hand out:** https://www.thebolditalic.com/la/#/portal/signup
+- **How it works on thebolditalic.com:** the theme, §19 in `assets/tbi/tbi-site.js` (copy: `ghost/theme-rounds/round83-la-sign-up.js`,
+  which opens with its own notes). It changes what Ghost's sign-up window is told about the site's name, the plans and the lists.
+  Prices and wording still come from Ghost, with "San Francisco" turned into "Los Angeles". The horoscope box is
+  `partials/tbi/horoscope-signup.hbs` (copy beside the other).
+- **How it works on the events and games sites:** the menu links are in `SWAPS` in `tools/build-la.js` and `MENU` in the games
+  pages. The footer is `LIST`, `JOIN`, `LA_WORDS` and `signUp()` in `assets/tbi-footer.js`.
+- **People who already get our email** are the odd case. Ghost emails them a sign-in link and skips the list they asked for. So that
+  link comes back with `?list=los-angeles`, and §19 adds the list to their account. What they already get stays as it was.
+- **Signed-in readers** see their email settings, with Los Angeles on top, instead of the sign-up window. To see what a new reader
+  sees, use a private window.
+- **Renaming the list** in Ghost is fine; everything finds it by its address. If the address changes, change it in `SLUG` (theme §19),
+  `LIST` (`assets/tbi-footer.js`) and the `list="slug:[...]"` in the theme's `default-post.hbs` and
+  `page-your-los-angeles-horoscope.hbs`.
+- **Tested** on a private copy of Ghost 6.84 with a mail catcher, each way of signing up, as a new reader, as someone on the main
+  list, as someone who had left every list, and signed in. On the live site everything was tried up to the request that sends the
+  email.
+- **To undo:** activate round 81 in Ghost, rename the list back (name "Los Angeles Horoscopes", address `los-angeles-horoscopes`),
+  and revert the commits "Los Angeles pages: ..." of 2026-12-26 here and in `tbi-games`. By then people may be on the list, and
+  they signed up for more than horoscopes.
 
 ## Pages both cities share (since 2026-12-15)
 
@@ -287,7 +323,8 @@ The debugger also takes a bare picture address, which is the quickest test of a 
      Edit the lists at its top, then `node tools/menu.js && node tools/build-la.js && node tools/build-store.js` here and
      `node tools/menu.js ../tbi-games` for the games site. `--check` says whether a page is out of date. Don't edit the menu in
      the pages themselves; the next run overwrites it.
-- **Los Angeles:** every item goes to its Los Angeles version. Made-Up Charts goes to `/la-made-up-charts/` and Horoscopes &
+- **Los Angeles:** every item goes to its Los Angeles version. Get Our Newsletter opens the Los Angeles sign-up (see "The Los
+  Angeles email list"). Made-Up Charts goes to `/la-made-up-charts/` and Horoscopes &
   Astrology to `/la-astrology/`. Those are two Ghost pages with the hidden tag `#la`, each with a template of its own that lists
   the Los Angeles stories first and then the rest, like `/la-lgbtq/`. Their canonical addresses are the San Francisco tag pages, so
   Google sees one list. A new item with a Los Angeles version needs a line in four places: `partials/tbi/menu-item.hbs` with
@@ -570,8 +607,11 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2026-12-26 the live theme is `edger-7-round80-map-every-pin`.** Rounds 71, 72 and 74 to 80 are the map stories; see
-  "Map stories" below. Round 73 (`edger-7-round73-horoscope-cards`) came from another chat and is carried in all of the later
+- **As of 2026-12-26, 11 p.m., the live theme is `edger-7-round83-la-sign-up`.** Rounds 82 and 83 are the Los Angeles sign-up; see
+  "The Los Angeles email list" above. They changed `assets/tbi/tbi-site.js` (new §19), `partials/tbi/horoscope-signup.hbs`, and
+  the list's address in `default-post.hbs` and `page-your-los-angeles-horoscope.hbs`. Use 83, not 82: it fixes two sign-up cases
+  82 missed. Round 81 (`edger-7-round81-horoscope-by-email`) is the horoscope email box, written up in `claude_runbook`, row
+  `standing_horoscope_page`. Rounds 71, 72 and 74 to 80 are the map stories; see "Map stories" below. Round 73 (`edger-7-round73-horoscope-cards`) came from another chat and is carried in all of the later
   ones. Rounds 66 to 70 are not written up here. Always read the active theme's name in Ghost before building the next round:
   several chats change the theme, sometimes on the same day.
 - **Round 65** (`edger-7-round65-second-menu-row`) is round 64
