@@ -262,9 +262,11 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   Ghost's plan allows three lists and all three are in use: the main one, San Francisco Horoscopes and this. It was "Los Angeles
   Horoscopes" for one evening, with nobody on it, until Saul asked for a Los Angeles list and there was no slot left. A fourth
   list means Ghost's next plan up.
-- **What people on it get:** the Los Angeles horoscope every Monday at 2:05 a.m., which goes out by itself (53 are scheduled to
-  this list), and any story Saul emails to it. Ghost's publish screen starts on the main list, so an email meant for Los Angeles
-  has to be switched to this one there.
+- **What people on it get by itself:** the weekly event roundup, Mondays at 12:05 a.m. (since 2026-12-26, Saul's yes), and the
+  Los Angeles horoscope, Mondays at 2:05 a.m. All 53 of each are scheduled to it through December 2027. New roundups get the
+  list from the monthly run; see "The monthly roundup run".
+- **What Saul sends:** any story he emails to it. Ghost's publish screen starts on the main list, so an email meant for Los
+  Angeles has to be switched to this one there.
 - **Never archive or delete it while stories are scheduled to it.** Ghost then refuses to publish them. More in the Supabase
   table `claude_runbook`, rows `los_angeles_email_list` and `standing_horoscope_page`.
 - **Every way to sign up on a Los Angeles page leads to it:** the menu, the phone menu's Subscribe button, the floating Subscribe
@@ -436,14 +438,23 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **What it is:** a scheduled Claude task, "TBI weekly roundups, monthly run", on the 15th of every month at 2:17 p.m.
   Pacific through 2027. Each run writes and schedules every week that has no roundup yet and starts by the end of the
   following month, for San Francisco and for Los Angeles, and adds any listings those stories need. (Until 2026-12-26 it
-  was the next two open weeks, which would have fallen behind in a four- or five-week month.) Web only; it cannot email.
+  was the next two open weeks, which would have fallen behind in a four- or five-week month.) San
+  Francisco's are web only. Los Angeles's also go to the Los Angeles email list when they publish (next point).
+- **Los Angeles roundups are emailed (since 2026-12-26, at Saul's word), San Francisco ones never.** The publisher puts the list
+  "The Bold Italic Los Angeles" on a Los Angeles story when it schedules it, so the run has nothing to remember. The 53 that
+  were already scheduled got it the same night: list and nothing else, compared field by field, with a copy of each saved first
+  (`ghost_post_backups` 398 to 450). Ghost only takes a list when a story goes from draft to scheduled. So **setting one of these
+  back to draft drops the list**; schedule it again through the publisher, not by hand in Ghost, and it comes back. To stop the
+  emails: put version 4 of the publisher back (it is in this file's history, `supabase/functions/roundup-publish/index.ts`), then
+  set each scheduled Los Angeles story to draft in Ghost and schedule it again through the publisher.
 - **Always in:** the galas, openings, performances and parties from "How to party like it's the Met Gala in San
   Francisco" and Saul's other arts coverage, plus a matching Los Angeles list. Both lists are written into the task.
 - **No browser:** it reaches Ghost through the Supabase edge function `roundup-publish` (list, read a roundup's full text, upload a picture
   from a web address, make a draft, replace the body, schedule). `read` came in version 2, 2026-12-22. Two SQL helpers call it without exposing the service key:
   `roundup_publish(jsonb)` and `roundup_reply(request id)`. It only touches posts titled "What to do in San Francisco /
   Los Angeles this week: ...". Version 4, 2026-12-26: `list` pages through every roundup however many there are, and
-  `update_meta` changes the excerpt, feature picture, alt text or caption without touching the body.
+  `update_meta` changes the excerpt, feature picture, alt text or caption without touching the body. Version 5, the same day,
+  handles the Los Angeles list, and its answers say which list a story has.
 - **It rechecks before it writes** (added 2026-12-26 at Saul's word). Each run first goes back over the scheduled
   roundups: a full check of everything that publishes by the 20th of the next month (still on, same date, time, place and
   price, tickets left), and a light check of the rest (times and lineups that were still to come, galas and festivals that
@@ -500,7 +511,8 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   market are from Wikimedia Commons, credited in the story.
 - **When Saul gives a new roundup rule in chat, write it into the task's instructions in the same sitting.** He asked
   for that on 2026-12-22. The task knows only what is written in it; it does not read this file or the chat.
-- Migration: `roundup_publish_helpers`. The function's source is in Supabase, not in this repo.
+- Migration: `roundup_publish_helpers`. The function's source is in
+  `supabase/functions/roundup-publish/` (the site never serves that folder). Supabase runs its own copy, so deploy a change there too.
 
 ## Listings that stories link to are kept (since 2026-12-21)
 

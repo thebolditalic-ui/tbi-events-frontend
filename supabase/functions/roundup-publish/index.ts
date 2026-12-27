@@ -1,8 +1,11 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 // Puts a weekly roundup ("What to do in San Francisco / Los Angeles this week: ...") into Ghost without a browser.
-// Used by the monthly roundup task. Service key only. It never emails: Ghost only sends a post to members when a
-// newsletter is named on the request, and nothing here ever names one.
+// Used by the monthly roundup task. Service key only.
+//
+// EMAIL (version 5, 2026-12-26, Saul's yes): a Los Angeles roundup also goes to the Los Angeles email list, by itself, the
+// moment it publishes. A San Francisco roundup is never emailed. Ghost only sends a post to members when a newsletter is
+// named on the request, and the one place here that names one is schedule(), for Los Angeles.
 //
 // POST {action, ...}
 //   list                         -> every roundup that is scheduled or published (newest first). Reads all pages since
@@ -13,14 +16,21 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 //   update_html {id, html}       -> replaces the body of a roundup
 //   update_meta {id, ...}        -> changes only what is sent: custom_excerpt, feature_image, feature_image_alt,
 //                                   feature_image_caption. Added 2026-12-26 for the monthly recheck of scheduled roundups.
-//   schedule {id, publish_at}    -> publish_at is an ISO time, or "now" to publish at once. Web only.
-//   get {id}                     -> status, date, tags, email (always null)
+//   schedule {id, publish_at}    -> publish_at is an ISO time, or "now" to publish at once. San Francisco: web only.
+//                                   Los Angeles: also sets the Los Angeles list. A Los Angeles roundup that is already
+//                                   scheduled without the list gets it too: Ghost only takes a list when a story goes from
+//                                   draft to scheduled, so a copy is saved in ghost_post_backups, the story goes back to
+//                                   draft for a few seconds and is scheduled again. If that fails it is put back as it was.
+//   get {id}                     -> status, date, tags; newsletter is the list's address or null (San Francisco: always
+//                                   null); email is null until the story has been sent
 //   read {id}                    -> the same, plus the story itself: html, excerpt, feature picture and its caption.
 //                                   Works for scheduled and published roundups. Added 2026-12-22 so a run can study
 //                                   the earlier roundups before it writes a new one.
 
 const GHOST = "https://the-bold-italic.ghost.io/ghost/api/admin/";
 const ROUNDUP = /^What to do in (San Francisco|Los Angeles) this week: /;
+const LA = /^What to do in Los Angeles this week: /;
+const LA_LIST = "los-angeles";   // the address of the Ghost newsletter "The Bold Italic Los Angeles"
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json" } });
 
 function isService(req: Request): boolean {
@@ -49,12 +59,57 @@ async function ghost(method: string, path: string, body?: unknown, form?: FormDa
   return d;
 }
 const brief = (p: any) => ({ id: p.id, uuid: p.uuid, title: p.title, slug: p.slug, status: p.status, published_at: p.published_at, featured: p.featured,
-  email: p.email ?? null, newsletter: p.newsletter ?? null, email_only: p.email_only, tags: (p.tags ?? []).map((t: any) => t.slug), authors: (p.authors ?? []).map((a: any) => a.name),
+  email: p.email ? { status: p.email.status, sent_to: p.email.email_count } : null, newsletter: p.newsletter?.slug ?? null, email_only: p.email_only, tags: (p.tags ?? []).map((t: any) => t.slug), authors: (p.authors ?? []).map((a: any) => a.name),
   preview: "https://www.thebolditalic.com/p/" + p.uuid + "/" });
 async function roundup(id: string) {
   const p = (await ghost("GET", `posts/${id}/?include=tags,authors,email,newsletter`)).posts[0];
   if (!ROUNDUP.test(p.title)) throw new Error("not a weekly roundup: " + p.title);
   return p;
+}
+
+async function save(id: string, reason: string) {
+  const p = (await ghost("GET", `posts/${id}/?formats=lexical,html&include=tags,authors,newsletter`)).posts[0], k = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const row = { reason, post_id: p.id, slug: p.slug, title: p.title, ghost_updated_at: p.updated_at, lexical: p.lexical, html: p.html, authors: (p.authors ?? []).map((a: any) => ({ id: a.id, slug: a.slug })),
+    tags: (p.tags ?? []).map((t: any) => ({ id: t.id, slug: t.slug, name: t.name })), meta: { custom_excerpt: p.custom_excerpt, status: p.status, published_at: p.published_at, newsletter: p.newsletter?.slug ?? null } };
+  const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/ghost_post_backups`, { method: "POST", headers: { apikey: k, authorization: "Bearer " + k, "content-type": "application/json", prefer: "return=representation" }, body: JSON.stringify(row) });
+  const d = await r.json().catch(() => null);
+  if (!r.ok) throw new Error("could not save a copy first, so nothing was changed: " + (d?.message ?? r.status));
+  return d[0].id;
+}
+const wait = (ms: number) => new Promise((f) => setTimeout(f, ms));
+/* Schedules or publishes a roundup. Returns it as Ghost has it afterwards, checked. */
+async function schedule(id: string, publish_at: string) {
+  let cur = await roundup(id);
+  if (cur.status === "published") throw new Error("already published");
+  const now = publish_at === "now";
+  if (!now && !(new Date(publish_at).getTime() > Date.now())) throw new Error("publish_at must be a future time, or 'now'");
+  const when = now ? null : new Date(publish_at).toISOString(), list = LA.test(cur.title) && !cur.newsletter;
+  const put = (change: Record<string, unknown>, query = "") => ghost("PUT", `posts/${id}/?include=tags,authors,email,newsletter${query}`, { posts: [change] });
+  const go = (query: string) => put(now ? { status: "published", email_only: false, updated_at: cur.updated_at } : { status: "scheduled", published_at: when, email_only: false, updated_at: cur.updated_at }, query);
+  let backup_id: number | null = null;
+  if (list && cur.status === "scheduled") {
+    const was = cur.published_at;
+    backup_id = await save(id, "roundup-publish: adding the Los Angeles email list");
+    try { cur = (await put({ status: "draft", updated_at: cur.updated_at })).posts[0]; }
+    catch (e) { await wait(2500); cur = await roundup(id); if (cur.status !== "draft") throw e; }   // no answer, but it may have been done
+    await wait(5000);   // time for Ghost's scheduler to drop the old appointment before it gets the new one
+    let last: unknown = null;
+    for (let i = 0; i < 3; i++) {
+      try { await go(`&newsletter=${LA_LIST}&email_segment=all`); last = null; break; }
+      catch (e) { last = e; await wait(1500); cur = await roundup(id).catch(() => cur); if (cur.status !== "draft") { last = null; break; } }
+    }
+    if (last) {   // back to how it was: scheduled for its old time, without the list
+      const why = "the list could not be set (" + (last as Error).message + "). ";
+      for (let i = 0; i < 4 && cur.status === "draft"; i++) {
+        try { cur = (await put({ status: "scheduled", published_at: was, email_only: false, updated_at: cur.updated_at })).posts[0]; }
+        catch { await wait(2500); cur = await roundup(id).catch(() => cur); }
+      }
+      throw new Error(why + (cur.status === "scheduled" ? "The roundup is scheduled for its old time, " + was + ", without it." : "THE ROUNDUP IS NOW A DRAFT and will not publish. Schedule it again for " + was + ".") + " Saved copy: " + backup_id);
+    }
+  } else await go(list ? `&newsletter=${LA_LIST}&email_segment=all` : "");
+  const p = await roundup(id), want = LA.test(p.title) ? LA_LIST : null, has = p.newsletter?.slug ?? null;
+  const wrong = [p.status !== (now ? "published" : "scheduled") && "status is " + p.status, !now && Math.abs(new Date(p.published_at).getTime() - new Date(when!).getTime()) > 999 && "time is " + p.published_at, has !== want && "email list is " + has + ", should be " + want].filter(Boolean);
+  return { ok: !wrong.length, ...(wrong.length ? { error: "check this one: " + wrong.join("; ") } : {}), backup_id, post: brief(p) };
 }
 
 Deno.serve(async (req: Request) => {
@@ -109,16 +164,7 @@ Deno.serve(async (req: Request) => {
       const d = await ghost("PUT", `posts/${b.id}/?include=tags,authors,email,newsletter`, { posts: [change] });
       return json({ ok: true, post: brief(d.posts[0]) });
     }
-    if (b.action === "schedule") {
-      const cur = await roundup(b.id);
-      if (cur.status === "published") throw new Error("already published");
-      const now = b.publish_at === "now";
-      if (!now && !(new Date(b.publish_at).getTime() > Date.now())) throw new Error("publish_at must be a future time, or 'now'");
-      const change = now ? { status: "published", email_only: false, updated_at: cur.updated_at }
-        : { status: "scheduled", published_at: new Date(b.publish_at).toISOString(), email_only: false, updated_at: cur.updated_at };
-      const d = await ghost("PUT", `posts/${b.id}/?include=tags,authors,email,newsletter`, { posts: [change] });
-      return json({ ok: true, post: brief(d.posts[0]) });
-    }
+    if (b.action === "schedule") return json(await schedule(b.id, b.publish_at));
     if (b.action === "get") return json({ ok: true, post: brief(await roundup(b.id)) });
     if (b.action === "read") {
       const p = (await ghost("GET", `posts/${b.id}/?formats=html&include=tags,authors,email,newsletter`)).posts[0];
