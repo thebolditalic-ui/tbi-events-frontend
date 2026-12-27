@@ -773,8 +773,8 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
     NoDerivatives. The credit reads "Photo: Name/CC BY 2.0", linked to the photo and to its license.
   - Since 2026-12-26, photos from a business's own website or Instagram. Saul said to use them in drafts and that **he asks
     permission before anything goes live**. The credit reads "Photo: Business", linked to where it came from. Those drafts carry
-    the internal tag `#photo-permission`. Whom to ask, how to reach them and what they said is the "Photo permissions" tab of
-    the "2027 map ideas" sheet. If somebody says no, or doesn't answer, swap the photo or drop the place before it runs.
+    the internal tag `#photo-permission`. Whom to ask, how to reach them and what they said is in the "2027 map ideas" sheet: the
+    "Photo permissions, SF" tab (277 owners) and the "Photo permissions, LA" tab (227). If somebody says no, or doesn't answer, swap the photo or drop the place before it runs.
   - Never from Google, Yelp, a delivery app, a stock agency or a news site, and never a picture with a photographer's name on it.
   How to collect and check them: `tools/map-story/business/README.md`, with a list of fake "official" sites to skip.
 - **Saul's rules for the 2027 maps** (2026-12-26). Eight a month, four San Francisco and four Los Angeles. A new post each time:
@@ -820,6 +820,29 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
     write about it; the map says so, nicely.
   - *Treasure Island* (July): the last ferry was 8 p.m. on weekdays and 8:30 on weekends.
   - *Late-night* (February), *Burgers*, *Croissants* and *Saunas*: hours and prices.
+- **Drafts waiting for Saul, the first 20 for Los Angeles** (2026-12-27, all in Ghost under The Bold Italic's byline, none
+  published): Speakeasies, Dinner for Under $50, Vegan, $20 Smoothies, Korean Spas, the Super Bowl Map of Inglewood, First Dates,
+  Strip Malls, Soul Food, Restaurants You've Seen on Screen, Jewish Delis, Flea Markets, Revival Theaters, Where to Watch Fish Have
+  Sex, Burritos, Bookstores, Richest Zip Codes, Old-School Burger Stands, Chopped Salads and Tiny Museums. The Plan column of the
+  sheet's Los Angeles tab links to each one. Grunion and Zip Codes use only free photos, so nobody needs to be asked for those two.
+- **Los Angeles drafts carry** the tags `Los Angeles` (first), `#la` and `Maps`, and never "Homepage Story", so they stay off the
+  San Francisco front page. How to find and check places there: `tools/map-story/la/README.md`.
+- **Check the Los Angeles ones again right before they run.** Everything was checked in December 2026.
+  - *Grunion* (April): the 2027 nights in it were counted from a moon calendar. The state posts its own list on
+    wildlife.ca.gov around March. Swap those in. The guided nights and their prices are from 2026.
+  - *Smoothies* (January): Erewhon changes its celebrity smoothie every few weeks, and Lizzo's was the December one.
+  - *Dinner* (January): the totals are menu prices plus sales tax plus a 20% tip. Tax was 10.25% in Los Angeles, 11.25% in Santa
+    Monica, 11% in Glendale and Burbank and 10.75% in Inglewood, from cdtfa.ca.gov. If a price moves, redo the total.
+  - *Super Bowl* (February): the game is Sunday, Feb. 14, 2027. Call for that weekend's hours.
+  - *Revival theaters* (March) and *Flea markets* (March): calendars, prices and which Sunday.
+  - *Zip codes* (April): incomes are the Census survey for 2020 to 2024, taxes are the IRS file for 2023, lunch prices are from
+    restaurants' own sites in December 2026. The survey ended before the January 2025 fires, and the story says so.
+  - *Bookstores* (April): Vroman's and Book Soup changed hands in September 2026.
+  - *Soul food* (February): Roscoe's had closed all six of its restaurants on Dec. 5, 2026. See whether that has changed.
+  - *Speakeasies*, *Spas*, *Chopped Salads* and the rest: hours and prices.
+- **Put off in Los Angeles:** waterfalls and secret stairs. Only six of the falls and about four of the stairs have a photo we may
+  use, so tiny museums and chopped salads went ahead of them. For the falls, look up closings first: Eaton Canyon is closed through
+  Dec. 31, 2027, and the Mt. Baldy area was closed as of Dec. 21, 2026.
 - **Not ready:** the Dutch crunch map. Only Rhea's, Roxie Food Center, Deli Board, Cheese Plus, Freddie's and Ike's could be
   confirmed online; the rest need a phone call. Three little tiled staircases (Quesada Gardens, Unity Plaza and Bella Vista Way)
   have no photo we can use, so they're only mentioned at the end of that story.
