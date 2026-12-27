@@ -930,6 +930,12 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **A new game has to be added in two places** or the admin doesn't know it's a game: `GAME_PAGES` and `GAME_BANNERS` in
   `dashboard.html` (otherwise its row looks like a story and its link goes to a missing page), and `STATS_GAMES` in `games.html`
   (otherwise it's left out of "Views & plays").
+- **How long somebody stays in "Reading right now":** the panel looks back two and a half minutes. The Trolley Problem and Fog City
+  Frenzy stop reporting half an hour after the page was opened, played or not. That's fine for a game that takes five minutes. This
+  Old Victorian goes on for hours, so since 2026-12-27 (4:19 am) it goes by the last tap instead: anybody who's touched it in the
+  last five minutes is still playing. A new game that takes longer than half an hour should copy this one's rule.
+- **Google's ad crawler** (`Mediapartners-Google`) opens a game's page after readers do, and counts as a view on the older games.
+  This Old Victorian leaves it out. It never counts as a play.
 - **The Trolley Problem's banner counted too many people as reading:** coming back to a tab with the banner in it sent a beat
   whether or not they'd played. Its `play` count was always right. The banner has been off since 2026-12-27.
 
