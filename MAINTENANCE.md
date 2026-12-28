@@ -314,9 +314,9 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 ## The menu: two rows on every page (since 2026-12-26)
 
 - **What it is:** Saul asked for the public menu to work like the admin's Social page, a main menu with a white row under it.
-  Top row: About Us, Going Out, I love SF, Food & Drink, LGBTQ+, Get Our Newsletter. Second row: Maps, Games, Made Up Charts,
+  Top row: About Us, Going Out, I love SF, Food & Drink, LGBTQ+, Get Our Newsletter. Second row: Maps, Games, Made-Up Charts,
   Horoscopes & Astrology, then Instagram, Facebook, Threads, Twitter and Bluesky as icons. The order is his. No line under the
-  second row, also his pick. "Made Up Charts" has no hyphen anywhere (his call, 2026-12-27); the addresses still do. Both rows
+  second row, also his pick. "Made-Up Charts" keeps its hyphen everywhere (his call, 2026-12-28, after trying it without one on 2026-12-27); the tag in Ghost is named the same. Both rows
   show from 1201px up. Narrower screens have all of it in the slide-out menu.
 - **There are two copies, so a change to the menu is made twice:**
   1. **thebolditalic.com:** the items come from Ghost, Settings, Navigation. The first six are the top row and everything after
@@ -328,7 +328,7 @@ The debugger also takes a bare picture address, which is the quickest test of a 
      `node tools/menu.js ../tbi-games` for the games site. `--check` says whether a page is out of date. Don't edit the menu in
      the pages themselves; the next run overwrites it.
 - **Los Angeles:** every item goes to its Los Angeles version. Get Our Newsletter opens the Los Angeles sign-up (see "The Los
-  Angeles email list"). Made Up Charts goes to `/la-made-up-charts/` and Horoscopes &
+  Angeles email list"). Made-Up Charts goes to `/la-made-up-charts/` and Horoscopes &
   Astrology to `/la-astrology/`. Those are two Ghost pages with the hidden tag `#la`, each with a template of its own that lists
   the Los Angeles stories first and then the rest, like `/la-lgbtq/`. Their canonical addresses are the San Francisco tag pages, so
   Google sees one list. A new item with a Los Angeles version needs a line in four places: `partials/tbi/menu-item.hbs` with

@@ -28,7 +28,7 @@ const MAIN = [
 const SECOND = [
   ['nav-maps', WWW + '/tag/maps/', 'Maps'],
   ['nav-games', 'https://games.thebolditalic.com/', 'Games'],
-  ['nav-made-up-charts', WWW + '/tag/made-up-charts/', 'Made Up Charts'],
+  ['nav-made-up-charts', WWW + '/tag/made-up-charts/', 'Made-Up Charts'],
   ['nav-horoscopes', WWW + '/tag/astrology/', 'Horoscopes &amp; Astrology'],
 ];
 /* [name, address, icon]. Instagram, Facebook and Twitter are the icons on thebolditalic.com's own share buttons. Threads
@@ -43,7 +43,7 @@ const SOCIAL = [
 const FONT = '  <link href="https://fonts.bunny.net/css?family=quattrocento-sans:700&display=swap" rel="stylesheet">\n';
 
 const CSS = `    /* ==== SECOND MENU ROW (since 2026-12-26) ====
-       Maps, Games, Made Up Charts, Horoscopes & Astrology and the social icons, in their own white row under the menu.
+       Maps, Games, Made-Up Charts, Horoscopes & Astrology and the social icons, in their own white row under the menu.
        Put here by tools/menu.js in tbi-events-frontend. Change it there, not here. */
     .tbi-icons { position: absolute; width: 0; height: 0; overflow: hidden; }
     .second-nav { display: none; }
