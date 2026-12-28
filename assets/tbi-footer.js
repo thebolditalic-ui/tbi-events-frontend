@@ -54,9 +54,14 @@
   var LA_WORDS = 'Los Angeles stories, maps and events in your inbox, plus <b>your horoscope</b> every Monday.';
   /* Pages both cities share. Keep this list the same as SHARED in assets/la-header.js. */
   var SHARED = ['about', 'the-bold-italic-staff', 'pitch-please', 'how-to-write-for-the-bold-italic', 'privacy-policy-for-the-bold-italic', 'independent-media-statement', 'ethics-and-corrections-policy'];
-  /* Quick Links until Ghost answers (see refresh). Copied from Ghost on 2026-12-17. */
+  /* The pages that always show the current week, one per city. Ghost's list names San Francisco; a Los Angeles page names
+     and opens the Los Angeles ones. Same rule in assets/la-header.js. */
+  var WEEKLY = /\/(?:what-to-do-in-san-francisco-this-week|your-san-francisco-horoscope)\/?$/;
+  /* Quick Links until Ghost answers (see refresh). Copied from Ghost on 2026-12-28. */
   var LINKS = [
     { label: 'Sign up', url: JOIN.sf },
+    { label: 'What To Do in San Francisco This Week', url: WWW + '/what-to-do-in-san-francisco-this-week/' },
+    { label: 'Your San Francisco Horoscope', url: WWW + '/your-san-francisco-horoscope/' },
     { label: 'About Us', url: WWW + '/about/' },
     { label: 'Advertise With Us', url: WWW + '/advertise/' },
     { label: 'Privacy Policy', url: WWW + '/privacy-policy-for-the-bold-italic/' },
@@ -309,6 +314,7 @@ div:not(.post-template) #footer .widget_epcl_subscribe .bg-box::after { border-c
   function forCity(url, city) {
     if (city !== 'la') return url;
     if (url === JOIN.sf) return JOIN.la;
+    if (WEEKLY.test(url)) return url.replace('san-francisco', 'los-angeles');
     var m = /^https?:\/\/(?:www\.)?thebolditalic\.com\/([a-z0-9-]+)\/?(#.*)?$/.exec(url);
     if (!m) return url;
     if (m[1] === 'advertise') return WWW + '/la-advertise/' + (m[2] || '');
@@ -346,7 +352,7 @@ div:not(.post-template) #footer .widget_epcl_subscribe .bg-box::after { border-c
       links.forEach(function (l) {
         var li = d.createElement('li'), sep = d.createElement('span'), a = d.createElement('a');
         li.className = 'nav-' + l.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        sep.className = 'sep'; a.href = forCity(l.url, city); a.textContent = l.label;
+        sep.className = 'sep'; a.href = forCity(l.url, city); a.textContent = city === 'la' && WEEKLY.test(l.url) ? l.label.replace('San Francisco', 'Los Angeles') : l.label;
         li.appendChild(sep); li.appendChild(a); ul.appendChild(li);
       });
     });

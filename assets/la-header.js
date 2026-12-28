@@ -5,7 +5,8 @@
    A few lines in Ghost (Settings, Code injection, Site header; copy in ghost/site-header-la.html) load this file when
      1. the address ends in "#la", or
      2. the page already has the Los Angeles header, like /la/, /la-maps/ and Los Angeles stories.
-   Either way, links to shared pages get their "#la" and "Advertise with us" goes to the Los Angeles version.
+   Either way, links to shared pages get their "#la", "Advertise with us" goes to the Los Angeles version, and so do the
+   footer's two links to this week's events and horoscope (name and address).
    San Francisco pages never load it.
 
    One sentence changes too. About Us says its essays are "on the brains and lips of San Franciscans. (And Los Angeles.)"
@@ -28,12 +29,17 @@
   var all = function (scope, sel) { return Array.prototype.slice.call(scope.querySelectorAll(sel)); };
   var show = function () { if (!/(^| )tbi-la-on( |$)/.test(root.className)) root.className += ' tbi-la-on'; };
 
+  /* The pages that always show the current week, one per city. The footer's links name San Francisco (Ghost, Settings,
+     Navigation, Secondary); on the Los Angeles side they name and open the Los Angeles ones. Same rule in assets/tbi-footer.js. */
+  var WEEKLY = /^(?:what-to-do-in-san-francisco-this-week|your-san-francisco-horoscope)$/;
+
   /* ---- links ---- */
   function links() {
     all(d, 'a[href]').forEach(function (a) {
       var m = /^https?:\/\/(?:www\.)?thebolditalic\.com\/([a-z0-9-]+)\/?(#.*)?$/.exec(a.href);
       if (!m) return;
       if (m[1] === 'advertise') a.href = '/la-advertise/' + (m[2] || '');
+      else if (WEEKLY.test(m[1]) && a.closest('.secondary-nav')) { a.href = '/' + m[1].replace('san-francisco', 'los-angeles') + '/'; a.textContent = a.textContent.replace('San Francisco', 'Los Angeles'); }
       else if (!m[2] && SHARED.indexOf(m[1]) >= 0) a.href = '/' + m[1] + '/#la';
     });
   }

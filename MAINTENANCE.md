@@ -242,6 +242,12 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   `SHARED`, in this file and in `assets/la-header.js`. Change both.
 - **Quick Links** are read from Ghost (Settings, Navigation, Secondary), once a day per reader, so a change there reaches
   every footer by itself. The list typed into the file is only what shows until Ghost answers.
+- **This week's events and this week's horoscope (since 2026-12-28)** are the second and third Quick Links, on every page of
+  the main site, the events pages and the games site: `/what-to-do-in-san-francisco-this-week/` and
+  `/your-san-francisco-horoscope/`. Ghost's list names San Francisco. On the Los Angeles side `WEEKLY` in `assets/la-header.js`
+  (main site) and in `assets/tbi-footer.js` (events and games) turns both, name and address, into the Los Angeles ones.
+  They are there for Google as much as for readers: until then nothing on the site linked to those four pages, and Google
+  had never found the San Francisco events one. Keep them if the footer is ever rebuilt.
 - **The newsletter box** sends Ghost the same sign-up request Ghost's own form sends. Ghost emails the reader a link to
   confirm, and the member's "Signup info" in Ghost names the page they signed up on. If Ghost can't be reached from the
   page, the box offers the sign-up on the main site. On Los Angeles pages it says so and signs people up for the Los Angeles
