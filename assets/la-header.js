@@ -45,7 +45,7 @@
   }
 
   /* ---- AI Disclosures: the links in its text name San Francisco pages (events, games, the weekly roundup, section pages). Opened
-     from the Los Angeles side they go to the Los Angeles ones, and the archive story opens with the Los Angeles header. ---- */
+     from the Los Angeles side they go to the Los Angeles ones, and a single story opens with the Los Angeles header. ---- */
   var SECTIONS = { 'astrology': '/la-astrology/', 'made-up-charts': '/la-made-up-charts/', 'maps': '/la-maps/', 'food-and-drink': '/la-food-and-drink/', 'lgbtq': '/la-lgbtq/', 'i-love-san-francisco': '/tag/i-love-los-angeles/' };
   function disclosures() {
     if (!/^\/the-bold-italic-ai-disclosures\/?$/.test(location.pathname)) return;
@@ -55,7 +55,8 @@
       else if (!/^(?:www\.)?thebolditalic\.com$/.test(a.hostname)) return;
       else if (tag && SECTIONS[tag[1]]) a.href = SECTIONS[tag[1]];   // any section page he links to, not only the ones there today
       else if (/^\/what-to-do-in-san-francisco-this-week/.test(a.pathname)) a.href = '/what-to-do-in-los-angeles-this-week-dec-21-to-27-2026/';   // one finished week as an example, like the San Francisco link
-      else if (/^\/a-note-about-the-bold-italic\/?$/.test(a.pathname)) a.href = '/a-note-about-the-bold-italic/' + (a.hash ? '?to=' + a.hash.slice(1) : '') + '#la';
+      else if (a.pathname === '/') a.href = '/la/';
+      else if (a.hash !== '#la' && /^\/(?!la-|la\/)[a-z0-9-]+\/?$/.test(a.pathname)) a.href = a.pathname + (a.hash ? '?to=' + a.hash.slice(1) : '') + '#la';   // a single story: same story, Los Angeles header
     });
   }
 
