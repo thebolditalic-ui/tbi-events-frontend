@@ -310,7 +310,7 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   San Francisco pages never load it.
 - **To share another page:** add its address to `SHARED` in `assets/la-header.js` and push.
 - **AI Disclosures (since 2026-12-29)** is shared too. Its text links to San Francisco pages; `disclosures()` in
-  `assets/la-header.js` sends them to the Los Angeles ones (events, games, this week's roundup, horoscopes) when it's opened with `#la`.
+  `assets/la-header.js` sends them to the Los Angeles ones (events, games, the Dec. 21 to 27 roundup as an example, horoscopes) when it's opened with `#la`.
 - **One sentence changes with the header (since 2026-12-20).** About Us says "on the brains and lips of San Franciscans.
   (And Los Angeles.)" From the Los Angeles side it reads "on the brains and lips of Angelenos. (And San Francisco.)", with
   San Francisco linking to the main homepage. The page in Ghost keeps the San Francisco wording; `words()` in

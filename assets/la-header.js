@@ -52,7 +52,7 @@
       if (/^(?:events|games)\.thebolditalic\.com$/.test(a.hostname) && a.pathname === '/') a.href = 'https://' + a.hostname + '/la/';
       else if (!/^(?:www\.)?thebolditalic\.com$/.test(a.hostname)) return;
       else if (/^\/tag\/astrology\/?$/.test(a.pathname)) a.href = '/la-astrology/';
-      else if (/^\/what-to-do-in-san-francisco-this-week/.test(a.pathname)) a.href = '/what-to-do-in-los-angeles-this-week/';
+      else if (/^\/what-to-do-in-san-francisco-this-week/.test(a.pathname)) a.href = '/what-to-do-in-los-angeles-this-week-dec-21-to-27-2026/';   // one finished week as an example, like the San Francisco link
       else if (/^\/a-note-about-the-bold-italic\/?$/.test(a.pathname)) a.href = '/a-note-about-the-bold-italic/#la';
     });
   }
