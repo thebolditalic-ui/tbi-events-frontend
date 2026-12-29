@@ -53,7 +53,7 @@
   var LIST = 'los-angeles', JOIN = { sf: WWW + '/#/portal/signup', la: WWW + '/la/#/portal/signup' };
   var LA_WORDS = 'Los Angeles stories, maps and events in your inbox, plus <b>your horoscope</b> every Monday.';
   /* Pages both cities share. Keep this list the same as SHARED in assets/la-header.js. */
-  var SHARED = ['about', 'the-bold-italic-staff', 'pitch-please', 'how-to-write-for-the-bold-italic', 'privacy-policy-for-the-bold-italic', 'independent-media-statement', 'ethics-and-corrections-policy'];
+  var SHARED = ['about', 'the-bold-italic-staff', 'pitch-please', 'how-to-write-for-the-bold-italic', 'privacy-policy-for-the-bold-italic', 'independent-media-statement', 'ethics-and-corrections-policy', 'the-bold-italic-ai-disclosures'];
   /* The pages that always show the current week, one per city. Ghost's list names San Francisco; a Los Angeles page names
      and opens the Los Angeles ones. Same rule in assets/la-header.js. */
   var WEEKLY = /\/(?:what-to-do-in-san-francisco-this-week|your-san-francisco-horoscope)\/?$/;

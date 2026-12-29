@@ -24,7 +24,7 @@
 (function () {
   'use strict';
   if (window.tbiLosAngeles) return; window.tbiLosAngeles = true;
-  var SHARED = ['about', 'the-bold-italic-staff', 'pitch-please', 'how-to-write-for-the-bold-italic', 'privacy-policy-for-the-bold-italic', 'independent-media-statement', 'ethics-and-corrections-policy'];
+  var SHARED = ['about', 'the-bold-italic-staff', 'pitch-please', 'how-to-write-for-the-bold-italic', 'privacy-policy-for-the-bold-italic', 'independent-media-statement', 'ethics-and-corrections-policy', 'the-bold-italic-ai-disclosures'];
   var d = document, root = d.documentElement, MENUS = ['#header nav.main-nav', 'nav.mobile.main-nav'], KEEP = 'tbi-la-header-4';   /* change the number when the menu gains, loses or renames an item: a kept copy of the old one no longer fits */
   var all = function (scope, sel) { return Array.prototype.slice.call(scope.querySelectorAll(sel)); };
   var show = function () { if (!/(^| )tbi-la-on( |$)/.test(root.className)) root.className += ' tbi-la-on'; };
@@ -41,6 +41,19 @@
       if (m[1] === 'advertise') a.href = '/la-advertise/' + (m[2] || '');
       else if (WEEKLY.test(m[1]) && a.closest('.secondary-nav')) { a.href = '/' + m[1].replace('san-francisco', 'los-angeles') + '/'; a.textContent = a.textContent.replace('San Francisco', 'Los Angeles'); }
       else if (!m[2] && SHARED.indexOf(m[1]) >= 0) a.href = '/' + m[1] + '/#la';
+    });
+  }
+
+  /* ---- AI Disclosures: the links in its text name San Francisco pages (events, games, the weekly roundup, horoscopes). Opened
+     from the Los Angeles side they go to the Los Angeles ones, and the archive story opens with the Los Angeles header. ---- */
+  function disclosures() {
+    if (!/^\/the-bold-italic-ai-disclosures\/?$/.test(location.pathname)) return;
+    all(d, '.post-content a[href]').forEach(function (a) {
+      if (/^(?:events|games)\.thebolditalic\.com$/.test(a.hostname) && a.pathname === '/') a.href = 'https://' + a.hostname + '/la/';
+      else if (!/^(?:www\.)?thebolditalic\.com$/.test(a.hostname)) return;
+      else if (/^\/tag\/astrology\/?$/.test(a.pathname)) a.href = '/la-astrology/';
+      else if (/^\/what-to-do-in-san-francisco-this-week/.test(a.pathname)) a.href = '/what-to-do-in-los-angeles-this-week/';
+      else if (/^\/a-note-about-the-bold-italic\/?$/.test(a.pathname)) a.href = '/a-note-about-the-bold-italic/#la';
     });
   }
 
@@ -98,6 +111,6 @@
       try { sessionStorage.setItem(KEEP, JSON.stringify({ at: Date.now(), h: h })); } catch (e) {}
     }).catch(function () {}).then(show);
   }
-  function start() { links(); if (location.hash === '#la' || /(^| )tbi-la( |$)/.test(root.className)) { words(); header(); } }
+  function start() { links(); if (location.hash === '#la' || /(^| )tbi-la( |$)/.test(root.className)) { words(); disclosures(); header(); } }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 })();
