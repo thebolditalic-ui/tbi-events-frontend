@@ -53,8 +53,18 @@
       else if (!/^(?:www\.)?thebolditalic\.com$/.test(a.hostname)) return;
       else if (/^\/tag\/astrology\/?$/.test(a.pathname)) a.href = '/la-astrology/';
       else if (/^\/what-to-do-in-san-francisco-this-week/.test(a.pathname)) a.href = '/what-to-do-in-los-angeles-this-week-dec-21-to-27-2026/';   // one finished week as an example, like the San Francisco link
-      else if (/^\/a-note-about-the-bold-italic\/?$/.test(a.pathname)) a.href = '/a-note-about-the-bold-italic/#la';
+      else if (/^\/a-note-about-the-bold-italic\/?$/.test(a.pathname)) a.href = '/a-note-about-the-bold-italic/' + (a.hash ? '?to=' + a.hash.slice(1) : '') + '#la';
     });
+  }
+
+  /* ---- jump: "#la" takes the place where a link would name a heading to jump to, so that goes in "?to=" instead:
+     /some-story/?to=the-heading#la opens with the Los Angeles header, at that heading. ---- */
+  function jump() {
+    var m = /[?&]to=([a-z0-9-]+)/.exec(location.search), el = m && d.getElementById(m[1]), moved = false;
+    if (!el) return;
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (e) { window.addEventListener(e, function () { moved = true; }, { once: true, passive: true }); });
+    var go = function () { if (!moved) el.scrollIntoView(); };
+    go(); window.addEventListener('load', go);   // again once pictures above it have their size, unless the reader has moved
   }
 
   /* ---- words: the sentence on About Us that names the city. Found by its wording, so if that sentence is rewritten in
@@ -111,6 +121,6 @@
       try { sessionStorage.setItem(KEEP, JSON.stringify({ at: Date.now(), h: h })); } catch (e) {}
     }).catch(function () {}).then(show);
   }
-  function start() { links(); if (location.hash === '#la' || /(^| )tbi-la( |$)/.test(root.className)) { words(); disclosures(); header(); } }
+  function start() { links(); if (location.hash === '#la' || /(^| )tbi-la( |$)/.test(root.className)) { words(); disclosures(); header(); jump(); } }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 })();

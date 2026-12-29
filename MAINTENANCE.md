@@ -309,6 +309,7 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   Los Angeles header, where it adds `#la` to links to shared pages and sends "Advertise with us" to `/la-advertise/`.
   San Francisco pages never load it.
 - **To share another page:** add its address to `SHARED` in `assets/la-header.js` and push.
+- **To jump to a heading with the Los Angeles header:** `/some-story/?to=the-heading#la`. `jump()` in the same file does it.
 - **AI Disclosures (since 2026-12-29)** is shared too. Its text links to San Francisco pages; `disclosures()` in
   `assets/la-header.js` sends them to the Los Angeles ones (events, games, the Dec. 21 to 27 roundup as an example, horoscopes) when it's opened with `#la`.
 - **One sentence changes with the header (since 2026-12-20).** About Us says "on the brains and lips of San Franciscans.
