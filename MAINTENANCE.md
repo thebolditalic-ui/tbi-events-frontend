@@ -994,7 +994,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **When a play counts:** in a story, the first real move (a choice in the Trolley Problem, a swap in This Old Victorian), not a
   view or a scroll past. On a game's own page, the first tap or key. Every game writes the same two things straight to Supabase:
   one `play` row in `game_plays`, and `reader_presence` beats while they keep going, which is what "Reading right now" shows. A
-  game running as a banner inside a story uses a path of its own there, `/trolley-embed/`, `/this-old-victorian-embed/` or `/twin-speaks-embed/`.
+  game running as a banner inside a story uses a path of its own there, `/trolley-embed/`, `/this-old-victorian-embed/`, `/twin-speaks-embed/` or `/typograph-embed/`.
   There's no page at those addresses.
 - **A new game has to be added in two places** or the admin doesn't know it's a game: `GAME_PAGES` and `GAME_BANNERS` in
   `dashboard.html` (otherwise its row looks like a story and its link goes to a missing page), and `STATS_GAMES` in `games.html`
