@@ -251,7 +251,7 @@ const stampCss = text => noStyles(text).replace(/\s*$/, '\n') + '\n' + STYLES;
 /* ---- which pages ---- */
 const args = process.argv.slice(2), check = args.includes('--check'), folder = args.find(a => a !== '--check');
 const PAGES = folder
-  ? ['index.html', 'crosswords/index.html', 'fog_city_frenzy/index.html', 'this_old_victorian/index.html', 'trolley_problem/index.html'].map(f => [path.join(folder, f), stampPage, ''])
+  ? ['index.html', 'crosswords/index.html', 'fog_city_frenzy/index.html', 'homophones-game/index.html', 'this_old_victorian/index.html', 'trolley_problem/index.html'].map(f => [path.join(folder, f), stampPage, ''])
   : [['index.html', stampPage, 'nav-going-out'], ['disclosures.html', stampPage, 'nav-going-out'],
      ['art/the-san-francisco-restaurants-we-all-still-mourn/index.html', stampPage, ''], ['store/header.css', stampCss]].map(([f, how, cur]) => [path.join(HERE, f), how, cur]);
 try {
