@@ -379,19 +379,22 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 ## Frock Watch (since 2026-12-31)
 
 - **What it is:** a San Francisco series and section, `/tag/frock-watch/`, second menu row, after Made-Up Charts. Any story with
-  a passage on what somebody wore carries the tag Frock Watch, last in its tags so its main tag stays what it was. 56 stories
-  since 2023 got it on 2026-12-31. How they were picked, and which were left out, is in `claude_runbook`, row `frock_watch`.
+  a passage on what somebody wore carries the tag Frock Watch, last in its tags so its main tag stays what it was. 51 stories
+  since 2023 have it; Saul went through them one by one on 2026-12-31. How they were picked, and which were left out or taken
+  out, is in `claude_runbook`, row `frock_watch`.
 - **The note on top of a story** shows only to a reader who came from the Frock Watch page. It is drawn in the browser and never
   saved in the story. No preamble on the story: "This story is part of Frock Watch, a series where..." with a hairline under it.
   The story has its own preamble: "This story was also added to Frock Watch, a series where..." under that preamble, above its
   hairline. The opening already says Frock Watch: nothing. The drop cap stays on the story's first paragraph in every case.
 - **"Click here to jump to the fashion"** goes to `#frock-watch` in the story. That works from anywhere:
-  `thebolditalic.com/some-story/#frock-watch` opens at the clothes. The spot for each of the 56 is in a list in the theme,
-  `partials/tbi/frock-watch.hbs`. For a story that isn't listed the script looks for the first paragraph that is mostly about
+  `thebolditalic.com/some-story/#frock-watch` opens at the clothes. The spot for each of the 51 is in a list in the theme,
+  `partials/tbi/frock-watch.hbs`. A `-` in front of a story's line leaves the jump sentence out of its note: 13 stories are about
+  the clothes from start to finish and don't need it (Saul's picks). For a story that isn't listed the script looks for the first paragraph that is mostly about
   clothes. To set the spot by hand, add an HTML card with `<a id="frock-watch"></a>` above it, or a heading that says Frock Watch.
 - **Where it lives:** theme round 105 (`edger-7-round105-frock-watch`, built on round 104) and round 106
   (`edger-7-round106-phone-menu-fit`, one line of §19 in `tbi-site.css`: tighter lines in the slide-out menu on short phones, so
-  eleven items still fit). Copies are in `ghost/theme-rounds/round105-*`. Only `default-post.hbs`, `menu-item.hbs` and
+  eleven items still fit), then round 107 (`edger-7-round107-frock-watch-edits`, Saul's edits to the list). Copies are in
+  `ghost/theme-rounds/round105-*`, and the current list is `round107-frock-watch.hbs`. Only `default-post.hbs`, `menu-item.hbs` and
   `editions.hbs` changed; `partials/tbi/frock-watch.hbs` and `tag-frock-watch.hbs` are new. The 20 design settings are the same.
 - **To undo:** take Frock Watch out of Ghost's Navigation list first, then delete the Frock Watch line in `default-post.hbs`. The
   tag can stay. Outside Ghost, take the item out of `SECOND` in `tools/menu.js` and its two lines out of `tools/build-la.js`,
@@ -657,7 +660,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2026-12-31, 6 a.m., the live theme is `edger-7-round106-phone-menu-fit`.** Rounds 105 and 106 are Frock Watch; see
+- **As of 2026-12-31, 6:45 a.m., the live theme is `edger-7-round107-frock-watch-edits`.** Rounds 105 to 107 are Frock Watch; see
   "Frock Watch" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
   written up here.
 - **On 2026-12-26, 11 p.m., it was `edger-7-round83-la-sign-up`.** Rounds 82 and 83 are the Los Angeles sign-up; see
