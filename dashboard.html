@@ -515,8 +515,8 @@ body { font-family: var(--font); background: var(--cream); color: var(--dark); m
   // its own once somebody makes a move, and gets a blue row that opens the banner by itself. A new game needs adding here:
   // without it, its row is taken for a story and the link goes to a missing page.
   var GAME_SITE = 'https://games.thebolditalic.com';
-  var GAME_PAGES = ['/this_old_victorian', '/trolley_problem', '/homophones-game', '/find-the-typo-game', '/fog_city_frenzy', '/crosswords'];
-  var GAME_BANNERS = { '/this-old-victorian-embed/': '/this_old_victorian/embed.html', '/trolley-embed/': '/trolley_problem/embed.html', '/twin-speaks-embed/': '/homophones-game/embed.html', '/typograph-embed/': '/find-the-typo-game/embed.html' };
+  var GAME_PAGES = ['/this_old_victorian', '/trolley_problem', '/homophones-game', '/find-the-typo-game', '/san-francisco-parking-game', '/fog_city_frenzy', '/crosswords'];
+  var GAME_BANNERS = { '/this-old-victorian-embed/': '/this_old_victorian/embed.html', '/trolley-embed/': '/trolley_problem/embed.html', '/twin-speaks-embed/': '/homophones-game/embed.html', '/typograph-embed/': '/find-the-typo-game/embed.html', '/can-i-park-here-embed/': '/san-francisco-parking-game/embed.html' };
   function isGamePage(p) { return GAME_PAGES.some(function (g) { return String(p || '').indexOf(g) === 0; }); }
   function gameBanner(p) { return Object.prototype.hasOwnProperty.call(GAME_BANNERS, p) ? GAME_BANNERS[p] : null; }
   async function loadLive() {
