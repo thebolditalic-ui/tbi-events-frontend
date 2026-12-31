@@ -11,7 +11,11 @@
        node tools/build-la.js && node tools/build-store.js
    which carry it to the Los Angeles pages and the order pages. An item with a Los Angeles version also needs its line in
    SWAPS in tools/build-la.js and in MENU in the games pages. thebolditalic.com draws its own menu (Ghost: Settings,
-   Navigation, and the theme's partials/navigation.hbs), so change it there too. */
+   Navigation, and the theme's partials/navigation.hbs), so change it there too.
+
+   An item that is San Francisco only, like Frock Watch, is left out in four places: SWAPS in tools/build-la.js (the Los
+   Angeles events and order pages), the .tbi-la line in CSS below (the games pages, which are one page for both cities),
+   SF_ONLY in assets/la-header.js (About Us and the other shared pages) and the theme's partials/tbi/editions.hbs. */
 'use strict';
 const fs = require('fs'), path = require('path');
 const WWW = 'https://www.thebolditalic.com', HERE = path.join(__dirname, '..');
@@ -29,6 +33,7 @@ const SECOND = [
   ['nav-maps', WWW + '/tag/maps/', 'Maps'],
   ['nav-games', 'https://games.thebolditalic.com/', 'Games'],
   ['nav-made-up-charts', WWW + '/tag/made-up-charts/', 'Made-Up Charts'],
+  ['nav-frock-watch', WWW + '/tag/frock-watch/', 'Frock Watch'],   /* San Francisco only (2026-12-31): see below */
   ['nav-horoscopes', WWW + '/tag/astrology/', 'Horoscopes &amp; Astrology'],
 ];
 /* [name, address, icon]. Instagram, Facebook and Twitter are the icons on thebolditalic.com's own share buttons. Threads
@@ -43,10 +48,11 @@ const SOCIAL = [
 const FONT = '  <link href="https://fonts.bunny.net/css?family=quattrocento-sans:700&display=swap" rel="stylesheet">\n';
 
 const CSS = `    /* ==== SECOND MENU ROW (since 2026-12-26) ====
-       Maps, Games, Made-Up Charts, Horoscopes & Astrology and the social icons, in their own white row under the menu.
+       Maps, Games, Made-Up Charts, Frock Watch, Horoscopes & Astrology and the social icons, in their own white row under the menu.
        Put here by tools/menu.js in tbi-events-frontend. Change it there, not here. */
     .tbi-icons { position: absolute; width: 0; height: 0; overflow: hidden; }
     .second-nav { display: none; }
+    .tbi-la .nav-frock-watch { display: none !important; }   /* San Francisco only: a games page opened under /la/ is this same page with "tbi-la" on it */
     .second-nav ul, nav.mobile-main-nav ul.menu-social { list-style: none; margin: 0; padding: 0; }
     .second-nav svg, nav.mobile-main-nav .menu-social svg { display: block; width: 18px; height: 18px; fill: currentColor; }
 
@@ -73,7 +79,7 @@ const CSS = `    /* ==== SECOND MENU ROW (since 2026-12-26) ====
     nav.mobile-main-nav { bottom: auto; height: 100dvh; padding: clamp(24px, 5vh, 60px) 40px 24px; }   /* dvh: as tall as what you can see, so the smallest phones can scroll to the end */
     nav.mobile-main-nav ul.menu { padding: clamp(8px, 1.8vh, 22px) 0 0; }
     nav.mobile-main-nav ul.menu > li { padding: 0; }
-    nav.mobile-main-nav ul.menu > li > a { display: block; padding: clamp(7px, 1.25vh, 13px) 0; }
+    nav.mobile-main-nav ul.menu > li > a { display: block; padding: clamp(5px, calc(2.2vh - 8px), 13px) 0; }   /* tighter on short screens since Frock Watch made eleven items (2026-12-31) */
     nav.mobile-main-nav ul.menu.menu-second { margin-top: clamp(8px, 1.5vh, 16px); padding-top: clamp(8px, 1.5vh, 16px); border-top: 1px solid #d3c5ac; }
     nav.mobile-main-nav ul.menu-social { display: flex; gap: 6px; margin: clamp(6px, 1.2vh, 14px) 0 0 -11px; }
     nav.mobile-main-nav .menu-social a { display: block; padding: 11px; color: #1E1B1B; }
@@ -251,7 +257,7 @@ const stampCss = text => noStyles(text).replace(/\s*$/, '\n') + '\n' + STYLES;
 /* ---- which pages ---- */
 const args = process.argv.slice(2), check = args.includes('--check'), folder = args.find(a => a !== '--check');
 const PAGES = folder
-  ? ['index.html', 'crosswords/index.html', 'find-the-typo-game/index.html', 'fog_city_frenzy/index.html', 'homophones-game/index.html', 'san-francisco-parking-game/index.html', 'this_old_victorian/index.html', 'trolley_problem/index.html'].map(f => [path.join(folder, f), stampPage, ''])
+  ? ['index.html', 'crosswords/index.html', 'find-the-typo-game/index.html', 'fog_city_frenzy/index.html', 'homophones-game/index.html', 'san-francisco-parking-game/index.html', 'this_old_victorian/index.html', 'trolley_problem/index.html', 'driving-the-38-geary/index.html', 'san-francisco-cable-car-game/index.html'].map(f => [path.join(folder, f), stampPage, ''])
   : [['index.html', stampPage, 'nav-going-out'], ['disclosures.html', stampPage, 'nav-going-out'],
      ['art/the-san-francisco-restaurants-we-all-still-mourn/index.html', stampPage, ''], ['store/header.css', stampCss]].map(([f, how, cur]) => [path.join(HERE, f), how, cur]);
 try {

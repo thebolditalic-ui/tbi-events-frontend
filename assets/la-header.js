@@ -28,7 +28,7 @@
   var d = document, root = d.documentElement, MENUS = ['#header nav.main-nav', 'nav.mobile.main-nav'], KEEP = 'tbi-la-header-4';   /* change the number when the menu gains, loses or renames an item: a kept copy of the old one no longer fits */
   /* Menu items the Los Angeles side doesn't have. They come out of the menu before it takes the Los Angeles names and links,
      because wear() matches the two menus item by item and does nothing when their lengths differ. */
-  var SF_ONLY = 'li.nav-frock-watch';
+  var SF_ONLY = 'ul.menu > li > a[href*="/tag/frock-watch"]';
   var all = function (scope, sel) { return Array.prototype.slice.call(scope.querySelectorAll(sel)); };
   var show = function () { if (!/(^| )tbi-la-on( |$)/.test(root.className)) root.className += ' tbi-la-on'; };
 
@@ -109,7 +109,7 @@
     if (foot) { if (h.foot) dress(foot, h.foot); else foot.style.display = 'none'; }
     MENUS.forEach(function (sel, n) {                                          // same items in the same order, with the Los Angeles names and links
       var nav = d.querySelector(sel);
-      if (nav) all(nav, SF_ONLY).forEach(function (li) { li.parentNode.removeChild(li); });
+      if (nav) all(nav, SF_ONLY).forEach(function (a) { a.parentNode.parentNode.removeChild(a.parentNode); });
       var mine = nav ? all(nav, 'ul.menu > li[class*="nav-"]') : [], theirs = h.menus[n] || [];
       if (!mine.length || mine.length !== theirs.length) return;
       mine.forEach(function (li, i) {
