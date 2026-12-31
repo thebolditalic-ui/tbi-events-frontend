@@ -1,0 +1,49 @@
+{{!< default}}
+{{!--
+    Frock Watch (2026-12-31, round 105). Ghost uses this file automatically for /tag/frock-watch/, which the San
+    Francisco menu opens.
+
+    It is the ordinary tag page, newest story first, with Los Angeles stories (the hidden tag #la or the public tag
+    "Los Angeles") left out, the way tag-astrology.hbs does it. The words in the box at the top are the tag's own
+    description in Ghost.
+
+    A story opened from here gets a note at its top: see partials/tbi/frock-watch.hbs.
+    To undo: delete this file. Ghost goes back to tag.hbs.
+--}}
+
+<main id="archives" class="main">
+
+    <div class="content-wrapper" data-aos="fade-up">
+
+        {{#get "posts" filter="tag:frock-watch+tag:-[hash-la,los-angeles]" limit=@config.posts_per_page page=pagination.page include="tags,authors"}}
+        {{#with ../tag}}
+            <div class="grid-container grid-medium">
+                <div class="tag-description epcl-flex {{^if feature_image}}no-image{{/if}}">
+                    <div class="left epcl-flex">
+                        {{#if feature_image}}
+                            <div class="category-image br-decoration br-below br-rounded ctag-{{slug}}"><img src="{{img_url feature_image size="medium" format="webp"}}" fetchpriority="high" decoding="async"></div>
+                        {{/if}}
+                        <h1 class="title usmall fw-normal no-margin"><span class="title large no-margin">{{name}}</span>{{plural ../pagination.total empty=(t "0 Posts") singular=(t "A collection of <b>1 article</b>") plural=(t "A collection of <b>% articles</b>")}}</h1>
+                    </div>
+                    {{#if description}}
+                        <div class="right">
+                            <p>{{description}}</p>
+                        </div>
+                    {{/if}}
+                    <div class="clear"></div>
+                </div>
+            </div>
+        {{/with}}
+
+        {{#match @custom.articles_layout "Masonry"}}
+            {{> home-blocks/grid-posts}}
+        {{/match}}
+
+        {{#match @custom.articles_layout "Classic"}}
+            {{> home-blocks/classic-posts}}
+        {{/match}}
+        {{/get}}
+
+    </div>
+
+</main>

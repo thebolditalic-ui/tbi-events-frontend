@@ -324,7 +324,7 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 
 - **What it is:** Saul asked for the public menu to work like the admin's Social page, a main menu with a white row under it.
   Top row: About Us, Going Out, I love SF, Food & Drink, LGBTQ+, Get Our Newsletter. Second row: Maps, Games, Made-Up Charts,
-  Horoscopes & Astrology, then Instagram, Facebook, Threads, Twitter and Bluesky as icons. The order is his. No line under the
+  Frock Watch (San Francisco only, since 2026-12-31), Horoscopes & Astrology, then Instagram, Facebook, Threads, Twitter and Bluesky as icons. The order is his. No line under the
   second row, also his pick. "Made-Up Charts" keeps its hyphen everywhere (his call, 2026-12-28, after trying it without one on 2026-12-27); the tag in Ghost is named the same. Both rows
   show from 1201px up. Narrower screens have all of it in the slide-out menu.
 - **There are two copies, so a change to the menu is made twice:**
@@ -342,6 +342,11 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   the Los Angeles stories first and then the rest, like `/la-lgbtq/`. Their canonical addresses are the San Francisco tag pages, so
   Google sees one list. A new item with a Los Angeles version needs a line in four places: `partials/tbi/menu-item.hbs` with
   `editions.hbs` and `edition-la.hbs` in the theme, `SWAPS` in `tools/build-la.js`, and `MENU` in the four games pages.
+- **An item for San Francisco only (Frock Watch is the first)** has to be kept out of Los Angeles in four places: its own part in
+  `partials/tbi/editions.hbs` that prints nothing on Los Angeles pages, two empty `SWAPS` lines in `tools/build-la.js`, the
+  `.tbi-la` line in the styles in `tools/menu.js` (the games pages are one page for both cities), and `SF_ONLY` in
+  `assets/la-header.js`. Without the last one, About Us and the other shared pages keep the San Francisco menu when they're
+  opened from Los Angeles, because that script swaps the menus item by item and gives up when their lengths differ.
 - **Pages both cities share** copy their Los Angeles menu from `/la/` and keep it for the visit. When the menu gains, loses or
   renames an item, raise the number in `KEEP` in `assets/la-header.js`, or someone in the middle of a visit sees the old one.
 - **The slide-out menu closes itself** when the window gets wide enough for the full menu. Left open, it used to keep the page
@@ -370,6 +375,27 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 - **Not included:** the "Missing story or content" page on thebolditalic.com. It never had a menu.
 - **To undo:** thebolditalic.com is in "The Ghost theme that is live", round 65. For the rest, revert commits `2dd8da9`,
   `5955277`, `666c16c`, `6588510` and `c6725fc` here and `f36a933` in `tbi-games`.
+
+## Frock Watch (since 2026-12-31)
+
+- **What it is:** a San Francisco series and section, `/tag/frock-watch/`, second menu row, after Made-Up Charts. Any story with
+  a passage on what somebody wore carries the tag Frock Watch, last in its tags so its main tag stays what it was. 56 stories
+  since 2023 got it on 2026-12-31. How they were picked, and which were left out, is in `claude_runbook`, row `frock_watch`.
+- **The note on top of a story** shows only to a reader who came from the Frock Watch page. It is drawn in the browser and never
+  saved in the story. No preamble on the story: "This story is part of Frock Watch, a series where..." with a hairline under it.
+  The story has its own preamble: "This story was also added to Frock Watch, a series where..." under that preamble, above its
+  hairline. The opening already says Frock Watch: nothing. The drop cap stays on the story's first paragraph in every case.
+- **"Click here to jump to the fashion"** goes to `#frock-watch` in the story. That works from anywhere:
+  `thebolditalic.com/some-story/#frock-watch` opens at the clothes. The spot for each of the 56 is in a list in the theme,
+  `partials/tbi/frock-watch.hbs`. For a story that isn't listed the script looks for the first paragraph that is mostly about
+  clothes. To set the spot by hand, add an HTML card with `<a id="frock-watch"></a>` above it, or a heading that says Frock Watch.
+- **Where it lives:** theme round 105 (`edger-7-round105-frock-watch`, built on round 104) and round 106
+  (`edger-7-round106-phone-menu-fit`, one line of §19 in `tbi-site.css`: tighter lines in the slide-out menu on short phones, so
+  eleven items still fit). Copies are in `ghost/theme-rounds/round105-*`. Only `default-post.hbs`, `menu-item.hbs` and
+  `editions.hbs` changed; `partials/tbi/frock-watch.hbs` and `tag-frock-watch.hbs` are new. The 20 design settings are the same.
+- **To undo:** take Frock Watch out of Ghost's Navigation list first, then delete the Frock Watch line in `default-post.hbs`. The
+  tag can stay. Outside Ghost, take the item out of `SECOND` in `tools/menu.js` and its two lines out of `tools/build-la.js`,
+  and rebuild both sites as described under the menu.
 
 ## Category pill colors (since 2026-12-26)
 
@@ -631,7 +657,10 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2026-12-26, 11 p.m., the live theme is `edger-7-round83-la-sign-up`.** Rounds 82 and 83 are the Los Angeles sign-up; see
+- **As of 2026-12-31, 6 a.m., the live theme is `edger-7-round106-phone-menu-fit`.** Rounds 105 and 106 are Frock Watch; see
+  "Frock Watch" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
+  written up here.
+- **On 2026-12-26, 11 p.m., it was `edger-7-round83-la-sign-up`.** Rounds 82 and 83 are the Los Angeles sign-up; see
   "The Los Angeles email list" above. They changed `assets/tbi/tbi-site.js` (new §19), `partials/tbi/horoscope-signup.hbs`, and
   the list's address in `default-post.hbs` and `page-your-los-angeles-horoscope.hbs`. Use 83, not 82: it fixes two sign-up cases
   82 missed. Round 81 (`edger-7-round81-horoscope-by-email`) is the horoscope email box, written up in `claude_runbook`, row

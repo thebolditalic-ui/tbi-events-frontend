@@ -1,0 +1,178 @@
+{{!--
+    Frock Watch on a story page (2026-12-31, round 105). default-post.hbs prints this right under the story text,
+    and only on stories tagged Frock Watch.
+
+    1. It marks where the fashion starts with the anchor #frock-watch. Any tagged story opened as
+       thebolditalic.com/the-story/#frock-watch lands on the clothes.
+
+    2. For a reader who came from the Frock Watch page (/tag/frock-watch/, any of its pages), it adds a note on top:
+
+         The story has no preamble:  "This story is part of Frock Watch, a series where ... Click here to jump to the
+                                     fashion." with a hairline under it, so the drop cap still goes on the story's own
+                                     first paragraph (assets/tbi/tbi-site.js, section 16).
+         The story has a preamble:   "This story was also added to Frock Watch, a series where ..." right under that
+                                     preamble and above its hairline. A preamble is an italic note at the very top,
+                                     normally with a hairline under it.
+         Its opening already says    nothing is added. So a story written for Frock Watch keeps its own preamble,
+         Frock Watch:                and a link in it to #frock-watch works too.
+
+       Everybody else sees the story as published. The note is never saved in the story.
+
+    WHERE THE FASHION STARTS, first match wins:
+         a. a spot marked in the story itself: a heading that reads Frock Watch, or an HTML card with
+            <a id="frock-watch"></a>
+         b. the list below: the story's address, then the first words of the paragraph or heading to land on.
+            ^ in front lands on the picture just above it, ^^ on the second picture above. Quotation marks don't matter.
+         c. a story that isn't listed: the first paragraph, after the opening two, that talks mostly about clothes
+       When none fits, the note leaves out its last sentence.
+
+    To undo: delete the Frock Watch line in default-post.hbs, and this file.
+--}}
+<script data-start="
+    {{~#match slug "sfjazz-gala-2026"}}^I sat next to Andrea Lin, pictured above{{/match~}}
+    {{~#match slug "de-young-late-night-2026"}}After that, my memory of the night goes{{/match~}}
+    {{~#match slug "nova-at-the-w-2026"}}I remember seeing Ashlyn So, whose{{/match~}}
+    {{~#match slug "fashion-community-week-2026"}}But the avant garde pieces came last, and{{/match~}}
+    {{~#match slug "trash-prom-2026"}}This one here was my favorite and needs{{/match~}}
+    {{~#match slug "sf-fashion-festival-2026"}}The fashion was pretty fun though, and I{{/match~}}
+    {{~#match slug "runway-of-pride-glide-2026"}}My boyfriend and I had on pieces I made{{/match~}}
+    {{~#match slug "the-legion-of-honors-alaia-show-is-like-totally-important"}}And the people watching was of course on{{/match~}}
+    {{~#match slug "the-sf-symphony-threw-a-perfectly-pleasant-2026-gala-but-i-have-some-notes"}}I can tell you right now that the fashion{{/match~}}
+    {{~#match slug "my-layered-emotions-about-the-recent-halston-themed-show-in-union-square"}}Ten student designers spent a year{{/match~}}
+    {{~#match slug "why-ill-always-show-up-for-dress-for-success-gala"}}The 2020s rearranged the same lesson.{{/match~}}
+    {{~#match slug "fashion-from-art-bash-2026"}}Today I'm here to talk about our most{{/match~}}
+    {{~#match slug "art-bash-2026-was-a-masterclass-in-gatekeeping"}}I'm not saying I hated Art Bash, and in{{/match~}}
+    {{~#match slug "nothing-good-happens-in-the-woods-at-the-ballet"}}The algorithm served me a reel from Asha{{/match~}}
+    {{~#match slug "i-ate-some-5-000-cake-and-met-a-mars-scientist-at-the-de-young-the-flowers-were-also-nice"}}^Laura Camerlengo—the de Young's curator{{/match~}}
+    {{~#match slug "my-weekend-with-odc-dance-downtown"}}^Andrea Lin and Joel Goodrich brought some{{/match~}}
+    {{~#match slug "brides-of-march-is-the-santacon-you-actually-wanted"}}Saturday was a gorgeous day for a{{/match~}}
+    {{~#match slug "the-year-of-the-fire-horse-came-to-davies-symphony-hall"}}Fashion note: This year's color was red{{/match~}}
+    {{~#match slug "a-fashionably-late-review-of-the-sf-symphonys-2025-opening-night"}}But here's the thing I really want to{{/match~}}
+    {{~#match slug "finding-our-resonance-at-the-grace-cathedral-gala"}}The fashion at Grace Cathedral always{{/match~}}
+    {{~#match slug "how-i-would-have-staged-the-gq-bowl-with-thom-browne"}}If you don't know Browne, you might still{{/match~}}
+    {{~#match slug "sf-ballet-gala-keeps-topping-itself-and-we-keep-showing-up"}}Fashion is always my favorite part of{{/match~}}
+    {{~#match slug "i-waited-15-years-to-see-hunky-jesus-and-yes-he-delivered"}}And what is a gay party without amazing{{/match~}}
+    {{~#match slug "forgive-me-father-for-i-have-served-a-look"}}Carbs are verboten among many gay peers{{/match~}}
+    {{~#match slug "how-lunar-new-year-at-sf-symphony-set-the-tone-for-2025"}}Symphony fashion is always a little{{/match~}}
+    {{~#match slug "zac-posens-big-night-out-in-san-francisco"}}This show felt straight from Hollywood or{{/match~}}
+    {{~#match slug "san-franciscos-dandiest-night-villa-albertine-s-2025-season-launch"}}At Villa Albertine’s event, I watched as{{/match~}}
+    {{~#match slug "manon-at-sf-ballet-is-a-beautiful-nightmare"}}When fashion and tragedy collide{{/match~}}
+    {{~#match slug "florals-for-fog-design-art-gala-2025"}}Mayor Daniel Lurie and a few others{{/match~}}
+    {{~#match slug "a-night-of-magic-and-mischief-at-sf-ballets-92nd-gala"}}Of course the fashion never disappoints{{/match~}}
+    {{~#match slug "this-was-santa-skivvies-2024"}}By far the most classy-looking specimens{{/match~}}
+    {{~#match slug "the-legacy-of-sf-oasis-will-live-on-following-its-successful-gala"}}I am often the loudest-dressed at these{{/match~}}
+    {{~#match slug "dancing-with-death-and-marigolds-at-davies-symphony-hall"}}There’s also an unmissable gaggle of{{/match~}}
+    {{~#match slug "did-you-know-theres-an-sf-fashion-week"}}^^The standout talent was Innayat’s Label{{/match~}}
+    {{~#match slug "when-sf-goes-formal-the-black-and-white-ball-at-fort-mason"}}Fashion was a mixed bag, with many women{{/match~}}
+    {{~#match slug "cleve-jones-70th-served-up-many-drag-queens-leather-daddies-and-activists"}}I love all good fashion — and the gayer{{/match~}}
+    {{~#match slug "sf-symphony-gave-me-nostalgia-and-magic-at-its-2024-gala"}}As tuxedos and gowns swept through the{{/match~}}
+    {{~#match slug "the-many-cold-coachella-girls-of-outside-lands-and-other-iconic-moments"}}Festival fashion meets costumed joy—{{/match~}}
+    {{~#match slug "festival-fashion-at-outside-lands-2024-i-woke-up-like-this"}}As the day wore on, some layers peeled{{/match~}}
+    {{~#match slug "queer-trans-fashion-show-gave-me-life-this-pride"}}Among the designers was Paul Gallo, who{{/match~}}
+    {{~#match slug "how-i-felt-as-the-only-man-in-a-dress-at-the-kentucky-derby"}}This was my Burning Man, Coachella, or{{/match~}}
+    {{~#match slug "the-muchness-of-art-bash"}}I lasted a solid five hours, with final{{/match~}}
+    {{~#match slug "north-beach-soir-c3-a9e-served-up-the-san-francisco-style-ive-been-missing"}}Food lovers, drag queens and hobnobbers{{/match~}}
+    {{~#match slug "sf-symphony-helped-me-enjoy-lord-of-the-rings"}}If anything could change my view, it’s{{/match~}}
+    {{~#match slug "first-times-the-charm-at-2024-de-young-museum-gala"}}I probably glimpsed the most designer{{/match~}}
+    {{~#match slug "they-all-said-yes-to-the-dress"}}With accessories ranging from festive{{/match~}}
+    {{~#match slug "grace-cathedrals-carnivale-2024-an-evening-of-divine-elegance"}}I always catch a passing glimpse of San{{/match~}}
+    {{~#match slug "fashioning-san-francisco-reminds-us-when-our-city-brimmed-with-style"}}^This glittery gown by Christian Dior{{/match~}}
+    {{~#match slug "san-francisco-ballet-gala-2024-glamorous-exuberant-and-gay"}}The transformed, very sparkly City Hall{{/match~}}
+    {{~#match slug "whats-cool-about-moma-s-fog-design-art-fair"}}The Jan. 17 preview gala felt as much{{/match~}}
+    {{~#match slug "s-m-also-means-stand-model-folsom-street-fair-2023"}}“I’m just here for the shopping,” said{{/match~}}
+    {{~#match slug "san-francisco-fashion-in-the-1950s"}}And if that’s not enough — from cool{{/match~}}
+    {{~#match slug "what-does-pride-mean-to-you-in-2023"}}^Hanna Mack, 20 (they/them){{/match~}}
+    {{~#match slug "why-prom-still-matters-to-me-as-an-aging-gay-millennial"}}^^I still love wearing dresses. Even as a{{/match~}}
+    {{~#match slug "nite-out-with-sf-ballet-brings-together-modern-dance-cocktails-and-the-queer-community"}}Friday’s activities still had plenty of{{/match~}}
+    {{~#match slug "san-francisco-ballets-2023-gala-yes-cinderella-you-shall-go-to-the-ball"}}On the periphery of the crowd, I{{/match~}}
+">
+(function () {
+  var story = document.querySelector('#single .main-content'), me = document.currentScript;
+  if (!story || !me) return;
+  var PAGE = 'https://www.thebolditalic.com/tag/frock-watch/';
+  var kids = [].filter.call(story.children, function (el) { return !/^(SCRIPT|STYLE|LINK)$/.test(el.tagName) && !el.matches('hr.dc-top'); });
+  if (!kids.length) return;
+  function flat(s) { return (s || '').replace(/["'\u2018\u2019\u201c\u201d]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function words(el) { return flat(el.textContent); }
+  function picture(el) { return !!el && el.tagName !== 'P' && !el.matches('.kg-bookmark-card') && !!el.querySelector('img'); }
+  function rule(el) { return !!el && el.matches('hr, .kg-divider-card'); }
+
+  /* ---- 1. where the fashion starts ---- */
+  var CLOTHES = /\b(wear(?:s|ing)?|wore|worn|dressed|dress(?:es)?|outfits?|gowns?|frocks?|suits?|tux(?:es|edos?)?|couture|designers?|stitch(?:ed|ing)?|sequin(?:s|ed)?|bead(?:s|ed|ing)?|jewel(?:s|ed|ry)?|rhinestones?|glitter(?:y)?|velvet|silk|satin|brocade|tulle|chiffon|lace|leather|denim|fur|feather(?:s|ed)?|heels|shoes?|boots|hats?|headpieces?|crowns?|wigs?|corset(?:s|ed)?|bodices?|capes?|jackets?|blazers?|coats?|vests?|skirts?|pants|trousers|jumpsuits?|harness(?:es)?|gloves?|necklaces?|earrings?|handbags?|purses?|sunglasses|looks|ensembles?|fashion(?:able)?|style|stylish|glamou?r(?:ous)?|runway|attire|decked|donn(?:ed|ing)|sport(?:ed|ing)|silhouettes?|vintage|dapper)\b/g;
+  function clothes(el) {                                        /* how many different clothing words a paragraph has */
+    var seen = {};
+    if (el.tagName === 'P') (words(el).match(CLOTHES) || []).forEach(function (w) { seen[w.replace(/(es|s|ed|ing)$/, '')] = 1; });
+    return Object.keys(seen).length;
+  }
+  function fashion() {
+    var el = story.querySelector('[id="frock-watch"]'), i, n, found = null;
+    if (el) return el;
+    for (i = 0; i < kids.length; i++) if (/^H[1-6]$/.test(kids[i].tagName) && /frock watch/.test(words(kids[i]))) return kids[i];
+    var want = (me.getAttribute('data-start') || '').trim(), up = /^\^*/.exec(want)[0].length;
+    want = flat(want.slice(up));
+    if (want) for (i = 0; i < kids.length; i++) if (words(kids[i]).indexOf(want) === 0) {
+      for (n = i; up > 0 && picture(kids[n - 1]); up--) n--;
+      return kids[n];
+    }
+    [[3, 1], [4, 0], [3, 0], [2, 1]].forEach(function (t) {     /* at least this many clothing words; 1 = beside a picture */
+      for (var j = 2; !found && j < kids.length; j++) if (clothes(kids[j]) >= t[0] && (!t[1] || picture(kids[j - 1]) || picture(kids[j + 1]))) found = kids[j];
+    });
+    return found;
+  }
+  var spot = fashion();
+  if (spot && !spot.id) spot.id = 'frock-watch';
+  else if (spot && spot.id !== 'frock-watch') {                 /* a heading that already has an address of its own keeps it */
+    var mark = document.createElement('span'); mark.id = 'frock-watch';
+    spot.insertBefore(mark, spot.firstChild); spot = mark;
+  }
+  if (spot) spot.style.scrollMarginTop = '28px';
+
+  /* Pictures and ads above the spot can still be loading when the page jumps, and they push it away. For a few seconds
+     after the jump this goes back to it when that happens. It stops as soon as the reader scrolls. */
+  function hold() {
+    var over = false, last = null, set = null, left = 24, on = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    function stop() { over = true; }
+    on.forEach(function (e) { window.addEventListener(e, stop, { passive: true }); });
+    var timer = setInterval(function () {
+      var y = Math.round(window.pageYOffset), top = spot.getBoundingClientRect().top, at = Math.round(top + y);
+      if (set && y !== set.y && Math.abs(at - set.at) < 4) over = true;      /* the page is as it was, so the reader moved */
+      if (over || !left--) { clearInterval(timer); on.forEach(function (e) { window.removeEventListener(e, stop); }); return; }
+      if (y === last) {
+        if (Math.abs(top - 28) > 8) spot.scrollIntoView();
+        set = { y: Math.round(window.pageYOffset), at: at };
+      }
+      last = y;
+    }, 200);
+  }
+  if (spot && location.hash === '#frock-watch') window.addEventListener('load', hold);
+
+  /* ---- 2. the note ---- */
+  var from = document.createElement('a'); from.href = document.referrer || '/';
+  if (!/(^|\.)thebolditalic\.com$/.test(from.hostname) || !/^\/tag\/frock-watch(\/|$)/.test(from.pathname)) return;
+
+  /* The story's own preamble: everything written above a hairline near the top is a note, in italics or worded like one.
+     A first paragraph in italics that is worded like a note counts without a hairline too. */
+  var NOTE = /^\W*(this (story|article|essay|piece|profile|interview|post|series)\b|(a|an earlier|a previous) version of this\b|(editors?|eds?\.?) note\b|in this series\b|sponsored\b|presented by\b|in partnership with\b)/;
+  function italic(el) {
+    var all = 0, slanted = 0, w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, len;
+    while ((n = w.nextNode())) { len = n.nodeValue.replace(/\s/g, '').length; all += len; if (n.parentElement.closest('em, i')) slanted += len; }
+    return all > 0 && slanted / all >= 0.8;
+  }
+  function written(el) { return el.tagName === 'P' && !!words(el); }
+  var last = -1, i, above;
+  for (i = 0; i < kids.length && i < 6; i++) if (rule(kids[i])) {
+    above = kids.slice(0, i).filter(written);
+    if (above.length && above.every(function (el) { return italic(el) || NOTE.test(words(el)); })) last = i - 1;
+    break;
+  }
+  if (last < 0 && written(kids[0]) && italic(kids[0]) && NOTE.test(words(kids[0]))) last = 0;
+  if (kids.slice(0, last < 0 ? 3 : last + 1).some(function (el) { return /frock watch/.test(words(el)); })) return;
+
+  var p = document.createElement('p'), under = kids[last + 1]; p.className = 'tbi-frock-note';
+  p.innerHTML = '<em>' + (last < 0 ? 'This story is part of ' : 'This story was also added to ') + '</em><a href="' + PAGE + '"><em>Frock Watch</em></a><em>, a series where The Bold Italic follows the most stunning and surprising fashion worn by San Franciscans and their friends.' +
+    (spot ? ' </em><a href="#frock-watch"><em>Click here to jump to the fashion</em></a><em>.' : '') + '</em>';
+  story.insertBefore(p, under || null);
+  if (!rule(under)) story.insertBefore(document.createElement('hr'), under || null);
+  if (spot) p.querySelector('a[href="#frock-watch"]').addEventListener('click', function () { setTimeout(hold, 0); });
+})();
+</script>

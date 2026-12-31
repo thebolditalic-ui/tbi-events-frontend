@@ -1,0 +1,3 @@
+{{else match this.url "~" "/tag/frock-watch"}}
+    {{!-- "Frock Watch" is San Francisco only: Los Angeles pages leave it out. --}}
+    {{> "tbi/editions" @root part="nav-frock" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}

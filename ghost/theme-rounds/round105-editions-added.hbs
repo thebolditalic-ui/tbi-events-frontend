@@ -1,0 +1,30 @@
+{{#match part "nav-frock"}}
+    {{!-- One menu item: "Frock Watch" (2026-12-31). It is San Francisco only, so Los Angeles pages print nothing here. Same test as "nav-love" above. --}}
+    {{#is "post, page"}}
+        {{#post}}
+            {{#has tag="#la, Los Angeles"}}
+            {{else}}
+                {{#is "page"}}
+                    {{#match slug "la"}}
+                    {{else match slug "los-angeles"}}
+                    {{else}}
+                        <li class=" nav-{{../li_slug}}{{#if ../li_current}} current-menu-item{{/if}}"><a href="{{../li_url}}">{{../li_label}}</a></li>
+                    {{/match}}
+                {{else}}
+                    <li class=" nav-{{../li_slug}}{{#if ../li_current}} current-menu-item{{/if}}"><a href="{{../li_url}}">{{../li_label}}</a></li>
+                {{/is}}
+            {{/has}}
+        {{/post}}
+    {{else}}
+        {{#is "tag"}}
+            {{#tag}}
+                {{#match slug "i-love-los-angeles"}}
+                {{else}}
+                    <li class=" nav-{{../li_slug}}{{#if ../li_current}} current-menu-item{{/if}}"><a href="{{../li_url}}">{{../li_label}}</a></li>
+                {{/match}}
+            {{/tag}}
+        {{else}}
+            <li class=" nav-{{li_slug}}{{#if li_current}} current-menu-item{{/if}}"><a href="{{li_url}}">{{li_label}}</a></li>
+        {{/is}}
+    {{/is}}
+{{/match}}
