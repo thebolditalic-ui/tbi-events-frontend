@@ -1,0 +1,26 @@
+diff -ruN round111/news-sitemap.hbs new/news-sitemap.hbs
+--- round111/news-sitemap.hbs
++++ round112/news-sitemap.hbs
+@@ -12,7 +12,7 @@
+ </news:news>
+ </url>
+ {{else}}
+-{{#get "posts" limit="1" order="published_at desc"}}{{#foreach posts}}<url><loc>{{url absolute="true"}}</loc></url>{{/foreach}}{{/get}}
++{{#get "posts" filter="tag:-[hash-events,hash-eventscal,hash-daily-horoscope]" limit="1" order="published_at desc"}}{{#foreach posts}}<url><loc>{{url absolute="true"}}</loc></url>{{/foreach}}{{/get}}
+ {{/foreach}}
+ {{/get}}
+ </urlset>
+diff -ruN round111/rss.hbs new/rss.hbs
+--- round111/rss.hbs
++++ round112/rss.hbs
+@@ -9,8 +9,8 @@
+ <lastBuildDate>{{date format="ddd, DD MMM YYYY HH:mm:ss ZZ"}}</lastBuildDate>
+ <atom:link href="{{@site.url}}/rss/" rel="self" type="application/rss+xml"/>
+ <ttl>60</ttl>
+-{{!-- Daily horoscopes are not in this feed (Saul, 2026-12-30). They have their own: /tag/horoscopes/rss/ --}}
+-{{#get "posts" filter="tag:-hash-daily-horoscope" limit="15" include="tags,authors"}}
++{{!-- Flipboard and NewsBreak read this feed. Daily horoscopes stay out of it (Saul, 2026-12-30), except the ones he lets through: the two for January 2, 2027, as a one-round test (Saul, 2027-01-01), and any daily that gets the hidden tag #flipboard in Ghost. Keep the order: with slugs in the filter and no order, Ghost puts those last and they fall off the end. --}}
++{{#get "posts" filter="tag:-hash-daily-horoscope,tag:hash-flipboard,slug:[your-san-francisco-horoscope-january-2,your-los-angeles-horoscope-january-2]" order="published_at desc" limit="15" include="tags,authors"}}
+ {{#foreach posts}}
+ <item>
+ <title><![CDATA[{{{this.title}}}]]></title>

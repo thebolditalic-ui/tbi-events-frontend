@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+<channel>
+<title><![CDATA[{{{@site.title}}}]]></title>
+<description><![CDATA[{{#if @site.description}}{{{@site.description}}}{{else}}{{{@site.title}}}{{/if}}]]></description>
+<link>{{@site.url}}/</link>
+<image><url>{{@site.url}}/favicon.png</url><title>{{@site.title}}</title><link>{{@site.url}}/</link></image>
+<generator>Ghost</generator>
+<lastBuildDate>{{date format="ddd, DD MMM YYYY HH:mm:ss ZZ"}}</lastBuildDate>
+<atom:link href="{{@site.url}}/rss/" rel="self" type="application/rss+xml"/>
+<ttl>60</ttl>
+{{!-- Flipboard and NewsBreak read this feed. Daily horoscopes stay out of it (Saul, 2026-12-30), except the ones he lets through: the two for January 2, 2027, as a one-round test (Saul, 2027-01-01), and any daily that gets the hidden tag #flipboard in Ghost. Keep the order: with slugs in the filter and no order, Ghost puts those last and they fall off the end. --}}
+{{#get "posts" filter="tag:-hash-daily-horoscope,tag:hash-flipboard,slug:[your-san-francisco-horoscope-january-2,your-los-angeles-horoscope-january-2]" order="published_at desc" limit="15" include="tags,authors"}}
+{{#foreach posts}}
+<item>
+<title><![CDATA[{{{this.title}}}]]></title>
+<description><![CDATA[{{#if custom_excerpt}}{{{custom_excerpt}}}{{else}}{{excerpt words="50"}}{{/if}}]]></description>
+<link>{{url absolute="true"}}</link>
+<guid isPermaLink="false">{{id}}</guid>
+{{#foreach tags}}<category><![CDATA[{{{name}}}]]></category>{{/foreach}}
+<dc:creator><![CDATA[{{{primary_author.name}}}]]></dc:creator>
+<pubDate>{{date published_at format="ddd, DD MMM YYYY HH:mm:ss ZZ"}}</pubDate>
+{{#if feature_image}}<media:content url="{{feature_image}}" medium="image"/>{{/if}}
+<content:encoded><![CDATA[<p>{{excerpt words="50"}}</p><p><a href="{{url absolute="true"}}">Read the full story at {{@site.title}}</a></p>]]></content:encoded>
+</item>
+{{/foreach}}
+{{/get}}
+</channel>
+</rss>

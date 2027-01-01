@@ -423,6 +423,12 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   (`partials/tbi/hz-page.hbs`). How to edit them is in `claude_runbook`, row `horoscopes_section`. It answers as a real page
   because every horoscope links to it, and asks search engines to leave it out. For half an hour it was a page on the events
   site; `/horoscope-methodology` and `/la/horoscope-methodology` forward from there (`vercel.json`).
+- **Flipboard and NewsBreak.** Both read `/rss/` (`rss.hbs`; `/feed/` forwards there). The dailies stay out of it, so that two a
+  day don't crowd out the stories. Two ways in: the slugs named in that file (January 2, 2027, one round, as a test Saul asked
+  for), or the hidden tag `#flipboard` on a daily's post in Ghost, which needs no theme change. Only on his word. The line keeps
+  `order="published_at desc"` for a reason: when a filter names slugs and no order is given, Ghost sorts by those slugs and the
+  named posts fall off the end of the list. `/rss/sf/`, `/rss/la/` and `/news-sitemap/` never carry a daily. `/tag/horoscopes/rss/`
+  is not a horoscope feed: every `/tag/.../rss/` address shows the same list as `/rss/`.
 - **Nobody fills it in.** Ghost prints the newest daily and the weekly page; a short script picks the one-liners, the first lines
   and the map out of those stories' own text, so an edit in Ghost shows up here too. Just after midnight, before the day's story is
   up, it reads the day from the same public files as the look-ahead pages. A day that isn't up is a button, never a link.
@@ -715,7 +721,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2026-12-31, 5:41 p.m., the live theme is `edger-7-round111-horoscopes-methodology`.** Rounds 108 to 111 are the horoscopes
+- **As of 2027-01-01, 5:25 a.m., the live theme is `edger-7-round112-two-horoscopes-to-flipboard`.** Rounds 108 to 112 are the horoscopes
   section; see "Horoscopes, a section of its own" above. Rounds 105 to 107 are Frock Watch; see "Frock Watch" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
   written up here.
 - **On 2026-12-26, 11 p.m., it was `edger-7-round83-la-sign-up`.** Rounds 82 and 83 are the Los Angeles sign-up; see
