@@ -1,0 +1,51 @@
+{{!-- TBI: the horoscopes section, the pieces of its header (2026-12-31, round 108). Called only from tbi/hz.hbs, with
+        part   which piece
+        city   "sf" or "la"
+        kind   "home", "day" or "week"
+      The sky comes in three cuts per city: 992px and wider, 768 to 991, and phones. Drawn in the style of our planet maps.
+      The logo is one picture and not a link (Saul: "just don't make the logo clickable"). It is a background, not an <img>,
+      so assets/la-header.js, which changes the pictures inside ".logo" on some Los Angeles pages, leaves it alone. --}}
+{{~#match part "class"}} tbi-hz tbi-hz-{{kind}} tbi-hz-{{city}}{{/match}}
+{{~#match part "preload"}}
+{{#match city "la"}}<link rel="preload" as="image" media="(min-width: 992px)" href="{{asset "tbi/hz/sky-la.webp"}}"><link rel="preload" as="image" media="(min-width: 768px) and (max-width: 991.98px)" href="{{asset "tbi/hz/sky-la-mid.webp"}}"><link rel="preload" as="image" media="(max-width: 767.98px)" href="{{asset "tbi/hz/sky-la-m.webp"}}">{{else}}<link rel="preload" as="image" media="(min-width: 992px)" href="{{asset "tbi/hz/sky-sf.webp"}}"><link rel="preload" as="image" media="(min-width: 768px) and (max-width: 991.98px)" href="{{asset "tbi/hz/sky-sf-mid.webp"}}"><link rel="preload" as="image" media="(max-width: 767.98px)" href="{{asset "tbi/hz/sky-sf-m.webp"}}">{{/match}}<link rel="preload" as="image" href="{{asset "tbi/hz/logo.webp"}}">
+{{/match}}
+{{~#match part "head"}}
+    {{!-- The home borrows the email box from the weekly page, so it needs that page's styles and script. The daily and weekly
+          pages load them already (tbi/daily-head.hbs, tbi/horoscope-head.hbs). --}}
+    {{#match kind "home"}}<link rel="stylesheet" type="text/css" href="{{asset "tbi/tbi-horoscope.css"}}"><script defer src="{{asset "tbi/tbi-horoscope.js"}}"></script>{{/match}}
+    <link rel="stylesheet" type="text/css" href="{{asset "tbi/tbi-hz.css"}}">
+    {{!-- Los Angeles pages get their footer and shared links from this file. Ghost's header code loads it wherever the logo
+          links to /la/, and here the logo isn't a link. It runs once, however often it's asked for. --}}
+    {{#match city "la"}}<script defer src="https://events.thebolditalic.com/assets/la-header.js"></script>{{/match}}
+{{/match}}
+{{~#match part "cover"}}
+{{#match city "la"}}<div class="hz-sky" data-city="la"><picture><source media="(min-width: 992px)" srcset="{{asset "tbi/hz/sky-la.webp"}}"><source media="(min-width: 768px)" srcset="{{asset "tbi/hz/sky-la-mid.webp"}}"><img src="{{asset "tbi/hz/sky-la-m.webp"}}" width="1200" height="228" decoding="async" fetchpriority="high" alt="Los Angeles at night, drawn like our planet maps: the planets follow a dotted line over the pier, the observatory and downtown, with the phases of the moon at the top"></picture><span class="hz-edge"></span></div>
+{{else}}<div class="hz-sky" data-city="sf"><picture><source media="(min-width: 992px)" srcset="{{asset "tbi/hz/sky-sf.webp"}}"><source media="(min-width: 768px)" srcset="{{asset "tbi/hz/sky-sf-mid.webp"}}"><img src="{{asset "tbi/hz/sky-sf-m.webp"}}" width="1200" height="228" decoding="async" fetchpriority="high" alt="San Francisco at night, drawn like our planet maps: the planets follow a dotted line over downtown, Sutro Tower, Coit Tower and the Golden Gate Bridge, with the phases of the moon at the top"></picture><span class="hz-edge"></span></div>
+{{/match}}
+{{/match}}
+{{~#match part "logo"}}<div class="logo hz-logo"><span role="img" aria-label="The Bold Italic Horoscopes" style="background-image: url('{{asset "tbi/hz/logo.webp"}}')"></span></div>
+{{/match}}
+{{~#match part "switch"}}
+<nav class="hz-switch" aria-label="Which city">{{#match city "la"}}<a href="{{@site.url}}{{#match kind "week"}}/your-san-francisco-horoscope/{{else}}/tag/astrology/{{/match}}">San Francisco</a><i></i><b aria-current="true">Los Angeles</b>{{else}}<b aria-current="true">San Francisco</b><i></i><a href="{{@site.url}}{{#match kind "week"}}/your-los-angeles-horoscope/{{else}}/la-astrology/{{/match}}">Los Angeles</a>{{/match}}</nav>
+{{#match kind "day"}}
+<script>
+/* On a daily, the switch goes to the same day in the other city. The other city's story may not be up yet (Los Angeles goes up
+   half an hour after San Francisco, and readers can look a week ahead), and nothing on the site may link to a day that isn't up.
+   So it is a link only once the day has started in both cities. Until then a tap goes there and the address behind it stays the
+   other city's horoscopes. */
+(function () {
+  var a = document.querySelector('.hz-switch a'), m = /^\/your-(san-francisco|los-angeles)-horoscope-([a-z]+)-(\d{1,2})\/?$/.exec(location.pathname);
+  if (!a || !m) return;
+  var month = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').indexOf(m[2].slice(0, 3)), g = {};
+  if (month < 0) return;
+  new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).forEach(function (x) { g[x.type] = +x.value; });
+  var twin = '/your-' + (m[1] === 'los-angeles' ? 'san-francisco' : 'los-angeles') + '-horoscope-' + m[2] + '-' + m[3] + '/';
+  var gone = (Date.UTC(g.year, g.month - 1, g.day) - Date.UTC(g.year, month, +m[3])) / 864e5;   /* days since that day; the year isn't in the address */
+  if (gone < -180) gone += 365; else if (gone > 180) gone -= 365;
+  if (gone > 0 || (gone === 0 && g.hour >= 1)) a.href = twin;
+  else a.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); location.href = twin; });
+})();
+</script>
+{{/match}}
+{{#match kind "home"}}{{else}}{{> "tbi/hz-sponsor" waiting=true}}{{/match}}
+{{/match~}}

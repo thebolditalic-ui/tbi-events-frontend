@@ -1,0 +1,17 @@
+{{!-- TBI: the horoscopes section, the top of a home: the big card, a sponsor's line, the 12 signs and the birthday strip
+      (2026-12-31, round 108). Called from tbi/hz-home.hbs, inside today's daily (kind="day") or, when none is up, inside the
+      weekly page (kind="week"). With
+        city       "sf" or "la"
+        weekpost   the filter for the week's column where it was published as a story, for its one-line summary
+      The date, the split headline and the one-liners are filled in by the script in tbi/hz-home.hbs. --}}
+<article class="hz-today" data-kind="{{kind}}"{{#match kind "day"}} data-path="/{{slug}}/"{{/match}}>
+<a class="hz-today-pic" href="{{url absolute="true"}}" tabindex="-1" aria-hidden="true">{{#if feature_image}}<img src="{{img_url feature_image size="large" format="webp"}}" srcset="{{img_url feature_image size="tbi_logo" format="webp"}} 600w, {{img_url feature_image size="large" format="webp"}} 1024w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1280px) 50vw, 606px" alt="{{feature_image_alt}}" width="1024" height="576" fetchpriority="high">{{/if}}</a>
+<div class="hz-today-words"><p class="hz-date"></p><h2><a href="{{url absolute="true"}}">{{#match kind "day"}}{{title}}{{else}}{{custom_excerpt}}{{/match}}</a></h2><p class="hz-intro">{{#match kind "day"}}{{custom_excerpt}}{{else}}{{#get "posts" filter=weekpost order="published_at desc" limit="1" fields="id,custom_excerpt"}}{{#foreach posts}}{{custom_excerpt}}{{/foreach}}{{/get}}{{/match}}</p><a class="hz-btn" href="{{url absolute="true"}}">{{#match kind "day"}}Read today’s horoscope{{else}}Read your weekly horoscope{{/match}}</a></div>
+</article>
+{{> "tbi/hz-sponsor"}}
+<h2 class="hz-h">What’s your sign?</h2>
+<ul class="hz-signs">
+{{> "tbi/hz-signs" to=(url absolute="true")}}
+</ul>
+<a class="hz-bday" href="{{url absolute="true"}}"{{#match kind "week"}} hidden{{/match}}><strong>If it’s your birthday today</strong><em></em></a>
+{{#match kind "day"}}<template id="hz-lead-text">{{content}}</template>{{/match}}

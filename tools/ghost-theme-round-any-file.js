@@ -1,9 +1,10 @@
-/* Installs a theme round that changes any files (used for rounds 71 to 76, 2026-12-26). ghost-theme-round.js, beside this file,
+/* Installs a theme round that changes any files (used since round 71, 2026-12-26; pictures since round 108). ghost-theme-round.js, beside this file,
    is the older version for tbi-site.js and tbi-site.css only.
 
    Payload, a JSON file:
      { "edit": { "<path in the theme>": [["<exact old text>", "<new text>"], ...] },
        "put":  { "<path>": { "text": "<whole new file>", "sha": "<its SHA-256>" } },
+                 or, for a picture, { "b64": "<the file in base64>", "sha": "<its SHA-256>" }
        "must": { "<path>": "<SHA-256 the live file has to have>" } }
    "must" is what keeps two chats from undoing each other's work: list tbi-site.js, tbi-site.css, tbi-map.js and tbi-map.css with
    the hashes you tested against. Step 1 stops nothing by itself, but step 2 won't upload unless every one of them is "same".
@@ -18,6 +19,7 @@ window.__roundP = (async () => {
   const H={'Accept-Version':'v5.0'};
   const api=(p,o={})=>fetch('/ghost/api/admin/'+p,Object.assign({credentials:'include'},o,{headers:Object.assign({},H,o.headers||{})}));
   const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const shaB=async u=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',u))].map(b=>b.toString(16).padStart(2,'0')).join('');
   const inflate=async u8=>new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
   const deflate=async u8=>new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
   const T=new Uint32Array(256); for(let i=0;i<256;i++){let c=i; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; T[i]=c>>>0;}
@@ -62,14 +64,14 @@ window.__roundP = (async () => {
       for(const [o,nw] of pay.edit[n]){ if(s.split(o).length!==2) throw new Error('an edit to '+n+' matched '+(s.split(o).length-1)+' times'); s=s.replace(o,()=>nw); }
       window.__roundText[n]=s; await put(t,s); want[n]=await sha(s); st.edits[n]=was.length+' -> '+s.length; }
     st.added=[]; st.replaced=[];
-    for(const n in pay.put||{}){ const s=pay.put[n].text; if(await sha(s)!==pay.put[n].sha) throw new Error(n+' was damaged on the way'); let t=find(n);
+    for(const n in pay.put||{}){ const s=pay.put[n].text, pic=pay.put[n].b64?Uint8Array.from(atob(pay.put[n].b64),c=>c.charCodeAt(0)):null; if((pic?await shaB(pic):await sha(s))!==pay.put[n].sha) throw new Error(n+' was damaged on the way'); let t=find(n);
       if(!t){ const like=/\.hbs$/.test(n)?ents.find(x=>/partials\/tbi\/.*\.hbs$/.test(x.name)):anchor[0]; t=Object.assign({},like,{name:pre+n,nameBytes:enc(pre+n),cextra:new Uint8Array(0),comment:new Uint8Array(0)}); const at=ents.map(x=>x.name.replace(/[^/]*$/,'')).lastIndexOf((pre+n).replace(/[^/]*$/,'')); ents.splice(at+1,0,t); st.added.push(n); } else st.replaced.push(n);
-      await put(t,s); want[n]=pay.put[n].sha; }
+      if(pic){ t.crc=crc32(pic); t.usize=t.csize=pic.length; t.data=pic; t.method=0; } else await put(t,s); want[n]=pay.put[n].sha; }
     const zip=build(ents); st.newZipBytes=zip.size;
     const chk=parse(new Uint8Array(await zip.arrayBuffer())); let bad=0; if(chk.length!==ents.length) throw new Error('entry count changed'); if(new Set(chk.map(t=>t.name)).size!==chk.length) throw new Error('a file is in there twice');
     for(const t of chk){ if(t.name.endsWith('/')&&t.usize===0) continue; const b=await body(t); if(b.length!==t.usize||crc32(b)!==t.crc) bad++; }
     if(bad) throw new Error(bad+' entries failed the integrity check');
-    for(const n in want) if(await sha(dec(await body(chk.find(t=>t.name===pre+n))))!==want[n]) throw new Error('rebuilt zip does not hold the tested '+n);
+    for(const n in want) if(await shaB(await body(chk.find(t=>t.name===pre+n)))!==want[n]) throw new Error('rebuilt zip does not hold the tested '+n);
     /* every other file is byte for byte what it was */
     const orig=parse(buf); let moved=0; for(const o of orig){ const n=o.name.slice(pre.length); if(want[n]) continue; const c=chk.find(t=>t.name===o.name); if(!c||c.crc!==o.crc||c.usize!==o.usize) moved++; } if(moved) throw new Error(moved+' other files changed');
     st.untouched=orig.length-Object.keys(pay.edit||{}).length-st.replaced.length; st.newEntries=chk.length;

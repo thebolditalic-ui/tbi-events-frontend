@@ -1,0 +1,28 @@
+{{!< default}}
+{{!--
+    Horoscopes, Los Angeles (2026-12-31, round 108; until then a list of astrology stories, 2026-12-26). Ghost uses this file
+    automatically for the page whose URL is /la-astrology/, which "Horoscopes" in the Los Angeles menu opens
+    (partials/tbi/edition-la.hbs, part "nav-astrology"). It is the Los Angeles twin of /tag/astrology/ (tag-astrology.hbs),
+    so change both.
+
+    The page is partials/tbi/hz-home.hbs, which has the notes; what is Los Angeles' own is handed to it here. The page itself
+    carries the hidden #la tag, which gives it the Los Angeles menu. Its text in Ghost isn't shown; its title and description
+    there are what search shows. Since round 108 its canonical address is its own: the two homes are different pages now.
+
+    From the archive, in this order: Los Angeles astrology stories published in 2027 and later, the ones picked for the page,
+    then every other story tagged Astrology. San Francisco's horoscopes are left out. To pick another story, add its address
+    to "picks" and to the list at the end of "rest".
+    To undo: activate round 107.
+--}}
+{{> "tbi/hz-home" city="la" name="Los Angeles"
+    daily="tag:hash-daily-horoscope+tag:hash-la+published_at:>now-25h"
+    weekly="slug:your-los-angeles-horoscope"
+    weekpost="title:~^'Your Los Angeles horoscope, '+published_at:>now-167h"
+    list="slug:[los-angeles,los-angeles-horoscopes]"
+    fresh="tag:astrology+tag:[hash-la,los-angeles]+tag:-[horoscopes,hash-hidden]+published_at:>'2026-12-31'"
+    first="slug:navigating-all-the-fringe-beliefs-in-la"
+    picks="slug:[no-your-astrological-sign-isnt-why-you-re-garbage,a-guide-to-using-tarot-to-get-through-hard-times,im-a-third-generation-witch-and-my-spiritual-practice-is-not-a-joke,screw-everything-im-becoming-a-witch,truth-talk-with-jessica-lanyadoo-should-we-shack-up]"
+    rest="tag:astrology+tag:-[horoscopes,hash-hidden]+published_at:<='2026-12-31'+slug:-[navigating-all-the-fringe-beliefs-in-la,no-your-astrological-sign-isnt-why-you-re-garbage,a-guide-to-using-tarot-to-get-through-hard-times,im-a-third-generation-witch-and-my-spiritual-practice-is-not-a-joke,screw-everything-im-becoming-a-witch,truth-talk-with-jessica-lanyadoo-should-we-shack-up]"
+    cards="6"
+    sub="Auras, tarot and a couple of witches, going back to 2014"
+    words="The stars have opinions about your life in Los Angeles, and we mean the ones in the sky. Find out what they make of your ex and your day job, and whether your sign is really to blame."}}

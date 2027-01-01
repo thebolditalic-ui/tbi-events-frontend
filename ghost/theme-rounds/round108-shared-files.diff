@@ -1,0 +1,154 @@
+--- round107/default.hbs
++++ round108/default.hbs
+@@ -32,6 +32,11 @@
+           ghost_head: see the note at the top of assets/tbi/tbi-site.css. --}}
+     <link href="{{asset 'tbi/tbi-site.css' }}" type="text/css" rel="stylesheet">
+ 
++    {{!-- TBI (2026-12-31, round 108): the horoscopes section. partials/tbi/hz.hbs says which pages are in it and prints its
++          styles here, its classes and its night sky below, and its logo in partials/header.hbs. On every other page it prints
++          the normal header. Notes there. --}}
++    {{> "tbi/hz" part="head"}}
++
+     {{!-- TBI (2026-12-26, round 71): map stories. Only stories tagged Maps load the map files, here and after tbi-site.js
+           below. Notes: partials/tbi/map-head.hbs and assets/tbi/tbi-map.js. To undo, delete the next line and the
+           tbi-map.js line. --}}
+@@ -41,11 +46,11 @@
+     {{#is "post"}}{{#post}}{{#has tag="#place-cards"}}<link href="{{asset 'tbi/tbi-map.css' }}" type="text/css" rel="stylesheet">{{/has}}{{/post}}{{/is}}
+ 
+ </head>
+-<body class="{{#if @site.cover_image}}cover{{/if}} {{body_class}}">
++<body class="{{#if @site.cover_image}}cover{{/if}} {{body_class}}{{> "tbi/hz" part="class"}}">
+ 
+     {{!-- TBI editions (2026-12-13): the backdrop comes from partials/tbi/editions.hbs. Same markup
+-          as before unless the story carries a hidden edition tag. --}}
+-    {{> "tbi/editions" part="cover"}}
++          as before unless the story carries a hidden edition tag. In the horoscopes section it is the night sky (tbi/hz.hbs). --}}
++    {{> "tbi/hz" part="cover"}}
+ 
+     <img loading="lazy" fetchpriority="low" decoding="async" src="{{asset 'images/svg-icons.svg'}}" alt="Social Icons" style="display:none;">   
+ 
+--- round107/tag.hbs
++++ round108/tag.hbs
+@@ -11,7 +11,7 @@
+                         {{#if feature_image}}
+                             <div class="category-image br-decoration br-below br-rounded ctag-{{slug}}"><img src="{{img_url feature_image size="medium" format="webp"}}" fetchpriority="high" decoding="async"></div>
+                         {{/if}} 
+-                        <h1 class="title usmall fw-normal no-margin"><span class="title large no-margin">{{#match slug "astrology"}}Horoscopes &amp; Astrology{{else}}{{name}}{{/match}}</span>{{plural ../pagination.total empty=(t "0 Posts") singular=(t "A collection of <b>1 article</b>") plural=(t "A collection of <b>% articles</b>")}}</h1>
++                        <h1 class="title usmall fw-normal no-margin"><span class="title large no-margin">{{#match slug "astrology"}}Horoscopes{{else}}{{name}}{{/match}}</span>{{plural ../pagination.total empty=(t "0 Posts") singular=(t "A collection of <b>1 article</b>") plural=(t "A collection of <b>% articles</b>")}}</h1>
+                     </div>
+                     {{#if description}}
+                         <div class="right">
+--- round107/partials/head.hbs
++++ round108/partials/head.hbs
+@@ -10,8 +10,9 @@
+ {{! Styles'n'Scripts }}
+ <link rel="shortcut icon" href="{{asset 'favicon.ico' }}">
+ 
+-{{!-- TBI editions (2026-12-13): preload the backdrop this page will actually show. --}}
+-{{> "tbi/editions" part="preload"}}
++{{!-- TBI editions (2026-12-13): preload the backdrop this page will actually show. Since round 108 through tbi/hz.hbs,
++      which hands over to tbi/editions.hbs on every page outside the horoscopes section. --}}
++{{> "tbi/hz" part="preload"}}
+ {{> "tbi/light-photos"}}
+ 
+ {{! Theme Styles }}
+--- round107/partials/header.hbs
++++ round108/partials/header.hbs
+@@ -8,7 +8,8 @@
+ 
+        
+ 		<div class="grid-container">
+-            {{> site-logo }}
++            {{!-- the site logo, or the horoscopes section's own (partials/tbi/hz.hbs, round 108) --}}
++            {{> "tbi/hz" part="logo"}}
+             
+             <!-- start: .main-nav -->
+             <nav class="main-nav">      
+@@ -31,4 +32,6 @@
+ 	<div class="clear"></div>
+ 
+ </header>
+-<!-- end: #header -->
+\ No newline at end of file
++<!-- end: #header -->
++{{!-- "San Francisco | Los Angeles", only in the horoscopes section (partials/tbi/hz.hbs, round 108). --}}
++{{> "tbi/hz" part="switch"}}
+\ No newline at end of file
+--- round107/partials/tbi/daily-ahead.hbs
++++ round108/partials/tbi/daily-ahead.hbs
+@@ -25,8 +25,11 @@
+     {{> "tbi/daily-head"}}
+ 
+     <link href="{{asset 'tbi/tbi-site.css' }}" type="text/css" rel="stylesheet">
++
++    {{!-- Round 108: the horoscopes section's styles, classes and night sky, the same as in default.hbs. --}}
++    {{> "tbi/hz" part="head"}}
+ </head>
+-<body class="{{#if @site.cover_image}}cover{{/if}} {{body_class}}">
++<body class="{{#if @site.cover_image}}cover{{/if}} {{body_class}}{{> "tbi/hz" part="class"}}">
+ <script>
+ (function () {
+   var b = document.body, r = document.documentElement, la = {{#match city "la"}}true{{else}}false{{/match}};
+@@ -39,7 +42,7 @@
+ })();
+ </script>
+ 
+-    {{> "tbi/editions" part="cover"}}
++    {{> "tbi/hz" part="cover"}}
+ 
+     <!-- start: .mobile.main-nav -->
+     <nav class="mobile main-nav">
+--- round107/partials/tbi/editions.hbs
++++ round108/partials/tbi/editions.hbs
+@@ -524,7 +524,7 @@
+     {{/is}}
+ {{/match}}
+ {{#match part "nav-astrology"}}
+-    {{!-- One menu item: "Horoscopes & Astrology" (2026-12-26). Los Angeles pages link it to /la-astrology/. Same test as "nav-love" above. --}}
++    {{!-- One menu item: "Horoscopes" (2026-12-26; "Horoscopes & Astrology" until 2026-12-31). Los Angeles pages link it to /la-astrology/. Same test as "nav-love" above. --}}
+     {{#is "post, page"}}
+         {{#post}}
+             {{#has tag="#la, Los Angeles"}}
+--- round107/partials/tbi/menu-item.hbs
++++ round108/partials/tbi/menu-item.hbs
+@@ -35,7 +35,7 @@
+     {{!-- "Frock Watch" is San Francisco only: Los Angeles pages leave it out. --}}
+     {{> "tbi/editions" @root part="nav-frock" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
+ {{else match this.url "~" "/tag/astrology"}}
+-    {{!-- Los Angeles: "Horoscopes & Astrology" goes to the page at /la-astrology/. --}}
++    {{!-- Los Angeles: "Horoscopes" goes to the page at /la-astrology/. --}}
+     {{> "tbi/editions" @root part="nav-astrology" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
+ {{else match this.url "~" "san-francisco-horoscope"}}
+     {{!-- The same item, in case its link is ever pointed at the page that shows this week's horoscope. --}}
+--- round107/assets/tbi/tbi-site.css
++++ round108/assets/tbi/tbi-site.css
+@@ -935,7 +935,7 @@
+ /* ============================================================
+    §19  Second menu row and social icons (2026-12-26, round 65)
+    ============================================================ */
+-/* The smaller white row under the main menu: Maps, Games, Made-Up Charts, Horoscopes & Astrology,
++/* The smaller white row under the main menu: Maps, Games, Made-Up Charts, Frock Watch, Horoscopes,
+    then the social icons. The markup is in partials/navigation.hbs, which also says how to move an
+    item between the rows in Ghost. The events and games sites wear a copy of this (tools/menu.js in
+    the GitHub repo tbi-events-frontend), so a change to the look has to be made there too.
+--- round107/assets/tbi/tbi-site.js
++++ round108/assets/tbi/tbi-site.js
+@@ -1599,7 +1599,8 @@
+ 
+      SIGNED-IN READERS get their own list of newsletters, with Los Angeles on top, instead of the sign-up window.
+ 
+-   A page is Los Angeles when its logo links to /la/, or when it was opened with "#la" on the end (About Us and the other
++   A page is Los Angeles when its logo links to /la/, when it has the Los Angeles night sky (the horoscopes section, whose
++   logo isn't a link; round 108), or when it was opened with "#la" on the end (About Us and the other
+    pages both cities share; see assets/la-header.js in the tbi-events-frontend repo). San Francisco pages stop at the first
+    line. The link to hand out is https://www.thebolditalic.com/la/#/portal/signup.
+    The events and games sites have their own footer and menu; those are in that same repo.
+@@ -1609,7 +1610,7 @@
+ (function () {
+   var d = document;
+   var shared = /(^| )tbi-la( |$)/.test(d.documentElement.className);   /* About Us and the like, opened from the Los Angeles side */
+-  if (!shared && !d.querySelector('#header .logo a[href$="/la/"]')) return;
++  if (!shared && !d.querySelector('#header .logo a[href$="/la/"], .hz-sky[data-city="la"]')) return;
+   if (!window.fetch || !window.Response || !window.URLSearchParams) return;
+ 
+   var SLUG = 'los-angeles', MAIN = 'default-newsletter', SIGNUP = '/la/#/portal/signup', PREFS = '#/portal/account/newsletters';

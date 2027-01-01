@@ -1,0 +1,38 @@
+{{!< default}}
+{{!--
+    Horoscopes, San Francisco (2026-12-31, round 108; until then the plain list of astrology stories, round 69). Ghost uses
+    this file automatically for /tag/astrology/, which "Horoscopes" in the San Francisco menu opens. The tag itself is still
+    named Astrology, because the older stories are filed under it.
+
+    The page is partials/tbi/hz-home.hbs, which has the notes; what is San Francisco's own is handed to it here. Los Angeles
+    has the same page at /la-astrology/ (page-la-astrology.hbs), so change both.
+
+    From the archive, in this order: astrology stories published in 2027 and later (they go first by themselves), the 2013
+    story that gave every sign its neighborhood, the ones picked for the page, then every other story tagged Astrology,
+    which wait behind "More from the archive". Horoscopes and Los Angeles stories are left out. To pick another story, add
+    its address to "picks" and to the list at the end of "rest".
+
+    /tag/astrology/page/2/ and up still exist, because Ghost makes them. They show that page's stories under the same header.
+    To undo: activate round 107.
+--}}
+{{#match pagination.page ">" 1}}
+<main id="archives" class="main hz-older tbi-archive-card">
+    <div class="grid-container grid-medium"><div class="tag-description epcl-flex no-image"><div class="left epcl-flex"><h1 class="title usmall fw-normal no-margin"><span class="title large no-margin">From the archive</span><span class="hz-sub">San Francisco horoscopes, page {{pagination.page}}</span></h1></div><div class="right"><p><a href="{{@site.url}}/tag/astrology/">Back to San Francisco horoscopes</a></p></div><div class="clear"></div></div></div>
+    {{#get "posts" filter="tag:astrology+tag:-[hash-la,los-angeles]" limit=@config.posts_per_page page=pagination.page include="tags,authors"}}
+        {{> home-blocks/grid-posts}}
+    {{/get}}
+</main>
+{{else}}
+{{> "tbi/hz-home" city="sf" name="San Francisco"
+    daily="tag:hash-daily-horoscope+tag:-hash-la+published_at:>now-25h"
+    weekly="slug:your-san-francisco-horoscope"
+    weekpost="title:~^'Your San Francisco horoscope, '+published_at:>now-167h"
+    list="slug:san-francisco-horoscopes"
+    fresh="tag:astrology+tag:-[horoscopes,hash-la,los-angeles,hash-hidden]+published_at:>'2026-12-31'"
+    first="slug:san-francisco-neighborhoods-through-the-zodiac-the-bold-italic-san-francisco"
+    picks="slug:[choose-the-best-bay-area-takeout-based-on-your-zodiac-sign,no-your-astrological-sign-isnt-why-you-re-garbage,ranking-san-francisco-s-top-psychics-the-bold-italic-san-francisco,tbis-5-best-apothecaries-for-bay-area-witches,i-went-to-a-bunch-of-psychics-and-got-the-best-advice-from-a-machine,star-struck,my-feminist-tarot-reading-by-sfs-wandering-witch,how-your-favorite-sf-taqueria-predicts-absolutely-everything-about-you]"
+    rest="tag:astrology+tag:-[horoscopes,hash-la,los-angeles,hash-hidden]+published_at:<='2026-12-31'+slug:-[san-francisco-neighborhoods-through-the-zodiac-the-bold-italic-san-francisco,choose-the-best-bay-area-takeout-based-on-your-zodiac-sign,no-your-astrological-sign-isnt-why-you-re-garbage,ranking-san-francisco-s-top-psychics-the-bold-italic-san-francisco,tbis-5-best-apothecaries-for-bay-area-witches,i-went-to-a-bunch-of-psychics-and-got-the-best-advice-from-a-machine,star-struck,my-feminist-tarot-reading-by-sfs-wandering-witch,how-your-favorite-sf-taqueria-predicts-absolutely-everything-about-you]"
+    cards="9"
+    sub="Psychics, witches and one taqueria, going back to 2009"
+    words="The stars have opinions about your life in San Francisco. Find out what your sign should order tonight, and see what your taqueria already knows about you."}}
+{{/match}}

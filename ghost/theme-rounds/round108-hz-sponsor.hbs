@@ -1,0 +1,10 @@
+{{!-- TBI: the horoscopes section, a sponsor's line: "Presented by" and a logo or a name (2026-12-31, round 108).
+      Nothing shows until there is a sponsor. To put one on, in Ghost open Tags, Internal tags, #horoscopes-sponsor:
+          Description     the sponsor's name. This is the switch: with nothing here, the line is off.
+          Tag image       the logo, if there is one (at most 260 x 54 on the page; a transparent PNG twice that size is good)
+          Canonical URL   where it links, if anywhere (under Meta data)
+      It shows on both homes under today's card, and on every daily and weekly page above "Jump to your sign". To take it off,
+      clear the description. For one city only, use #horoscopes-sponsor-sf or #horoscopes-sponsor-la the same way.
+      Ghost only finds a tag that is on something, so these are on the page /la-astrology/ (or wherever they were put); leave
+      them there. waiting=true: tbi-daily.js moves the line into the story once the row of days is drawn. --}}
+{{#get "tags" filter="slug:[hash-horoscopes-sponsor,hash-horoscopes-sponsor-sf,hash-horoscopes-sponsor-la]" limit="3" as |s|}}{{#foreach s visibility="all"}}{{#if description}}{{#match slug (concat "hash-horoscopes-sponsor-" ../../city)}}{{> "tbi/hz-sponsor-line" waiting=../../waiting}}{{else match slug "hash-horoscopes-sponsor"}}{{> "tbi/hz-sponsor-line" waiting=../../waiting}}{{/match}}{{/if}}{{/foreach}}{{/get}}
