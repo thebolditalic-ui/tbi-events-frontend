@@ -338,10 +338,10 @@ The debugger also takes a bare picture address, which is the quickest test of a 
      the pages themselves; the next run overwrites it.
 - **Los Angeles:** every item goes to its Los Angeles version. Get Our Newsletter opens the Los Angeles sign-up (see "The Los
   Angeles email list"). Made-Up Charts goes to `/la-made-up-charts/` and Horoscopes to
-  `/la-astrology/`. Those are two Ghost pages with the hidden tag `#la`, each with a template of its own. Made-Up Charts lists the
+  `/horoscopes/la/`, which draws the Ghost page `/la-astrology/`. Both are Ghost pages with the hidden tag `#la`, each with a template of its own. Made-Up Charts lists the
   Los Angeles stories first and then the rest, like `/la-lgbtq/`, and its canonical address is the San Francisco tag page, so Google
-  sees one list. `/la-astrology/` was the same until 2026-12-31. Now it is the Los Angeles horoscopes' own home, so it stands on its
-  own address; don't point it back at `/tag/astrology/`. A new item with a Los Angeles version needs a line in four places: `partials/tbi/menu-item.hbs` with
+  sees one list. The Los Angeles horoscopes were the same until 2026-12-31. Now they have their own home, so it stands on its
+  own address; don't point it back at San Francisco's. A new item with a Los Angeles version needs a line in four places: `partials/tbi/menu-item.hbs` with
   `editions.hbs` and `edition-la.hbs` in the theme, `SWAPS` in `tools/build-la.js`, and `MENU` in the four games pages.
 - **An item for San Francisco only (Frock Watch is the first)** has to be kept out of Los Angeles in four places: its own part in
   `partials/tbi/editions.hbs` that prints nothing on Los Angeles pages, two empty `SWAPS` lines in `tools/build-la.js`, the
@@ -352,9 +352,9 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   renames an item, raise the number in `KEEP` in `assets/la-header.js`, or someone in the middle of a visit sees the old one.
 - **The slide-out menu closes itself** when the window gets wide enough for the full menu. Left open, it used to keep the page
   pushed over and dimmed.
-- **Horoscopes opens the horoscopes section** (see "Horoscopes, a section of its own" below), at the Astrology tag's address,
-  `/tag/astrology/`. The tag is still named Astrology, and older astrology stories are filed under it. To point the item somewhere
-  else, change the link in both copies above, and the old address in the "menu: Horoscopes" line of `tools/build-la.js` to match.
+- **Horoscopes opens the horoscopes section** (see "Horoscopes, a section of its own" below) at `/horoscopes/`, and at
+  `/horoscopes/la/` on Los Angeles pages. Until 5 p.m. on 2026-12-31 it was `/tag/astrology/`, which forwards there now. The tag is
+  still named Astrology, and older astrology stories are filed under it. To point the item somewhere else, change the link in both copies above, and the old address in the "menu: Horoscopes" line of `tools/build-la.js` to match.
 - **Each city's horoscopes stay on that city's page** (since 2026-12-26, theme round 69).
 - **The search button at the top right (since 2026-12-26)** is on every page in copy 2 as well. It is the main site's: same circle,
   same spot at every width, same pop-up, which is Ghost's own search. So it finds stories, writers and tags, not event
@@ -400,36 +400,58 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 ## Horoscopes, a section of its own (since 2026-12-31)
 
 - **What it is:** a room inside each city, like Games. Saul approved a mockup that day and had it built. San Francisco's home is
-  `/tag/astrology/`, Los Angeles's is `/la-astrology/`. The homes, the daily horoscopes and the weekly ones share a night-sky
+  `/horoscopes/`, Los Angeles's is `/horoscopes/la/` (see "The addresses" below). The homes, the daily horoscopes and the weekly ones share a night-sky
   header with the city's skyline, clouds along the top of the white menu bar, and "San Francisco | Los Angeles" under it, which
-  goes to the same kind of page (and the same day) for the other city. The two-line logo is a picture, not a link, because he
-  asked for that. Older astrology stories and both city homepages keep the normal header.
+  goes to the same kind of page (and the same day) for the other city. On the two
+  homes the two-line logo isn't a link. Everywhere else in the section it goes back to that city's home. Both are his. Older astrology stories and both city homepages keep the normal header.
 - **What's on a home:** today's card, the days that can be read, 12 signs with today's one-liners, a birthday strip, the week's
   column with the planet map and the email box, and the archive. With no daily up (before January 1, or after the last one), the
   week's column takes the big card and the signs, and the row of days and the birthday strip go away by themselves.
+- **The addresses (Saul, 2026-12-31, rounds 110 and 111)** are made by two files in Ghost, not by the theme: Settings, Advanced,
+  Labs, Routes and Redirects. Four entries in the routes file draw `/horoscopes/` (the tag Astrology with `tag-astrology.hbs`),
+  `/horoscopes/la/` (the page `la-astrology` with its template), `/horoscopes/methodology/` and `/horoscopes/la/methodology/`.
+  The first two lines under `301:` in the redirects file send `/tag/astrology/` and `/la-astrology/` to the new homes, page
+  numbers and all. **To change either file, download the one that is live and edit that.** Uploading an older copy takes the
+  horoscopes and the menu link down, or loses some of the redirects file's 10,600 lines. A template has to be in the live theme
+  before the routes file can name it. Both files as they were before that evening are in the private storage bucket `assets`,
+  folder `theme-backups` (`ghost-routes-before-2026-12-31.yaml`, `ghost-redirects-before-2026-12-31.yaml`).
+- **The line about AI** is on every horoscope page, right after "You can become a paid subscriber. Or donate. Or learn more about
+  us.", and at the foot of the homes. The words are Saul's. On the site they are in one place, `partials/tbi/hz-ai.hbs`. The
+  Monday emails get the same line from the Supabase function `horoscope-daily` (`page.ts`), so change both.
+- **The methodology page** (`/horoscopes/methodology/`, and with Los Angeles first at `/horoscopes/la/methodology/`) is where
+  that line's "horoscope methodology" goes. Like a day that isn't up yet, its words are in Supabase and the theme draws them
+  (`partials/tbi/hz-page.hbs`). How to edit them is in `claude_runbook`, row `horoscopes_section`. It answers as a real page
+  because every horoscope links to it, and asks search engines to leave it out. For half an hour it was a page on the events
+  site; `/horoscope-methodology` and `/la/horoscope-methodology` forward from there (`vercel.json`).
 - **Nobody fills it in.** Ghost prints the newest daily and the weekly page; a short script picks the one-liners, the first lines
   and the map out of those stories' own text, so an edit in Ghost shows up here too. Just after midnight, before the day's story is
   up, it reads the day from the same public files as the look-ahead pages. A day that isn't up is a button, never a link.
 - **Where it lives:** theme round 108 (`edger-7-round108-horoscopes-section`, built on round 107) and round 109
-  (`edger-7-round109-horoscopes-days`: a day that has gone by never shows in the row of days, even if the hourly timer stops).
+  (`edger-7-round109-horoscopes-days`: a day that has gone by never shows in the row of days, even if the hourly timer stops),
+  round 110 (`edger-7-round110-horoscopes-address`: the new addresses and the line about AI) and round 111
+  (`edger-7-round111-horoscopes-methodology`: the methodology page, and the logo's link).
   `partials/tbi/hz.hbs` decides which pages are in the section, by address, and its notes say what each of the other `hz-*` files
-  does. The look is `assets/tbi/tbi-hz.css`, the pictures `assets/tbi/hz/`. Copies are in `ghost/theme-rounds/round108-*` and
-  `round109-*`; `round108-shared-files.diff` has every line that changed in files the whole site uses.
+  does. The look is `assets/tbi/tbi-hz.css`, the pictures `assets/tbi/hz/`. Copies are in `ghost/theme-rounds/`: the
+  files as they are now are `round111-*`, and `round108-shared-files.diff`, `round110-changes.diff` and `round111-changes.diff`
+  have every line that changed.
 - **A sponsor:** in Ghost, Tags, Internal tags, `#horoscopes-sponsor`. Put the sponsor's name in Description and the line "Presented
   by" shows on both homes and on every daily and weekly page. Tag image is the logo, Canonical URL the link. Clear the
   description to take it off. For one city, use `#horoscopes-sponsor-sf` or `#horoscopes-sponsor-la` the same way. Ghost only
   finds a tag that is on something, so the tag sits on the page `/la-astrology/`; leave it there.
 - **In Ghost:** the Astrology tag's search title and the page `/la-astrology/` were changed the same day (title "Horoscopes", search
   title "Los Angeles Horoscopes for All 12 Signs - The Bold Italic", no canonical address). Each has a picture for shared links.
-- **Los Angeles pages in this section** have no logo link for the site header code to go by, so the theme loads
-  `assets/la-header.js` itself there, and `tbi-site.js` §19 knows them by their night sky.
+- **Los Angeles pages in this section** have no logo link to `/la/` for the site header code to go by, so the theme loads
+  `assets/la-header.js` itself there, and `tbi-site.js` §19 knows them by their night sky. `la-header.js` leaves a logo marked
+  `hz-logo` alone.
 - **Ads:** the homes have none in the page, like the other section pages, because Mediavine's spots go inside a story's text. The
   daily and weekly pages have them as before.
 - **To check it:** `node tools/check-horoscopes.mjs` clicks through both cities on a computer and a phone. It blocks both visitor
   counters. Any other test on a live page has to do the same (`claude_runbook`, row `test_browsers`).
-- **To undo:** activate `edger-7-round107-frock-watch-edits`. In Ghost, Navigation, the item can stay as it is. The `/la-astrology/`
-  page would need its canonical address back (`https://www.thebolditalic.com/tag/astrology/`). Zips of rounds 107 and 109 and the
-  art's source files are in the private storage bucket `assets`, folder `theme-backups`.
+- **To undo all of it, in this order:** point Horoscopes back at `/tag/astrology/` in Ghost's Navigation and in the menu tools here
+  and for the games site; take the two lines out of the live redirects file and the four entries out of the live routes file;
+  activate `edger-7-round107-frock-watch-edits`; give the page `/la-astrology/` its canonical address back
+  (`https://www.thebolditalic.com/tag/astrology/`). Zips of rounds 107 and 109 and the art's source files are in the private
+  storage bucket `assets`, folder `theme-backups`, and Ghost still has every round installed.
 - How the daily and weekly horoscopes themselves work is in `claude_runbook`, rows `daily_horoscopes_plan` and
   `standing_horoscope_page`; this section is in `horoscopes_section`.
 
@@ -693,7 +715,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2026-12-31, 4:45 p.m., the live theme is `edger-7-round109-horoscopes-days`.** Rounds 108 and 109 are the horoscopes
+- **As of 2026-12-31, 5:41 p.m., the live theme is `edger-7-round111-horoscopes-methodology`.** Rounds 108 to 111 are the horoscopes
   section; see "Horoscopes, a section of its own" above. Rounds 105 to 107 are Frock Watch; see "Frock Watch" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
   written up here.
 - **On 2026-12-26, 11 p.m., it was `edger-7-round83-la-sign-up`.** Rounds 82 and 83 are the Los Angeles sign-up; see

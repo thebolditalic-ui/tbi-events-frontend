@@ -1,0 +1,296 @@
+diff -ruN round109/assets/tbi/tbi-daily.js round110/assets/tbi/tbi-daily.js
+--- round109/assets/tbi/tbi-daily.js
++++ round110/assets/tbi/tbi-daily.js
+@@ -127,6 +127,7 @@
+       d.title = j.seo; title.textContent = j.title; when.textContent = j.publishes;
+       if (j.photo) { fig.querySelector('.featured-image-caption').innerHTML = j.photo.caption; img.alt = j.photo.alt; img.src = j.photo.url; } else fig.parentNode.removeChild(fig);
+       text.innerHTML = j.html;
++      var ai = d.getElementById('hz-ai-line'); if (ai) text.appendChild(ai.content.cloneNode(true));   // the line about AI that ends every horoscope (partials/tbi/hz-ai.hbs)
+       var first = text.querySelector('p'); if (first) first.className = 'has-dropcap';
+       art.classList.remove('tbi-hd-loading'); art.removeAttribute('aria-busy');
+       cards(); tidy(); tie(); strip(day.city, day);
+diff -ruN round109/assets/tbi/tbi-hz.css round110/assets/tbi/tbi-hz.css
+--- round109/assets/tbi/tbi-hz.css
++++ round110/assets/tbi/tbi-hz.css
+@@ -1,7 +1,7 @@
+ /* ============================================================
+    TBI: the horoscopes section, San Francisco and Los Angeles (2026-12-31, round 108)
+    ============================================================
+-   Loaded only on the section's own pages: the two homes (/tag/astrology/ and /la-astrology/), the daily horoscopes, days
++   Loaded only on the section's own pages: the two homes (/horoscopes/ and /horoscopes/la/), the daily horoscopes, days
+    readers can look ahead to, and the weekly columns. partials/tbi/hz.hbs decides which pages those are, by their address,
+    and has the notes on how the section fits together. Older astrology stories keep their city's normal header.
+ 
+@@ -135,6 +135,11 @@
+ .tbi-hz #archives.hz-older > .content { margin-top: 56px; }
+ .hz-older .tag-description .right a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+ .hz-older .hz-more { margin: 40px 0 0; text-align: center; }
++/* The line about AI, at the foot of a home (partials/tbi/hz-ai.hbs). On dailies and weeklies it is part of the story's text. */
++.hz-ai-foot { width: calc(100% - 40px); max-width: 680px; margin: 48px auto 0; padding: 22px 0 0; border-top: 1px solid #e3d8c3; text-align: center; }
++.hz-ai-foot .hz-ai { margin: 0; font: 400 17px/1.6 Georgia, "Times New Roman", serif; color: #5b5346; text-wrap: balance; }
++.hz-ai-foot .hz-ai a { color: #1E1B1B; text-decoration: underline; text-underline-offset: 3px; }
++.hz-ai-foot .hz-ai a:hover { color: #8a5a00; }
+ /* Nine show in San Francisco and six in Los Angeles (even rows either way), six on a phone, until "More from the archive". */
+ .hz-cut.hz-cut-9 article:nth-of-type(n+10), .hz-cut.hz-cut-6 article:nth-of-type(n+7) { display: none !important; }
+ @media (min-width: 768px) and (max-width: 1023px) { .hz-cut.hz-cut-9 article:nth-of-type(n+9) { display: none !important; } }
+diff -ruN round109/default-post.hbs round110/default-post.hbs
+--- round109/default-post.hbs
++++ round110/default-post.hbs
+@@ -28,6 +28,8 @@
+                         {{> "single/toc"}}
+                         <div class="text border-effect main-content">                
+                             {{content}}
++                            {{!-- TBI (2026-12-31, round 110): the line about AI, on horoscopes only. Notes: partials/tbi/hz-ai.hbs. --}}
++                            {{#has tag="Horoscopes"}}{{#match slug "~$" "-email"}}{{else}}{{#has tag="#la, Los Angeles"}}{{> "tbi/hz-ai" city="la"}}{{else}}{{> "tbi/hz-ai" city="sf"}}{{/has}}{{/match}}{{/has}}
+                         </div>
+                         {{!-- TBI (2026-12-31, round 105): Frock Watch. On stories with that tag, marks where the fashion starts and,
+                               for a reader coming from the Frock Watch page, adds the note at the top. The notes and the list of
+diff -ruN round109/page-la-astrology.hbs round110/page-la-astrology.hbs
+--- round109/page-la-astrology.hbs
++++ round110/page-la-astrology.hbs
+@@ -1,9 +1,9 @@
+ {{!< default}}
+ {{!--
+-    Horoscopes, Los Angeles (2026-12-31, round 108; until then a list of astrology stories, 2026-12-26). Ghost uses this file
+-    automatically for the page whose URL is /la-astrology/, which "Horoscopes" in the Los Angeles menu opens
+-    (partials/tbi/edition-la.hbs, part "nav-astrology"). It is the Los Angeles twin of /tag/astrology/ (tag-astrology.hbs),
+-    so change both.
++    Horoscopes, Los Angeles (2026-12-31, round 108; until then a list of astrology stories, 2026-12-26). It is at
++    /horoscopes/la/, which "Horoscopes" in the Los Angeles menu opens (partials/tbi/edition-la.hbs, part "nav-astrology"): a
++    line in Ghost's routes file shows the page la-astrology there (round 110), and /la-astrology/ forwards to it. It is the Los
++    Angeles twin of /horoscopes/ (tag-astrology.hbs), so change both.
+ 
+     The page is partials/tbi/hz-home.hbs, which has the notes; what is Los Angeles' own is handed to it here. The page itself
+     carries the hidden #la tag, which gives it the Los Angeles menu. Its text in Ghost isn't shown; its title and description
+diff -ruN round109/partials/tbi/daily-ahead.hbs round110/partials/tbi/daily-ahead.hbs
+--- round109/partials/tbi/daily-ahead.hbs
++++ round110/partials/tbi/daily-ahead.hbs
+@@ -102,6 +102,7 @@
+                         </section>
+         
+                     </article>
++                    <template id="hz-ai-line">{{> "tbi/hz-ai" city=city}}</template>
+         
+                 </div>
+         
+diff -ruN round109/partials/tbi/edition-home-la.hbs round110/partials/tbi/edition-home-la.hbs
+--- round109/partials/tbi/edition-home-la.hbs
++++ round110/partials/tbi/edition-home-la.hbs
+@@ -182,7 +182,7 @@
+                 try { return roundupIsOver(h && h.textContent, a.getAttribute('data-tbi-pub')); } catch (e) { return false; } }
+ 
+             /* The weekly horoscopes ("Your Los Angeles horoscope, Jan. 4 to 10, ...") are never in the Featured view
+-               (Saul, 2026-12-26). Since 2026-12-28 The latest leaves them out too, by the tag "horoscopes" in the lookups above. They live on /la-astrology/. Read from the headline, like the
++               (Saul, 2026-12-26). Since 2026-12-28 The latest leaves them out too, by the tag "horoscopes" in the lookups above. They live on /horoscopes/la/. Read from the headline, like the
+                roundup rule above. Under Los Angeles stories, tbi-site.js §12 and tbi/read-next.hbs leave them out by
+                their tag, Horoscopes. */
+             function isHoroscope(a) { var h = a.querySelector('h2.main-title a');
+diff -ruN round109/partials/tbi/edition-la.hbs round110/partials/tbi/edition-la.hbs
+--- round109/partials/tbi/edition-la.hbs
++++ round110/partials/tbi/edition-la.hbs
+@@ -154,15 +154,7 @@
+     {{/get}}
+ {{/match}}
+ {{#match part "nav-astrology"}}
+-    {{!-- The page at /la-astrology/ (template: page-la-astrology.hbs, 2026-12-26). It keeps the name the item has in
+-          Ghost's Navigation. Same fallbacks as "nav-love": no page, or a failed lookup, prints the normal item. --}}
+-    {{#get "pages" filter="slug:la-astrology" limit="1" as |astro|}}
+-        {{#foreach astro visibility="all"}}
+-            <li class=" nav-{{../../li_slug}}"><a href="{{url absolute="true"}}">{{../../li_label}}</a></li>
+-        {{else}}
+-            <li class=" nav-{{../li_slug}}{{#if ../li_current}} current-menu-item{{/if}}"><a href="{{../li_url}}">{{../li_label}}</a></li>
+-        {{/foreach}}
+-    {{else}}
+-        <li class=" nav-{{li_slug}}{{#if li_current}} current-menu-item{{/if}}"><a href="{{li_url}}">{{li_label}}</a></li>
+-    {{/get}}
++    {{!-- The Los Angeles horoscopes, at /horoscopes/la/ since round 110 (2026-12-31). The address comes from Ghost's routes file;
++          the page behind it is still called la-astrology in Ghost. It keeps the name the item has in Ghost's Navigation. --}}
++    <li class=" nav-{{li_slug}}"><a href="{{@site.url}}/horoscopes/la/">{{li_label}}</a></li>
+ {{/match}}
+diff -ruN round109/partials/tbi/editions.hbs round110/partials/tbi/editions.hbs
+--- round109/partials/tbi/editions.hbs
++++ round110/partials/tbi/editions.hbs
+@@ -524,7 +524,7 @@
+     {{/is}}
+ {{/match}}
+ {{#match part "nav-astrology"}}
+-    {{!-- One menu item: "Horoscopes" (2026-12-26; "Horoscopes & Astrology" until 2026-12-31). Los Angeles pages link it to /la-astrology/. Same test as "nav-love" above. --}}
++    {{!-- One menu item: "Horoscopes" (2026-12-26; "Horoscopes & Astrology" until 2026-12-31). Los Angeles pages link it to /horoscopes/la/. Same test as "nav-love" above. --}}
+     {{#is "post, page"}}
+         {{#post}}
+             {{#has tag="#la, Los Angeles"}}
+diff -ruN round109/partials/tbi/horoscope-standing-empty.hbs round110/partials/tbi/horoscope-standing-empty.hbs
+--- round109/partials/tbi/horoscope-standing-empty.hbs
++++ round110/partials/tbi/horoscope-standing-empty.hbs
+@@ -2,7 +2,7 @@
+       Called from page-your-san-francisco-horoscope.hbs with "earlier", the Ghost filter for the older horoscopes,
+       whose links go under the note. The link is the 2013 story that gave each sign its neighborhood.
+       Since round 70 also called from page-your-los-angeles-horoscope.hbs, with city="la" as well: that page has its
+-      own headline, and its link goes to /la-astrology/, which lists every astrology story. --}}
++      own headline, and its link goes to /horoscopes/la/, which has every astrology story. --}}
+ <article class="main-article post tbi-standing-empty" data-tbi-standing="empty">
+ 
+     <header>
+@@ -16,7 +16,7 @@
+     <section class="post-content">
+         <div class="text border-effect main-content">
+             {{#match city "la"}}
+-            <p>This week’s horoscope isn’t up yet. While you wait, here’s <a href="{{@site.url}}/la-astrology/">everything else we’ve written about the stars</a>.</p>
++            <p>This week’s horoscope isn’t up yet. While you wait, here’s <a href="{{@site.url}}/horoscopes/la/">everything else we’ve written about the stars</a>.</p>
+             {{else}}
+             <p>This week’s horoscope isn’t up yet. While you wait, find out <a href="{{@site.url}}/san-francisco-neighborhoods-through-the-zodiac-the-bold-italic-san-francisco/">which San Francisco neighborhood goes with your sign</a>.</p>
+             {{/match}}
+diff -ruN round109/partials/tbi/horoscope-week.hbs round110/partials/tbi/horoscope-week.hbs
+--- round109/partials/tbi/horoscope-week.hbs
++++ round110/partials/tbi/horoscope-week.hbs
+@@ -38,6 +38,7 @@
+     <section class="post-content">
+         <div class="text border-effect main-content">
+             {{content}}
++            {{> "tbi/hz-ai" city=../city}}
+         </div>
+         {{#match ../city "la"}}
+             {{#get "posts" filter="tag:hash-daily-horoscope+tag:hash-la" order="published_at desc" limit="1" fields="id,title,slug"}}{{#foreach posts}}<p class="tbi-hd-latest">Day by day: <a href="{{@site.url}}/{{slug}}/">{{title}}</a></p>{{/foreach}}{{/get}}
+diff -ruN round109/partials/tbi/hz-ai.hbs round110/partials/tbi/hz-ai.hbs
+--- round109/partials/tbi/hz-ai.hbs
++++ round110/partials/tbi/hz-ai.hbs
+@@ -0,0 +1,10 @@
++{{!-- TBI: the line about AI on every horoscope page (Saul, Dec. 31, 2026, round 110). The words are his. This is the one place to
++      change them. It comes right after "You can become a paid subscriber. Or donate. Or learn more about us." on
++        every daily and weekly horoscope                  default-post.hbs, tbi/horoscope-week.hbs, tbi/roundup-standing-story.hbs
++        a day that isn't up as a story yet                tbi/daily-ahead.hbs (assets/tbi/tbi-daily.js puts it in place)
++      and at the foot of the two homes                    tbi/hz-home.hbs
++      The Monday emails carry the same line, from the Supabase function horoscope-daily, so the "view in browser" page of an email
++      (its address ends in -email) doesn't get a second one from here.
++      city="la" links to the Los Angeles copies. How the horoscopes are made is a page on the events site, in the GitHub repo
++      tbi-events-frontend: horoscope-methodology.html. --}}
++<p class="hz-ai"><em>AI assists in our horoscope production. Learn more about our </em><a href="https://events.thebolditalic.com/{{#match city "la"}}la/{{/match}}horoscope-methodology"><em>horoscope methodology</em></a><em>, and read The Bold Italic’s </em><a href="{{@site.url}}/the-bold-italic-ai-disclosures/{{#match city "la"}}#la{{/match}}"><em>AI disclosures</em></a><em>.</em></p>
+diff -ruN round109/partials/tbi/hz-home.hbs round110/partials/tbi/hz-home.hbs
+--- round109/partials/tbi/hz-home.hbs
++++ round110/partials/tbi/hz-home.hbs
+@@ -195,6 +195,7 @@
+ </div>
+ <p class="hz-more" hidden><button type="button" class="hz-btn">More from the archive</button></p>
+ </div>
++<div class="hz-ai-foot">{{> "tbi/hz-ai" city=city}}</div>
+ <script>
+ (function () {
+   var box = document.getElementById('archives'), more = box.querySelector('.hz-more'), n = box.querySelectorAll('article').length;
+diff -ruN round109/partials/tbi/hz-part.hbs round110/partials/tbi/hz-part.hbs
+--- round109/partials/tbi/hz-part.hbs
++++ round110/partials/tbi/hz-part.hbs
+@@ -26,7 +26,7 @@
+ {{~#match part "logo"}}<div class="logo hz-logo"><span role="img" aria-label="The Bold Italic Horoscopes" style="background-image: url('{{asset "tbi/hz/logo.webp"}}')"></span></div>
+ {{/match}}
+ {{~#match part "switch"}}
+-<nav class="hz-switch" aria-label="Which city">{{#match city "la"}}<a href="{{@site.url}}{{#match kind "week"}}/your-san-francisco-horoscope/{{else}}/tag/astrology/{{/match}}">San Francisco</a><i></i><b aria-current="true">Los Angeles</b>{{else}}<b aria-current="true">San Francisco</b><i></i><a href="{{@site.url}}{{#match kind "week"}}/your-los-angeles-horoscope/{{else}}/la-astrology/{{/match}}">Los Angeles</a>{{/match}}</nav>
++<nav class="hz-switch" aria-label="Which city">{{#match city "la"}}<a href="{{@site.url}}{{#match kind "week"}}/your-san-francisco-horoscope/{{else}}/horoscopes/{{/match}}">San Francisco</a><i></i><b aria-current="true">Los Angeles</b>{{else}}<b aria-current="true">San Francisco</b><i></i><a href="{{@site.url}}{{#match kind "week"}}/your-los-angeles-horoscope/{{else}}/horoscopes/la/{{/match}}">Los Angeles</a>{{/match}}</nav>
+ {{#match kind "day"}}
+ <script>
+ /* On a daily, the switch goes to the same day in the other city. The other city's story may not be up yet (Los Angeles goes up
+diff -ruN round109/partials/tbi/hz-sponsor.hbs round110/partials/tbi/hz-sponsor.hbs
+--- round109/partials/tbi/hz-sponsor.hbs
++++ round110/partials/tbi/hz-sponsor.hbs
+@@ -5,6 +5,6 @@
+           Canonical URL   where it links, if anywhere (under Meta data)
+       It shows on both homes under today's card, and on every daily and weekly page above "Jump to your sign". To take it off,
+       clear the description. For one city only, use #horoscopes-sponsor-sf or #horoscopes-sponsor-la the same way.
+-      Ghost only finds a tag that is on something, so these are on the page /la-astrology/ (or wherever they were put); leave
++      Ghost only finds a tag that is on something, so these are on the page la-astrology (or wherever they were put); leave
+       them there. waiting=true: tbi-daily.js moves the line into the story once the row of days is drawn. --}}
+ {{#get "tags" filter="slug:[hash-horoscopes-sponsor,hash-horoscopes-sponsor-sf,hash-horoscopes-sponsor-la]" limit="3" as |s|}}{{#foreach s visibility="all"}}{{#if description}}{{#match slug (concat "hash-horoscopes-sponsor-" ../../city)}}{{> "tbi/hz-sponsor-line" waiting=../../waiting}}{{else match slug "hash-horoscopes-sponsor"}}{{> "tbi/hz-sponsor-line" waiting=../../waiting}}{{/match}}{{/if}}{{/foreach}}{{/get}}
+diff -ruN round109/partials/tbi/hz.hbs round110/partials/tbi/hz.hbs
+--- round109/partials/tbi/hz.hbs
++++ round110/partials/tbi/hz.hbs
+@@ -4,11 +4,17 @@
+     A room inside each city, like Games: the city's own menu, a night-sky header with a logo that isn't a link, and
+     "San Francisco | Los Angeles" under it. The menu item is called Horoscopes. These pages are in it:
+ 
+-        San Francisco   /tag/astrology/                    the home (tag-astrology.hbs)
++        San Francisco   /horoscopes/                       the home (tag-astrology.hbs)
+                         /your-san-francisco-horoscope-...  every daily, up or not yet (post.hbs, tbi/daily-ahead.hbs)
+                         /your-san-francisco-horoscope/     the weekly column (its page file)
+                         /san-francisco-horoscope-...       the one week that was published as a story, Dec. 28 to Jan. 3
+-        Los Angeles     /la-astrology/, /your-los-angeles-horoscope..., /los-angeles-horoscope-...
++        Los Angeles     /horoscopes/la/ (page-la-astrology.hbs), /your-los-angeles-horoscope..., /los-angeles-horoscope-...
++
++    The two homes have addresses of their own since round 110 (Saul, Dec. 31: "thebolditalic.com/horoscopes" and
++    "/horoscopes/la"). Ghost's routes file makes them (Settings, Labs, Routes): /horoscopes/ shows the tag Astrology and
++    /horoscopes/la/ shows the page la-astrology. Two lines in Ghost's redirects file forward /tag/astrology/ and
++    /la-astrology/ there. If a routes file without the two addresses is ever uploaded, the homes stop working and so does the
++    menu link, so always start from the routes file that is live.
+ 
+     Everything else, older astrology stories included, keeps its city's normal header. This file is the one place that says
+     which page is which. It goes by the address, so it also works on a day that isn't up yet, where Ghost has no story to ask.
+@@ -23,7 +29,9 @@
+     What each prints is in tbi/hz-part.hbs, and for every other page in tbi/hz-none.hbs. The homes are drawn by tbi/hz-home.hbs, looks in assets/tbi/tbi-hz.css.
+     To undo: activate round 107.
+ --}}
+-{{~#match relativeUrl "~^" "/tag/astrology/"}}{{> "tbi/hz-part" city="sf" kind="home"}}
++{{~#match relativeUrl "~^" "/horoscopes/la/"}}{{> "tbi/hz-part" city="la" kind="home"}}
++{{~else match relativeUrl "~^" "/horoscopes/"}}{{> "tbi/hz-part" city="sf" kind="home"}}
++{{~else match relativeUrl "~^" "/tag/astrology/"}}{{> "tbi/hz-part" city="sf" kind="home"}}
+ {{~else match relativeUrl "~^" "/your-san-francisco-horoscope-"}}{{> "tbi/hz-part" city="sf" kind="day"}}
+ {{~else match relativeUrl "~^" "/your-san-francisco-horoscope/"}}{{> "tbi/hz-part" city="sf" kind="week"}}
+ {{~else match relativeUrl "~^" "/san-francisco-horoscope-"}}{{> "tbi/hz-part" city="sf" kind="week"}}
+diff -ruN round109/partials/tbi/menu-item.hbs round110/partials/tbi/menu-item.hbs
+--- round109/partials/tbi/menu-item.hbs
++++ round110/partials/tbi/menu-item.hbs
+@@ -34,8 +34,11 @@
+ {{else match this.url "~" "/tag/frock-watch"}}
+     {{!-- "Frock Watch" is San Francisco only: Los Angeles pages leave it out. --}}
+     {{> "tbi/editions" @root part="nav-frock" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
++{{else match this.url "~" "/horoscopes"}}
++    {{!-- Los Angeles: "Horoscopes" goes to /horoscopes/la/. --}}
++    {{> "tbi/editions" @root part="nav-astrology" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
+ {{else match this.url "~" "/tag/astrology"}}
+-    {{!-- Los Angeles: "Horoscopes" goes to the page at /la-astrology/. --}}
++    {{!-- The same item under the address it had until 2026-12-31, which forwards to /horoscopes/. --}}
+     {{> "tbi/editions" @root part="nav-astrology" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
+ {{else match this.url "~" "san-francisco-horoscope"}}
+     {{!-- The same item, in case its link is ever pointed at the page that shows this week's horoscope. --}}
+diff -ruN round109/partials/tbi/roundup-standing-story.hbs round110/partials/tbi/roundup-standing-story.hbs
+--- round109/partials/tbi/roundup-standing-story.hbs
++++ round110/partials/tbi/roundup-standing-story.hbs
+@@ -47,6 +47,7 @@
+     <section class="post-content">
+         <div class="text border-effect main-content">
+             {{content}}
++            {{#has tag="Horoscopes"}}{{#has tag="#la, Los Angeles"}}{{> "tbi/hz-ai" city="la"}}{{else}}{{> "tbi/hz-ai" city="sf"}}{{/has}}{{/has}}
+         </div>
+         {{#get "posts" filter=earlier order="published_at desc" limit="6" fields="id,title,slug,published_at"}}
+             {{> "tbi/roundup-standing-earlier"}}
+diff -ruN round109/tag-astrology.hbs round110/tag-astrology.hbs
+--- round109/tag-astrology.hbs
++++ round110/tag-astrology.hbs
+@@ -1,23 +1,24 @@
+ {{!< default}}
+ {{!--
+-    Horoscopes, San Francisco (2026-12-31, round 108; until then the plain list of astrology stories, round 69). Ghost uses
+-    this file automatically for /tag/astrology/, which "Horoscopes" in the San Francisco menu opens. The tag itself is still
+-    named Astrology, because the older stories are filed under it.
++    Horoscopes, San Francisco (2026-12-31, round 108; until then the plain list of astrology stories, round 69). It is at
++    /horoscopes/, which "Horoscopes" in the San Francisco menu opens: a line in Ghost's routes file says so (round 110), and
++    /tag/astrology/ forwards there. The tag is still named Astrology, because the older stories are filed under it.
+ 
+     The page is partials/tbi/hz-home.hbs, which has the notes; what is San Francisco's own is handed to it here. Los Angeles
+-    has the same page at /la-astrology/ (page-la-astrology.hbs), so change both.
++    has the same page at /horoscopes/la/ (page-la-astrology.hbs), so change both.
+ 
+     From the archive, in this order: astrology stories published in 2027 and later (they go first by themselves), the 2013
+     story that gave every sign its neighborhood, the ones picked for the page, then every other story tagged Astrology,
+     which wait behind "More from the archive". Horoscopes and Los Angeles stories are left out. To pick another story, add
+     its address to "picks" and to the list at the end of "rest".
+ 
+-    /tag/astrology/page/2/ and up still exist, because Ghost makes them. They show that page's stories under the same header.
++    The old page had numbered pages (/tag/astrology/page/2/). They forward to /horoscopes/ too, by a line in Ghost's redirects
++    file. The first part below is only for the day somebody takes that line out.
+     To undo: activate round 107.
+ --}}
+ {{#match pagination.page ">" 1}}
+ <main id="archives" class="main hz-older tbi-archive-card">
+-    <div class="grid-container grid-medium"><div class="tag-description epcl-flex no-image"><div class="left epcl-flex"><h1 class="title usmall fw-normal no-margin"><span class="title large no-margin">From the archive</span><span class="hz-sub">San Francisco horoscopes, page {{pagination.page}}</span></h1></div><div class="right"><p><a href="{{@site.url}}/tag/astrology/">Back to San Francisco horoscopes</a></p></div><div class="clear"></div></div></div>
++    <div class="grid-container grid-medium"><div class="tag-description epcl-flex no-image"><div class="left epcl-flex"><h1 class="title usmall fw-normal no-margin"><span class="title large no-margin">From the archive</span><span class="hz-sub">San Francisco horoscopes, page {{pagination.page}}</span></h1></div><div class="right"><p><a href="{{@site.url}}/horoscopes/">Back to San Francisco horoscopes</a></p></div><div class="clear"></div></div></div>
+     {{#get "posts" filter="tag:astrology+tag:-[hash-la,los-angeles]" limit=@config.posts_per_page page=pagination.page include="tags,authors"}}
+         {{> home-blocks/grid-posts}}
+     {{/get}}

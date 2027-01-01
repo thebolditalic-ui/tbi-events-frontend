@@ -1,0 +1,9 @@
+{{!-- TBI: the line about AI on every horoscope page (Saul, Dec. 31, 2026, round 110). The words are his. This is the one place to
+      change them. It comes right after "You can become a paid subscriber. Or donate. Or learn more about us." on
+        every daily and weekly horoscope                  default-post.hbs, tbi/horoscope-week.hbs, tbi/roundup-standing-story.hbs
+        a day that isn't up as a story yet                tbi/daily-ahead.hbs (assets/tbi/tbi-daily.js puts it in place)
+      and at the foot of the two homes                    tbi/hz-home.hbs
+      The Monday emails carry the same line, from the Supabase function horoscope-daily, so the "view in browser" page of an email
+      (its address ends in -email) doesn't get a second one from here.
+      city="la" links to the Los Angeles copies. The page on how the horoscopes are made is tbi/hz-page.hbs (round 111). --}}
+<p class="hz-ai"><em>AI assists in our horoscope production. Learn more about our </em><a href="{{@site.url}}/horoscopes/{{#match city "la"}}la/{{/match}}methodology/"><em>horoscope methodology</em></a><em>, and read The Bold Italic’s </em><a href="{{@site.url}}/the-bold-italic-ai-disclosures/{{#match city "la"}}#la{{/match}}"><em>AI disclosures</em></a><em>.</em></p>

@@ -1,0 +1,62 @@
+{{!--
+    TBI: the horoscopes section (2026-12-31, round 108). Saul picked it from a mockup that day.
+
+    A room inside each city, like Games: the city's own menu, a night-sky header, and "San Francisco | Los Angeles" under it.
+    The logo leads back to that city's horoscopes home, and on the two homes it isn't a link (both Saul's). The menu item is
+    called Horoscopes. These pages are in it:
+
+        San Francisco   /horoscopes/                       the home (tag-astrology.hbs)
+                        /your-san-francisco-horoscope-...  every daily, up or not yet (post.hbs, tbi/daily-ahead.hbs)
+                        /your-san-francisco-horoscope/     the weekly column (its page file)
+                        /san-francisco-horoscope-...       the one week that was published as a story, Dec. 28 to Jan. 3
+        Los Angeles     /horoscopes/la/ (page-la-astrology.hbs), /your-los-angeles-horoscope..., /los-angeles-horoscope-...
+
+    Both cities also have a page on how the horoscopes are made, /horoscopes/methodology/ and /horoscopes/la/methodology/
+    (tbi/hz-page.hbs, round 111). Its words are in Supabase, not in Ghost.
+
+    The two homes have addresses of their own since round 110 (Saul, Dec. 31: "thebolditalic.com/horoscopes" and
+    "/horoscopes/la"). Ghost's routes file makes them (Settings, Labs, Routes): /horoscopes/ shows the tag Astrology and
+    /horoscopes/la/ shows the page la-astrology. Two lines in Ghost's redirects file forward /tag/astrology/ and
+    /la-astrology/ there. If a routes file without the two addresses is ever uploaded, the homes stop working and so does the
+    menu link, so always start from the routes file that is live.
+
+    Everything else, older astrology stories included, keeps its city's normal header. This file is the one place that says
+    which page is which. It goes by the address, so it also works on a day that isn't up yet, where Ghost has no story to ask.
+    ("relativeUrl" is the address, and only the top level of a page knows it, so call this from the top level.) Previews from
+    Ghost (/p/...) and the "view in browser" page of a weekly email (/email/...) have other addresses, so those two go by the
+    story's own.
+
+    Usage, from default.hbs, head.hbs, header.hbs and tbi/daily-ahead.hbs:  {{> "tbi/hz" part="..."}}
+        preload   the header pictures, early in <head>          class    the page's extra classes
+        head      the section's styles and scripts              cover    the sky (or the city's own backdrop)
+        logo      the two-line logo (or the city's own logo)    switch   San Francisco | Los Angeles
+    What each prints is in tbi/hz-part.hbs, and for every other page in tbi/hz-none.hbs. The homes are drawn by tbi/hz-home.hbs, looks in assets/tbi/tbi-hz.css.
+    To undo: activate round 107.
+--}}
+{{~#match relativeUrl "~^" "/horoscopes/la/methodology/"}}{{> "tbi/hz-part" city="la" kind="page"}}
+{{~else match relativeUrl "~^" "/horoscopes/la/"}}{{> "tbi/hz-part" city="la" kind="home"}}
+{{~else match relativeUrl "~^" "/horoscopes/methodology/"}}{{> "tbi/hz-part" city="sf" kind="page"}}
+{{~else match relativeUrl "~^" "/horoscopes/"}}{{> "tbi/hz-part" city="sf" kind="home"}}
+{{~else match relativeUrl "~^" "/tag/astrology/"}}{{> "tbi/hz-part" city="sf" kind="home"}}
+{{~else match relativeUrl "~^" "/your-san-francisco-horoscope-"}}{{> "tbi/hz-part" city="sf" kind="day"}}
+{{~else match relativeUrl "~^" "/your-san-francisco-horoscope/"}}{{> "tbi/hz-part" city="sf" kind="week"}}
+{{~else match relativeUrl "~^" "/san-francisco-horoscope-"}}{{> "tbi/hz-part" city="sf" kind="week"}}
+{{~else match relativeUrl "~^" "/la-astrology/"}}{{> "tbi/hz-part" city="la" kind="home"}}
+{{~else match relativeUrl "~^" "/your-los-angeles-horoscope-"}}{{> "tbi/hz-part" city="la" kind="day"}}
+{{~else match relativeUrl "~^" "/your-los-angeles-horoscope/"}}{{> "tbi/hz-part" city="la" kind="week"}}
+{{~else match relativeUrl "~^" "/los-angeles-horoscope-"}}{{> "tbi/hz-part" city="la" kind="week"}}
+{{~else match relativeUrl "~^" "/p/"}}
+{{~#match post.slug "~^" "your-san-francisco-horoscope-"}}{{> "tbi/hz-part" city="sf" kind="day"}}
+{{~else match post.slug "your-san-francisco-horoscope"}}{{> "tbi/hz-part" city="sf" kind="week"}}
+{{~else match post.slug "la-astrology"}}{{> "tbi/hz-part" city="la" kind="home"}}
+{{~else match post.slug "~^" "your-los-angeles-horoscope-"}}{{> "tbi/hz-part" city="la" kind="day"}}
+{{~else match post.slug "your-los-angeles-horoscope"}}{{> "tbi/hz-part" city="la" kind="week"}}
+{{~else}}{{> "tbi/hz-none"}}
+{{~/match}}
+{{~else match relativeUrl "~^" "/email/"}}
+{{~#match post.title "~^" "Your San Francisco horoscope, "}}{{> "tbi/hz-part" city="sf" kind="week"}}
+{{~else match post.title "~^" "Your Los Angeles horoscope, "}}{{> "tbi/hz-part" city="la" kind="week"}}
+{{~else}}{{> "tbi/hz-none"}}
+{{~/match}}
+{{~else}}{{> "tbi/hz-none"}}
+{{~/match~}}

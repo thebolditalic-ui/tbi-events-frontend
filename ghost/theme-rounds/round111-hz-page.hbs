@@ -1,0 +1,114 @@
+{{!-- TBI: a page about the horoscopes, drawn from Supabase (Saul, Dec. 31, 2026, round 111). A whole page, called with
+        city   "sf" or "la"
+        page   its name, which is also the last part of its address: "methodology"
+      for   /horoscopes/methodology/   and   /horoscopes/la/methodology/
+
+      Like the days that aren't up yet (tbi/daily-ahead.hbs), nothing of it is in Ghost: the words are a small public file in
+      Supabase (bucket "horoscopes", pages/methodology-sf.json and -la.json), and this draws them in the section's frame. Both
+      files are made from one text, pages/methodology.json. To change the words, call the Supabase function that keeps them; the
+      call is in claude_runbook, row horoscopes_section. The site shows an edit within a couple of minutes.
+
+      Two lines in Ghost's routes file point the addresses at horoscope-methodology.hbs and horoscope-methodology-la.hbs, so the
+      pages answer as real pages, because every horoscope links here. If those lines ever go missing, error.hbs draws the same
+      page. Search engines are asked to leave it out (robots, below), the same as the days that aren't up yet.
+
+      For another page like this: write its text with that function, copy the two template files, add two lines each to the routes
+      file, tbi/hz.hbs and error.hbs, and give it a title and a description here.
+      The frame copies tbi/daily-ahead.hbs; the notes on the first script are there. --}}
+<!DOCTYPE html>
+<html lang="{{@site.locale}}">
+<head>
+    <title>Horoscope Methodology - {{@site.title}}</title>
+    <meta name="description" content="How The Bold Italic makes its San Francisco and Los Angeles horoscopes: where the planets come from, why your sign has a neighborhood, what’s made up and where AI comes in.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="{{@site.url}}/horoscopes/{{#match city "la"}}la/{{/match}}{{page}}/">
+    <meta property="og:site_name" content="{{@site.title}}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Horoscope Methodology - {{@site.title}}">
+    <meta property="og:description" content="How The Bold Italic makes its San Francisco and Los Angeles horoscopes: where the planets come from, why your sign has a neighborhood, what’s made up and where AI comes in.">
+    <meta property="og:url" content="{{@site.url}}/horoscopes/{{#match city "la"}}la/{{/match}}{{page}}/">
+    <meta property="og:image" content="https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2027/01/tbi-horoscopes-share-{{city}}.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+
+    {{> head}}
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="https://scawgrjcjgcmvsimvash.supabase.co/storage/v1/object/public/horoscopes/pages/{{page}}-{{city}}.json">
+
+    {{ghost_head exclude="metadata,schema,social_data"}}
+
+    <link href="{{asset 'tbi/tbi-site.css' }}" type="text/css" rel="stylesheet">
+
+    {{> "tbi/hz" part="head"}}
+</head>
+<body class="{{#if @site.cover_image}}cover{{/if}} {{body_class}}{{> "tbi/hz" part="class"}}">
+<script>
+(function () {
+  var r = document.documentElement, la = {{#match city "la"}}true{{else}}false{{/match}};
+  window.__tbiNotFound = true;
+  if (!la) return;
+  document.body.className += ' tag-hash-la'; r.className += ' tbi-la';
+  var s = document.createElement('script'), show = function () { if (!/tbi-la-on/.test(r.className)) r.className += ' tbi-la-on'; };
+  s.src = 'https://events.thebolditalic.com/assets/la-header.js'; s.onerror = show; setTimeout(show, 4000); document.head.appendChild(s);
+})();
+</script>
+
+    {{> "tbi/hz" part="cover"}}
+
+    <!-- start: .mobile.main-nav -->
+    <nav class="mobile main-nav">
+        {{>site-logo}}
+        {{navigation}}
+        <div class="nav-login">
+            {{#if @member}}
+                <a data-members-signout class="link-button">{{t "Sign Out"}}</a>
+                <a href="javascript:void(0)" data-portal="account" class="epcl-button">{{t "My Account"}}</a>
+            {{else}}
+                <a href="{{@site.url}}/signin" class="link-button fw-bold">
+                    {{t "Sign In"}}
+                </a>
+                <a href="{{@site.url}}/subscribe" class="epcl-button">
+                    {{t "Subscribe"}}
+                </a>
+            {{/if}}
+        </div>
+    </nav>
+    <!-- end: .mobile.main-nav -->
+    <div class="menu-overlay"></div>
+
+    <!-- start: #wrapper -->
+    <div id="wrapper">
+
+        {{> header}}
+
+        <main id="hz-page" class="main hz-page" aria-busy="true">
+            <article class="hz-sheet">
+                <h1>The Bold Italic’s Horoscope Methodology</h1>
+                <div class="hz-sheet-text"><noscript><p>Turn on JavaScript to read this page, or read The Bold Italic’s <a href="{{@site.url}}/the-bold-italic-ai-disclosures/{{#match city "la"}}#la{{/match}}">AI disclosures</a>.</p></noscript></div>
+            </article>
+        </main>
+<script>
+(function () {
+  var box = document.getElementById('hz-page'), text = box.querySelector('.hz-sheet-text');
+  fetch('https://scawgrjcjgcmvsimvash.supabase.co/storage/v1/object/public/horoscopes/pages/{{page}}-{{city}}.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+    box.querySelector('h1').textContent = j.title; text.innerHTML = j.html;
+  }).catch(function () {
+    text.innerHTML = '<p>This page isn’t loading. Give it a minute and try again. Until then, here are The Bold Italic’s <a href="{{@site.url}}/the-bold-italic-ai-disclosures/{{#match city "la"}}#la{{/match}}">AI disclosures</a>.</p>';
+  }).then(function () { box.removeAttribute('aria-busy'); });
+})();
+</script>
+
+        {{> footer}}
+
+    </div>
+    <!-- end: #wrapper -->
+
+    <script src="{{asset 'tbi/tbi-site.js' }}"></script>
+
+    {{ghost_foot}}
+
+    <script src="{{asset 'dist/vanilla.min.js' }}"></script>
+    <script src="{{asset 'dist/scripts.min.js' }}"></script>
+
+</body>
+</html>
