@@ -721,8 +721,8 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2027-01-01, 7:30 a.m., the live theme is `edger-7-round115-map-in-brief`.** Rounds 113 to 115 are the list of costs on the
-  Private Club Map; see "Map stories" below. Rounds 108 to 112 are the horoscopes
+- **As of 2027-01-01, 8:20 a.m., the live theme is `edger-7-round116-map-sources`.** Rounds 113 to 116 are the list of costs and the list of
+  sources on the Private Club Map; see "Map stories" below. Rounds 108 to 112 are the horoscopes
   section; see "Horoscopes, a section of its own" above. Rounds 105 to 107 are Frock Watch; see "Frock Watch" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
   written up here.
 - **On 2026-12-26, 11 p.m., it was `edger-7-round83-la-sign-up`.** Rounds 82 and 83 are the Los Angeles sign-up; see
@@ -862,7 +862,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   Pins that would overlap move apart by a few pixels, and a tapped one goes back to its exact spot. With a mouse, pointing at a
   pin shows its name. The + button heads for the places instead of the middle of the map, the - button ends on the whole map,
   and closing a card puts the map back if opening it had moved it. Don't bring back labels that count places.
-  113 to 115 (`map-in-brief`, 2027-01-01) are Saul's list for the Private Club Map, and work on any map: see the next point.
+  113 to 116 (`map-in-brief`, `map-sources`, 2027-01-01) are Saul's lists for the Private Club Map, and work on any map: see the next two points.
 - **What it costs to get in, on the card and in a list** (Saul, Jan. 1, 2027). In Ghost, type a bold line of its own right under a place's
   address: "What it costs to get in: $150 a year ($80 if you're a student)". The theme sets it under the address in the same letters, in bold.
   Once five places have one, "In Brief" (the star and a modest subhed, outside the box) and a white box appear right under the map, with every
@@ -871,8 +871,13 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   type. Say what the price rests on when it isn't the club's own ("based on a 2017 report"), and "Unknown" when nobody knows.
   **No ad between the map and the list, or inside the list.** The house game and the first ad come beneath the list. That holds because
   the list sits inside the map's own piece of the story (`#tbi-map`); don't move it out.
-- **Name competing publications, don't link to them** (Saul, Jan. 1, 2027: "I don't mind that we cite competing publications but I don't want
-  to hyperlink them"). Write "according to the San Francisco Standard" with no link. ProPublica is fine to link, and so are a place's
+- **Say where a price came from, once** (Saul, Jan. 1, 2027). If the write-up already says where ("what SFist reported in 2016"), link those
+  words and add nothing else. If it doesn't, end the entry with a line that says "Where we found club fees:" and a bulleted list of links.
+  The theme sets that line and list in small type at the bottom of the card, above the buttons, whenever a line opens with "Where we found"
+  and ends in a colon (round 116). Links to news sites get nofollow. Ghost's editor can't add that by hand, but it keeps it:
+  set `"rel": "nofollow"` on the link through the Admin API, or let `kit.py` do it.
+- **Otherwise, name competing publications and don't link to them** (Saul, Jan. 1, 2027: "I don't mind that we cite competing publications but I
+  don't want to hyperlink them"). Write "according to the San Francisco Standard" with no link. ProPublica is fine to link, and so are a place's
   own site, government pages and our own stories. `kit.py`'s check flags them. All 111 maps waiting in Ghost were cleared that day.
 - **After any change to the map files,** run `tools/map-story/check.js` on every map story, phone and computer, on the live
   site. It also makes sure every place has a pin that can be tapped, and that the + button never leaves the map empty. Round 74 went out without that, and the note was wrong on phones for a little over an hour.
