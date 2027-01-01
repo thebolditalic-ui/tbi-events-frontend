@@ -100,7 +100,7 @@
   }
   function wear(h) {
     var dress = function (el, as) { all(el, 'img').forEach(function (img, i) { var s = as.src[Math.min(i, as.src.length - 1)]; if (s) { img.removeAttribute('srcset'); img.src = s; } }); el.className = as.cls; };
-    all(d, '.logo').forEach(function (box) {                                   // header, phone menu and footer
+    all(d, '.logo:not(.hz-logo)').forEach(function (box) {                     // header, phone menu and footer. The horoscopes' own logo leads to their home, so it stays
       var a = box.querySelector('a'), img = box.querySelector('img');
       if (a) a.href = h.home;
       if (img) { img.removeAttribute('srcset'); img.src = h.logo; }
