@@ -432,6 +432,8 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   `ghost/theme-rounds/round117-frock-watch/`, with the installer (`install.js`) that added them to the theme that was live. It changed four files
   that were there (`page.hbs`, `partials/tbi/hz.hbs`, `menu-item.hbs` and `frock-watch.hbs`), replaced `tag-frock-watch.hbs` and added the rest. Rounds
   105 to 107 are the tag page, the menu item and the note, in `ghost/theme-rounds/round105-*` and `round107-frock-watch.hbs`.
+  Round 118 (`edger-7-round118-archive-row`, 1:14 p.m.) is two lines of `tbi-fw.css`, kept as `round118-tbi-fw.css`: ten archive stories instead of nine wherever the
+  cards stand two to a row, and the line above "Join the flock" as wide as the rest on tablets. Start from that copy of the styles.
 - **To go back to the plain list of stories, in this order:** point Frock Watch at `/tag/frock-watch/` in Ghost's Navigation and in the menu tools (here
   and for the games site); take its line out of the live redirects file and its entry out of the live routes file; put the round 105
   `tag-frock-watch.hbs` back in the theme. **To take the whole section off:** take Frock Watch out of Ghost's Navigation first, then delete the Frock
@@ -762,7 +764,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2027-01-01, 1:08 p.m., the live theme is `edger-7-round117-frock-watch-page`.** It is the Frock Watch page; see "Frock Watch" above. Rounds 113 to 116 are the list of costs and the list of
+- **As of 2027-01-01, 1:14 p.m., the live theme is `edger-7-round118-archive-row`.** Rounds 117 and 118 are the Frock Watch page; see "Frock Watch" above. Rounds 113 to 116 are the list of costs and the list of
   sources on the Private Club Map; see "Map stories" below. Rounds 108 to 112 are the horoscopes
   section; see "Horoscopes, a section of its own" above. Rounds 105 to 107 are Frock Watch; see "Frock Watch" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
   written up here.
