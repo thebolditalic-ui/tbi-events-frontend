@@ -33,7 +33,7 @@ const SECOND = [
   ['nav-maps', WWW + '/tag/maps/', 'Maps'],
   ['nav-games', 'https://games.thebolditalic.com/', 'Games'],
   ['nav-made-up-charts', WWW + '/tag/made-up-charts/', 'Made-Up Charts'],
-  ['nav-frock-watch', WWW + '/tag/frock-watch/', 'Frock Watch'],   /* San Francisco only (2026-12-31): see below */
+  ['nav-frock-watch', WWW + '/frock-watch/', 'Frock Watch'],   /* San Francisco only (2026-12-31): see below. At /tag/frock-watch/ until 2027-01-01 */
   ['nav-horoscopes', WWW + '/horoscopes/', 'Horoscopes'],   /* "Horoscopes & Astrology", at /tag/astrology/, until 2026-12-31 */
 ];
 /* [name, address, icon]. Instagram, Facebook and Twitter are the icons on thebolditalic.com's own share buttons. Threads

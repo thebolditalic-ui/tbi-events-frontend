@@ -1,0 +1,35 @@
+{{!-- TBI: "Join the flock", the email box on the Frock Watch page (2027-01-01). Called from fw-night.hbs. Saul wanted one from the start
+      ("the ability to sign up via email").
+
+      The addresses go to a list of their own in Supabase, the table frock_watch_emails, through its function frock_watch_join. Not to
+      Ghost: its plan allows three newsletters and all three are in use, so Saul asked for Supabase (Jan. 1). The key below is Supabase's
+      public one. It can add an address here and can't read the list. Nothing is emailed to the list by itself; see "Frock Watch" in
+      MAINTENANCE.md. The second box is for robots: people can't see it, and anything typed in it gets the address left out. --}}
+<aside class="fw-mail" id="by-email" aria-label="Get Frock Watch by email">
+<div class="fw-pitch"><h3>Join the flock</h3>
+<p>Be the first to get Frock Watch by email: the best thing we saw somebody wear, and where to wear yours next. It’s free.</p></div>
+<div class="fw-sign">
+<form class="fw-form" novalidate>
+<div class="fw-row"><label class="fw-hide" for="fw-email">Your email</label><input id="fw-email" name="email" type="email" placeholder="Your email" autocomplete="email" required><button type="submit">Sign me up</button></div>
+<div class="fw-hide" aria-hidden="true"><label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+<p class="fw-error" role="alert"></p>
+</form>
+<p class="fw-sent" role="status"></p>
+</div>
+</aside>
+<script>
+(function () {
+  var form = document.querySelector('.fw-form'), box = form.elements.email, go = form.querySelector('button'), wrong = form.querySelector('.fw-error'), done = form.nextElementSibling;
+  var LOOK = 'That email address doesn\u2019t look right.', LATER = 'That didn\u2019t go through. Try again in a minute.';
+  form.addEventListener('submit', function (e) {
+    var address = box.value.trim(); e.preventDefault(); wrong.textContent = '';
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(address)) { wrong.textContent = LOOK; box.focus(); return; }
+    go.disabled = true;
+    fetch('https://scawgrjcjgcmvsimvash.supabase.co/rest/v1/rpc/frock_watch_join', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_QqSywBTQu6fPEi2pkZRxAg_Q-wsrIZ6' }, body: JSON.stringify({ address: address, website: form.elements.website.value }) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (a) { if (a.ok) { form.hidden = true; done.textContent = 'You\u2019re on the list.'; } else wrong.textContent = a.why === 'email' ? LOOK : LATER; })
+      .catch(function () { wrong.textContent = LATER; })
+      .then(function () { go.disabled = false; });
+  });
+})();
+</script>

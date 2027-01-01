@@ -1,0 +1,10 @@
+{{!-- TBI: one look on the Frock Watch page (2027-01-01). Called from tag-frock-watch.hbs for each Ghost page with the
+      hidden tag #frock-look. The notes on what comes from where are in that file. --}}
+<article class="fw-look" id="{{slug}}">
+{{#if feature_image}}<div class="fw-photo{{#has tag="#credit-right"}} is-right{{/has}}"><a class="fw-pic"><img src="{{img_url feature_image size="large" format="webp"}}" srcset="{{img_url feature_image size="tbi_logo" format="webp"}} 600w, {{img_url feature_image size="large" format="webp"}} 1024w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1020px) 42vw, 480px" alt="{{feature_image_alt}}" width="720" height="1000" decoding="async"{{#if @first}} fetchpriority="high"{{else}} loading="lazy"{{/if}}></a>{{#if feature_image_caption}}<p class="fw-credit">{{feature_image_caption}}</p>{{/if}}</div>{{/if}}
+<div class="fw-words">
+<p class="fw-date"><time datetime="{{date published_at format="YYYY-MM-DD" timezone="America/Los_Angeles"}}">{{#match (date published_at format="M" timezone="America/Los_Angeles") "3"}}March{{else match (date published_at format="M" timezone="America/Los_Angeles") "4"}}April{{else match (date published_at format="M" timezone="America/Los_Angeles") "5"}}May{{else match (date published_at format="M" timezone="America/Los_Angeles") "6"}}June{{else match (date published_at format="M" timezone="America/Los_Angeles") "7"}}July{{else match (date published_at format="M" timezone="America/Los_Angeles") "9"}}Sept.{{else}}{{date published_at format="MMM" timezone="America/Los_Angeles"}}.{{/match}} {{date published_at format="D" timezone="America/Los_Angeles"}}</time></p>
+<h2>{{title}}</h2>
+<div class="fw-text">{{content}}</div>
+</div>
+</article>

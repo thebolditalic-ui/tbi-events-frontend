@@ -1,0 +1,7 @@
+{{!-- TBI: one Frock Watch look by itself (2027-01-01). Called from page.hbs for a Ghost page with the hidden tag
+      #frock-look. A preview from Ghost (/p/...) shows the look the way the Frock Watch page will. Its own address sends people on
+      to that page, to this look. --}}
+<script>if (location.pathname.indexOf('/p/') !== 0) location.replace('{{@site.url}}/frock-watch/#{{slug}}');</script>
+<link rel="stylesheet" type="text/css" href="{{asset "tbi/tbi-fw.css"}}">
+<main id="page" class="main fw-home fw-single tbi-fw"><div class="fw-wrap"><div class="fw-looks">{{> "tbi/fw-look"}}</div></div></main>
+{{> "tbi/fw-fix"}}

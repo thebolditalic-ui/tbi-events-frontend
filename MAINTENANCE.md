@@ -391,13 +391,35 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 - **To undo:** thebolditalic.com is in "The Ghost theme that is live", round 65. For the rest, revert commits `2dd8da9`,
   `5955277`, `666c16c`, `6588510` and `c6725fc` here and `f36a933` in `tbi-games`.
 
-## Frock Watch (since 2026-12-31)
+## Frock Watch (since 2026-12-31, a page of its own since 2027-01-01)
 
-- **What it is:** a San Francisco series and section, `/tag/frock-watch/`, second menu row, after Made-Up Charts. Any story with
+- **What it is:** a San Francisco series and section at `/frock-watch/`, second menu row, after Made-Up Charts, on every page except the
+  Los Angeles ones. For its first day it was the plain tag page, `/tag/frock-watch/`, which forwards there now. Any story with
   a passage on what somebody wore carries the tag Frock Watch, last in its tags so its main tag stays what it was. 51 stories
   since 2023 have it; Saul went through them one by one on 2026-12-31. How they were picked, and which were left out or taken
   out, is in `claude_runbook`, row `frock_watch`.
-- **The note on top of a story** shows only to a reader who came from the Frock Watch page. It is drawn in the browser and never
+- **The page** is Saul's pick from a mockup (Jan. 1): the emerald header with pearls, the looks, "More fancy parties coming up", "Join the
+  flock" and "From the archive". Nothing on it is typed into the theme. `tag-frock-watch.hbs` opens with a list of where each part is
+  edited in Ghost. What Saul wants in a look, and what he doesn't, is in `claude_runbook`, row `frock_watch`. Read that first.
+- **To add a look:** make a Ghost **page**, not a post. Title: the headline. Text: a paragraph or two with the names in bold, then one or two
+  button cards. Feature image: the photo, cut 1440 x 2000, with its alt text, and the photographer's credit as the caption. Canonical
+  address: `https://www.thebolditalic.com/frock-watch/`. Tag: the hidden `#frock-look`. Preview shows it in the real design. Publish it and it
+  goes on top. Four show, and "Show more looks" opens three more at a time.
+- **The credits** are small white boxes on the photos, bottom left. Cut the photo so the bag or shoes the text talks about aren't in that
+  corner, or add the hidden tag `#credit-right` and the box goes to the other side.
+- **To change the parties:** the Ghost page with the address `frock-flock`, titled "More fancy parties coming up". It is one HTML card. Each
+  party is an `<article data-until="2027-01-20">` and leaves the page by itself the day after that date. `data-until` works on a sentence too.
+  The photo credit is one line at the end, and the page puts it on the first photo.
+- **"Join the flock" saves emails in Supabase**, table `frock_watch_emails` (Saul, Jan. 1: Ghost's three newsletters are all in use). The theme calls
+  the function `frock_watch_join` with Supabase's public key; that can add an address and can't read the list. To see it:
+  `select email, signed_up_at from frock_watch_emails where left_at is null order by 2 desc`. **Nothing is emailed to the list by itself.** Before the
+  first email: leave out anybody with a `left_at`, and put a way to come off the list in the email.
+- **The address** is made the way the horoscopes' are, by two files in Ghost (Settings, Advanced, Labs): `/frock-watch/` in the routes file
+  (the tag Frock Watch with `tag-frock-watch.hbs`), and one line near the top of the redirects file that forwards `/tag/frock-watch/`, page numbers
+  and all. Start from the file that is live, always.
+- **Shared links** show `tbi-frock-watch-share.jpg`, set on the tag Frock Watch along with its description (the line under the title) and its
+  search title.
+- **The note on top of a story** shows only to a reader who came from the Frock Watch page (`/frock-watch/`, or its old address). It is drawn in the browser and never
   saved in the story. No preamble on the story: "This story is part of Frock Watch, a series where..." with a hairline under it.
   The story has its own preamble: "This story was also added to Frock Watch, a series where..." under that preamble, above its
   hairline. The opening already says Frock Watch: nothing. The drop cap stays on the story's first paragraph in every case.
@@ -406,14 +428,15 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   `partials/tbi/frock-watch.hbs`. A `-` in front of a story's line leaves the jump sentence out of its note: 13 stories are about
   the clothes from start to finish and don't need it (Saul's picks). For a story that isn't listed the script looks for the first paragraph that is mostly about
   clothes. To set the spot by hand, add an HTML card with `<a id="frock-watch"></a>` above it, or a heading that says Frock Watch.
-- **Where it lives:** theme round 105 (`edger-7-round105-frock-watch`, built on round 104) and round 106
-  (`edger-7-round106-phone-menu-fit`, one line of §19 in `tbi-site.css`: tighter lines in the slide-out menu on short phones, so
-  eleven items still fit), then round 107 (`edger-7-round107-frock-watch-edits`, Saul's edits to the list). Copies are in
-  `ghost/theme-rounds/round105-*`, and the current list is `round107-frock-watch.hbs`. Only `default-post.hbs`, `menu-item.hbs` and
-  `editions.hbs` changed; `partials/tbi/frock-watch.hbs` and `tag-frock-watch.hbs` are new. The 20 design settings are the same.
-- **To undo:** take Frock Watch out of Ghost's Navigation list first, then delete the Frock Watch line in `default-post.hbs`. The
-  tag can stay. Outside Ghost, take the item out of `SECOND` in `tools/menu.js` and its two lines out of `tools/build-la.js`,
-  and rebuild both sites as described under the menu.
+- **Where it lives:** theme round 117 (`edger-7-round117-frock-watch-page`, built on `edger-7-round116-map-sources`), installed 2027-01-01 at 1:08 p.m. Copies of its files are in
+  `ghost/theme-rounds/round117-frock-watch/`, with the installer (`install.js`) that added them to the theme that was live. It changed four files
+  that were there (`page.hbs`, `partials/tbi/hz.hbs`, `menu-item.hbs` and `frock-watch.hbs`), replaced `tag-frock-watch.hbs` and added the rest. Rounds
+  105 to 107 are the tag page, the menu item and the note, in `ghost/theme-rounds/round105-*` and `round107-frock-watch.hbs`.
+- **To go back to the plain list of stories, in this order:** point Frock Watch at `/tag/frock-watch/` in Ghost's Navigation and in the menu tools (here
+  and for the games site); take its line out of the live redirects file and its entry out of the live routes file; put the round 105
+  `tag-frock-watch.hbs` back in the theme. **To take the whole section off:** take Frock Watch out of Ghost's Navigation first, then delete the Frock
+  Watch line in `default-post.hbs`. The tag can stay. Outside Ghost, take the item out of `SECOND` in `tools/menu.js` and its two lines out of
+  `tools/build-la.js`, and rebuild both sites as described under the menu.
 
 ## Horoscopes, a section of its own (since 2026-12-31)
 
@@ -739,7 +762,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2027-01-01, 8:20 a.m., the live theme is `edger-7-round116-map-sources`.** Rounds 113 to 116 are the list of costs and the list of
+- **As of 2027-01-01, 1:08 p.m., the live theme is `edger-7-round117-frock-watch-page`.** It is the Frock Watch page; see "Frock Watch" above. Rounds 113 to 116 are the list of costs and the list of
   sources on the Private Club Map; see "Map stories" below. Rounds 108 to 112 are the horoscopes
   section; see "Horoscopes, a section of its own" above. Rounds 105 to 107 are Frock Watch; see "Frock Watch" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
   written up here.

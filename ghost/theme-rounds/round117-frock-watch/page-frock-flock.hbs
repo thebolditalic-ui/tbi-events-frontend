@@ -1,0 +1,12 @@
+{{!< default}}
+{{!--
+    The Frock Watch page's parties by themselves (2027-01-01). Ghost uses this file only for the page with the address
+    /frock-flock/ ("More fancy parties coming up"). People see them on /frock-watch/, so this address sends them there. A
+    preview from Ghost shows them here.
+--}}
+{{#post}}
+<script>if (location.pathname.indexOf('/p/') !== 0) location.replace('{{@site.url}}/frock-watch/#frock-flock');</script>
+<link rel="stylesheet" type="text/css" href="{{asset "tbi/tbi-fw.css"}}">
+<main id="page" class="main fw-home tbi-fw">{{> "tbi/fw-night"}}</main>
+{{> "tbi/fw-fix"}}
+{{/post}}

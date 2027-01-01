@@ -1,0 +1,91 @@
+{{!< default}}
+{{!--
+    Frock Watch, the front page (2027-01-01; until then a plain list of stories, round 105). It is at /frock-watch/, which "Frock
+    Watch" in the San Francisco menu opens. Saul picked it from a mockup, and the address is his. San Francisco only, for now.
+
+    The address is made by Ghost's routes file (Settings, Labs, Routes): /frock-watch/ shows the tag Frock Watch with this file. A line
+    in Ghost's redirects file forwards /tag/frock-watch/ there, page numbers and all. To change either file, start from the one that is
+    live (see "Horoscopes" in MAINTENANCE.md, which works the same way).
+
+    NOTHING ON THIS PAGE IS TYPED INTO THE THEME. All of it is edited in Ghost:
+
+      The title and the line under it   the tag Frock Watch: its name and its description ("The Bold Italic" in the
+                                        description is set in italics here)
+      The looks                         one Ghost PAGE each (not a post), with the hidden tag #frock-look. The newest four
+                                        show, by publish date (Saul: "the max should be four"). "Show more looks" opens three
+                                        more at a time. Headline = page title. Date = publish date. Photo, its alt text and
+                                        its credit = the page's feature image, alt text and caption. Under the headline comes
+                                        the page's own text, button cards included. The photo opens whatever the first button
+                                        opens. Previewing one in Ghost shows it the way it looks here, and its own address
+                                        leads here (partials/tbi/fw-one.hbs, called from page.hbs).
+      The credits                       small white boxes on the photos, bottom left (Saul, Jan. 1). If a bag or a shoe sits in
+                                        that corner, give the look the hidden tag #credit-right and the box moves over.
+      "Join the flock"                  the email box. Its words and its list are in partials/tbi/fw-signup.hbs.
+      "More fancy parties coming up"    the page with the address /frock-flock/: its title, excerpt and text. Anything in it with
+                                        data-until="2027-01-14" hides itself the day after that date, so a party that's over
+                                        doesn't sit on the page, and neither does a sentence about it. Its own address leads
+                                        here (page-frock-flock.hbs).
+      From the archive                  every story tagged Frock Watch, newest first. Nine show until "More from the archive".
+
+    The emerald header with the pearls is partials/tbi/fw-part.hbs; partials/tbi/hz.hbs says which pages get it. One look is
+    partials/tbi/fw-look.hbs, the parties partials/tbi/fw-night.hbs, the email box partials/tbi/fw-signup.hbs, the small
+    finishing touches partials/tbi/fw-fix.hbs. The look of it all is assets/tbi/tbi-fw.css.
+
+    A story opened from here gets a note at its top: see partials/tbi/frock-watch.hbs.
+    The first part below is only for the day somebody takes the line out of the redirects file: then /tag/frock-watch/page/2/ and up
+    show that page's stories under the same header.
+    To undo: see "Frock Watch" in MAINTENANCE.md.
+--}}
+{{#match pagination.page ">" 1}}
+<main id="archives" class="main fw-older fw-page tbi-archive-card">
+    <div class="grid-container grid-medium"><div class="tag-description epcl-flex no-image"><div class="left epcl-flex"><h1 class="title usmall fw-normal no-margin"><span class="title large no-margin">From the archive</span><span class="fw-sub">Frock Watch, page {{pagination.page}}</span></h1></div><div class="right"><p><a href="{{@site.url}}/frock-watch/">Back to Frock Watch</a></p></div><div class="clear"></div></div></div>
+    {{#get "posts" filter="tag:frock-watch+tag:-[hash-la,los-angeles]" limit=@config.posts_per_page page=pagination.page include="tags,authors"}}
+        {{> home-blocks/grid-posts}}
+    {{/get}}
+</main>
+{{else}}
+<main id="frock-watch-home" class="main fw-home">
+<div class="fw-wrap">
+{{#tag}}<div class="fw-top"><h1><span><svg class="fw-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C13 7.4 16.6 11 23 12C16.6 13 13 16.6 12 23C11 16.6 7.4 13 1 12C7.4 11 11 7.4 12 1Z" fill="#F4B8A4" stroke="#1E1B1B" stroke-width="1.7" stroke-miterlimit="6"/></svg>{{name}} San Francisco</span></h1>{{#if description}}<p class="fw-intro">{{description}}</p>{{/if}}</div>{{/tag}}
+{{#get "pages" filter="tag:hash-frock-look" order="published_at desc" limit="60" include="tags"}}
+<div class="fw-looks">
+{{#foreach pages}}{{> "tbi/fw-look"}}{{/foreach}}
+</div>
+<p class="fw-more" hidden><button type="button" class="fw-btn">Show more looks</button></p>
+<script>
+/* Four looks, then three more with each tap of the button. A link straight to an older one (.../frock-watch/#its-address) opens as many as it takes. */
+(function () {
+  var box = document.querySelector('.fw-looks'), more = box.nextElementSibling, looks = [].slice.call(box.children), shown, root = document.documentElement;
+  function show(n) { shown = Math.min(n, looks.length); looks.forEach(function (x, i) { x.hidden = i >= shown; }); more.hidden = shown >= looks.length; }
+  function go() { var i = looks.indexOf(document.getElementById(location.hash.slice(1))); if (i >= shown) { show(4 + 3 * Math.ceil((i - 3) / 3)); looks[i].scrollIntoView(); } }
+  more.firstElementChild.onclick = function () {
+    var first = looks[shown]; root.style.overflowAnchor = 'none'; /* the new looks open below, and the page stays where it is */
+    show(shown + 3); first.tabIndex = -1; first.focus({ preventScroll: true }); setTimeout(function () { root.style.overflowAnchor = ''; }, 400);
+  };
+  show(4); go(); addEventListener('hashchange', go);
+})();
+</script>
+{{/get}}
+</div>
+{{#get "pages" filter="slug:frock-flock" limit="1"}}{{#foreach pages}}{{> "tbi/fw-night"}}{{/foreach}}{{/get}}
+{{> "tbi/fw-fix"}}
+<section id="archives" class="fw-older tbi-archive-card">
+{{#get "posts" filter="tag:frock-watch+tag:-[hash-la,los-angeles]" order="published_at desc" limit="100" include="tags,authors"}}
+<div class="fw-wrap"><div class="tag-description epcl-flex no-image"><div class="left epcl-flex"><h2 class="title usmall fw-normal no-margin"><span class="title large no-margin">From the archive</span><span class="fw-sub">Gowns, brides and fur coats in August, going back to 2023</span></h2></div><div class="right"><p>So far, {{pagination.total}} Bold Italic stories have stopped to describe what somebody wore.</p></div><div class="clear"></div></div></div>
+<div class="content center grid-container grid-large">
+<div class="articles grid-posts" data-columns="3">
+{{#foreach posts visibility="all"}}{{> loop/grid-article}}{{/foreach}}
+</div>
+<p class="fw-more" hidden><button type="button" class="fw-btn">More from the archive</button></p>
+</div>
+{{/get}}
+<script>
+(function () {
+  var box = document.getElementById('archives'), more = box.querySelector('.fw-more'); if (!more || box.querySelectorAll('article').length < 10) return;
+  box.className += ' fw-cut'; more.hidden = false;
+  more.firstElementChild.onclick = function () { box.classList.remove('fw-cut'); more.hidden = true; };
+})();
+</script>
+</section>
+</main>
+{{/match}}

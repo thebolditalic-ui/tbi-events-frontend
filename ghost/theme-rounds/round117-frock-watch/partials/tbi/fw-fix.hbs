@@ -1,0 +1,25 @@
+{{!-- TBI: small finishing touches for the Frock Watch page (2027-01-01). Called last from tag-frock-watch.hbs, and from
+      fw-one.hbs and page-frock-flock.hbs so a preview from Ghost looks like the page. Everything reads fine without this. --}}
+<script>
+(function () {
+  var home = document.querySelector('.fw-home'), all = function (s, r) { return [].slice.call((r || home).querySelectorAll(s)); }, k = {};
+  /* Ghost keeps these two lines as plain text. The Bold Italic goes in italics, as everywhere else, and Frock Flock in bold (Saul). */
+  function dress(p, words, tag) { var t = p ? p.textContent : '', i = t.indexOf(words), e; if (i < 0) return; e = document.createElement(tag); e.textContent = words.replace(/ /g, '\u00a0'); p.textContent = ''; p.append(t.slice(0, i).replace('San Franciscans', 'San\u00a0Franciscans').replace(' \u2014', '\u00a0\u2014'), e, t.slice(i + words.length)); }
+  dress(home.querySelector('.fw-intro'), 'The Bold Italic', 'em'); dress(home.querySelector('.fw-head p'), 'Frock Flock', 'strong');
+  /* A look's photo opens what its first button opens. */
+  all('.fw-look').forEach(function (l) { var b = l.querySelector('.kg-button-card a[href]'), a = l.querySelector('.fw-pic'); if (a && b) a.href = b.href; });
+  /* A party that's over leaves the next day, by the clock in San Francisco, and so does any sentence marked with its date. */
+  var cal = home.querySelector('.fw-cal'), next, foot, shot;
+  if (cal) {
+    new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).forEach(function (x) { k[x.type] = x.value; });
+    all('[data-until]', cal).forEach(function (x) { if (x.getAttribute('data-until') < k.year + '-' + k.month + '-' + k.day) x.parentNode.removeChild(x); });
+    next = cal.querySelector('.fw-next'); foot = cal.querySelector('.fw-foot');
+    if (next && !next.children.length) { next.parentNode.removeChild(next); next = null; }
+    /* One credit for the row of photos, on the first one. */
+    if (foot) { shot = next && next.querySelector('.fw-shot'); if (shot) { foot.className = 'fw-credit'; shot.appendChild(foot); } else foot.parentNode.removeChild(foot); }
+    if (!next && !cal.querySelector('.fw-later')) { home.querySelector('.fw-head').hidden = cal.hidden = true; if (!home.querySelector('.fw-mail')) home.querySelector('.fw-night').hidden = true; }
+  }
+  /* Credits go on two lines, so the white box stays small: "Photo by" / "Drew Altizer Photography". */
+  all('.fw-credit').forEach(function (c) { c.innerHTML = c.innerHTML.replace(/ ((?:for )?Drew Altizer Photography)/, ' <br>$1'); });
+})();
+</script>

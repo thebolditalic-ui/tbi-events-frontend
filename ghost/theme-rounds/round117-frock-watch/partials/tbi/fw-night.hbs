@@ -1,0 +1,7 @@
+{{!-- TBI: "More fancy parties coming up" on the Frock Watch page (2027-01-01). Its title, the line under it and the parties
+      are the Ghost page with the address /frock-flock/. Called from tag-frock-watch.hbs and page-frock-flock.hbs. --}}
+<section class="fw-night" id="frock-flock" aria-label="{{title}}"><div class="fw-wrap">
+<div class="fw-head"><h2>{{title}}</h2>{{#if custom_excerpt}}<p>{{custom_excerpt}}</p>{{/if}}</div>
+<div class="fw-cal">{{content}}</div>
+{{> "tbi/fw-signup"}}
+</div></section>

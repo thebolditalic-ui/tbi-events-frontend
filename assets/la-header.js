@@ -28,7 +28,7 @@
   var d = document, root = d.documentElement, MENUS = ['#header nav.main-nav', 'nav.mobile.main-nav'], KEEP = 'tbi-la-header-6';   /* change the number when the menu gains, loses or renames an item: a kept copy of the old one no longer fits */
   /* Menu items the Los Angeles side doesn't have. They come out of the menu before it takes the Los Angeles names and links,
      because wear() matches the two menus item by item and does nothing when their lengths differ. */
-  var SF_ONLY = 'ul.menu > li > a[href*="/tag/frock-watch"]';
+  var SF_ONLY = 'ul.menu > li > a[href*="/frock-watch"]';
   var all = function (scope, sel) { return Array.prototype.slice.call(scope.querySelectorAll(sel)); };
   var show = function () { if (!/(^| )tbi-la-on( |$)/.test(root.className)) root.className += ' tbi-la-on'; };
 

@@ -135,8 +135,8 @@ const SWAPS = [
   ['menu: Made-Up Charts', '<a href="https://www.thebolditalic.com/tag/made-up-charts/">Made-Up Charts</a>',
     '<a href="https://www.thebolditalic.com/la-made-up-charts/">Made-Up Charts</a>', 2],
   /* Frock Watch is San Francisco only (2026-12-31), so it comes out of both menus. */
-  ['menu: Frock Watch (slide-out)', '\n      <li class="nav-frock-watch"><a href="https://www.thebolditalic.com/tag/frock-watch/">Frock Watch</a></li>', '', 1],
-  ['menu: Frock Watch (second row)', '\n        <li class="nav-frock-watch"><a href="https://www.thebolditalic.com/tag/frock-watch/">Frock Watch</a></li>', '', 1],
+  ['menu: Frock Watch (slide-out)', '\n      <li class="nav-frock-watch"><a href="https://www.thebolditalic.com/frock-watch/">Frock Watch</a></li>', '', 1],
+  ['menu: Frock Watch (second row)', '\n        <li class="nav-frock-watch"><a href="https://www.thebolditalic.com/frock-watch/">Frock Watch</a></li>', '', 1],
   ['menu: Horoscopes', '<a href="https://www.thebolditalic.com/horoscopes/">Horoscopes</a>',
     '<a href="https://www.thebolditalic.com/horoscopes/la/">Horoscopes</a>', 2],
 
