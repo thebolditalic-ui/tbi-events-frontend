@@ -25,7 +25,7 @@
   'use strict';
   if (window.tbiLosAngeles) return; window.tbiLosAngeles = true;
   var SHARED = ['about', 'the-bold-italic-staff', 'pitch-please', 'how-to-write-for-the-bold-italic', 'privacy-policy-for-the-bold-italic', 'independent-media-statement', 'ethics-and-corrections-policy', 'the-bold-italic-ai-disclosures'];
-  var d = document, root = d.documentElement, MENUS = ['#header nav.main-nav', 'nav.mobile.main-nav'], KEEP = 'tbi-la-header-5';   /* change the number when the menu gains, loses or renames an item: a kept copy of the old one no longer fits */
+  var d = document, root = d.documentElement, MENUS = ['#header nav.main-nav', 'nav.mobile.main-nav'], KEEP = 'tbi-la-header-6';   /* change the number when the menu gains, loses or renames an item: a kept copy of the old one no longer fits */
   /* Menu items the Los Angeles side doesn't have. They come out of the menu before it takes the Los Angeles names and links,
      because wear() matches the two menus item by item and does nothing when their lengths differ. */
   var SF_ONLY = 'ul.menu > li > a[href*="/tag/frock-watch"]';
@@ -49,7 +49,7 @@
 
   /* ---- AI Disclosures: the links in its text name San Francisco pages (events, games, the weekly roundup, section pages). Opened
      from the Los Angeles side they go to the Los Angeles ones, and a single story opens with the Los Angeles header. ---- */
-  var SECTIONS = { 'astrology': '/la-astrology/', 'made-up-charts': '/la-made-up-charts/', 'maps': '/la-maps/', 'food-and-drink': '/la-food-and-drink/', 'lgbtq': '/la-lgbtq/', 'i-love-san-francisco': '/tag/i-love-los-angeles/' };
+  var SECTIONS = { 'astrology': '/horoscopes/la/', 'made-up-charts': '/la-made-up-charts/', 'maps': '/la-maps/', 'food-and-drink': '/la-food-and-drink/', 'lgbtq': '/la-lgbtq/', 'i-love-san-francisco': '/tag/i-love-los-angeles/' };
   function disclosures() {
     if (!/^\/the-bold-italic-ai-disclosures\/?$/.test(location.pathname)) return;
     all(d, '.post-content a[href]').forEach(function (a) {
@@ -59,6 +59,7 @@
       else if (tag && SECTIONS[tag[1]]) a.href = SECTIONS[tag[1]];   // any section page he links to, not only the ones there today
       else if (/^\/what-to-do-in-san-francisco-this-week/.test(a.pathname)) a.href = '/what-to-do-in-los-angeles-this-week-dec-21-to-27-2026/';   // one finished week as an example, like the San Francisco link
       else if (a.pathname === '/') a.href = '/la/';
+      else if (/^\/horoscopes(?:\/la)?\/?$/.test(a.pathname)) a.href = '/horoscopes/la/';   // the horoscopes have a home per city
       else if (a.hash !== '#la' && /^\/(?!la-|la\/)[a-z0-9-]+\/?$/.test(a.pathname)) a.href = a.pathname + (a.hash ? '?to=' + a.hash.slice(1) : '') + '#la';   // a single story: same story, Los Angeles header
     });
   }

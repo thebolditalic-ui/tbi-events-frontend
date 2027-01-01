@@ -5,7 +5,7 @@ import { createRequire } from 'module'; import os from 'os'; import { execSync }
 const require=createRequire(execSync('npm root -g').toString().trim()+'/'), pw=require('playwright'), SHOTS=os.tmpdir()+'/horoscopes-';
 const eng=process.argv[2]||'chromium', B='https://www.thebolditalic.com'; let ok=0, bad=[]; const t=(n,c,x='')=>{ if(c) ok++; else bad.push(n+' '+JSON.stringify(x)); };
 const b=await pw[eng].launch(eng==='chromium'?{executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']}:{});
-const C={sf:{home:'/tag/astrology/',day:'/your-san-francisco-horoscope-january-',week:'/your-san-francisco-horoscope/',name:'San Francisco'},la:{home:'/la-astrology/',day:'/your-los-angeles-horoscope-january-',week:'/your-los-angeles-horoscope/',name:'Los Angeles'}};
+const C={sf:{home:'/horoscopes/',day:'/your-san-francisco-horoscope-january-',week:'/your-san-francisco-horoscope/',name:'San Francisco'},la:{home:'/horoscopes/la/',day:'/your-los-angeles-horoscope-january-',week:'/your-los-angeles-horoscope/',name:'Los Angeles'}};
 const blocked=u=>/\.ghost\/analytics|tbi-presence|\/presence(\?|$)|reader_presence|mediavine|googletagmanager|google-analytics|doubleclick|disqus|js\.stripe/.test(u.href);
 for(const dev of ['desk','phone']) for(const city of ['sf','la']){ const X=C[city], Y=C[city==='sf'?'la':'sf'], L=`${dev} ${city} `;
   const o=dev==='phone'?{...pw.devices['iPhone 13']}:{viewport:{width:1440,height:900}}; if(eng==='firefox') delete o.isMobile; const c=await b.newContext({...o,ignoreHTTPSErrors:true}); await c.route(blocked,r=>r.abort());
