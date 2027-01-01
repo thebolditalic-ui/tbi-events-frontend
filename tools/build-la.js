@@ -129,15 +129,16 @@ const SWAPS = [
   ['menu: Games', '<a href="https://games.thebolditalic.com/">Games</a>',
     '<a href="https://games.thebolditalic.com/la/">Games</a>', 2],
 
-  /* Made-Up Charts and Horoscopes & Astrology: Los Angeles pages in Ghost that list the same stories, Los Angeles ones
-     first, under the Los Angeles header (theme: "nav-charts" and "nav-astrology" in edition-la.hbs). */
+  /* Made-Up Charts and Horoscopes: Los Angeles pages in Ghost under the Los Angeles header (theme: "nav-charts" and
+     "nav-astrology" in edition-la.hbs). The first lists the same stories, Los Angeles ones first; the second is the Los
+     Angeles horoscopes home. */
   ['menu: Made-Up Charts', '<a href="https://www.thebolditalic.com/tag/made-up-charts/">Made-Up Charts</a>',
     '<a href="https://www.thebolditalic.com/la-made-up-charts/">Made-Up Charts</a>', 2],
   /* Frock Watch is San Francisco only (2026-12-31), so it comes out of both menus. */
   ['menu: Frock Watch (slide-out)', '\n      <li class="nav-frock-watch"><a href="https://www.thebolditalic.com/tag/frock-watch/">Frock Watch</a></li>', '', 1],
   ['menu: Frock Watch (second row)', '\n        <li class="nav-frock-watch"><a href="https://www.thebolditalic.com/tag/frock-watch/">Frock Watch</a></li>', '', 1],
-  ['menu: Horoscopes & Astrology', '<a href="https://www.thebolditalic.com/tag/astrology/">Horoscopes &amp; Astrology</a>',
-    '<a href="https://www.thebolditalic.com/la-astrology/">Horoscopes &amp; Astrology</a>', 2],
+  ['menu: Horoscopes', '<a href="https://www.thebolditalic.com/tag/astrology/">Horoscopes</a>',
+    '<a href="https://www.thebolditalic.com/la-astrology/">Horoscopes</a>', 2],
 
   /* About Us: one page for both cities. Opened with "#la" on the end it borrows the Los Angeles
      header (a script in that page's own code injection in Ghost). Google ignores "#la". */
@@ -269,7 +270,7 @@ function applySwaps(src, swaps, srcName, outName) {
    the header is defined once, and the footer's city with it) plus its own. The words of the page are left exactly as they are. */
 const HEADER_SWAP_NAMES = ['logo link and image', 'logo link and image (desktop header)', 'backdrop image',
   'menu: I love SF', 'menu class', 'menu: Going Out', 'menu: Food & Drink', 'menu: Get Our Newsletter', 'menu: Subscribe button',
-  'backdrop box', 'LA header styles', 'footer: Los Angeles', 'menu: Maps', 'menu: LGBTQ+', 'menu: Games', 'menu: Made-Up Charts', 'menu: Frock Watch (slide-out)', 'menu: Frock Watch (second row)', 'menu: Horoscopes & Astrology', 'menu: About Us'];
+  'backdrop box', 'LA header styles', 'footer: Los Angeles', 'menu: Maps', 'menu: LGBTQ+', 'menu: Games', 'menu: Made-Up Charts', 'menu: Frock Watch (slide-out)', 'menu: Frock Watch (second row)', 'menu: Horoscopes', 'menu: About Us'];
 const DISC_SWAPS = HEADER_SWAP_NAMES.map(function (name) {
   const found = SWAPS.filter(function (s) { return s[0] === name; });
   if (found.length !== 1) throw new Error('build-la.js: header swap "' + name + '" is missing from the list.');

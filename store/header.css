@@ -346,7 +346,7 @@
     }
 
     /* ==== SECOND MENU ROW (since 2026-12-26) ====
-       Maps, Games, Made-Up Charts, Frock Watch, Horoscopes & Astrology and the social icons, in their own white row under the menu.
+       Maps, Games, Made-Up Charts, Frock Watch, Horoscopes and the social icons, in their own white row under the menu.
        Put here by tools/menu.js in tbi-events-frontend. Change it there, not here. */
     .tbi-icons { position: absolute; width: 0; height: 0; overflow: hidden; }
     .second-nav { display: none; }

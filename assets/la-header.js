@@ -25,7 +25,7 @@
   'use strict';
   if (window.tbiLosAngeles) return; window.tbiLosAngeles = true;
   var SHARED = ['about', 'the-bold-italic-staff', 'pitch-please', 'how-to-write-for-the-bold-italic', 'privacy-policy-for-the-bold-italic', 'independent-media-statement', 'ethics-and-corrections-policy', 'the-bold-italic-ai-disclosures'];
-  var d = document, root = d.documentElement, MENUS = ['#header nav.main-nav', 'nav.mobile.main-nav'], KEEP = 'tbi-la-header-4';   /* change the number when the menu gains, loses or renames an item: a kept copy of the old one no longer fits */
+  var d = document, root = d.documentElement, MENUS = ['#header nav.main-nav', 'nav.mobile.main-nav'], KEEP = 'tbi-la-header-5';   /* change the number when the menu gains, loses or renames an item: a kept copy of the old one no longer fits */
   /* Menu items the Los Angeles side doesn't have. They come out of the menu before it takes the Los Angeles names and links,
      because wear() matches the two menus item by item and does nothing when their lengths differ. */
   var SF_ONLY = 'ul.menu > li > a[href*="/tag/frock-watch"]';
