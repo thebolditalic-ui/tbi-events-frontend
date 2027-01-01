@@ -912,6 +912,11 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   with the house note only, without the "Saul Sugarman is editor-in-chief" line that his own stories carry.
 - **Headlines.** Saul took ", Measured by Laser" off the steepest streets headline (2026-12-26). How a map was measured goes in the
   story, not the headline.
+- **One headline, no second title for Google** (Saul, Jan. 1, 2027: "change the headline so it's 1:1 what I see on Ghost and what it
+  appears on Google"). 95 of the 107 scheduled maps had a different meta title in Ghost, which Google, the browser tab and share cards
+  showed instead of his headline. All of them were cleared that day, and `kit.py` no longer writes one. Leave Ghost's meta title, X and
+  Facebook titles empty on maps, so that a headline he edits changes everywhere. The old second titles are saved in Supabase
+  (`claude_runbook`, topic `maps_second_titles_saved`).
 - **Drafts waiting for Saul, the second 20** (2026-12-26, all in Ghost under The Bold Italic's byline, none published, business
   photos in all of them): Burgers, Tacos, Croissants, Cake, Sourdough, Diners, Vegan, Japantown, Oldest Restaurants, Rooftops,
   Late-Night Food, Where to Eat Alone, Saunas, Where to Learn to Make Something, Bookstores, Tiled Staircases, Inside SFO, Treasure

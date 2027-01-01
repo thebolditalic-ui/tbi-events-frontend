@@ -15,6 +15,8 @@ How a new map is made (first used for the parking ticket and waterfall maps, 202
 story = {title, slug, excerpt, meta, tags, hero, intro:[html], map:{title, cats, spots, note}, sections:[{h2, items:[{name, line,
 photo, text:[html]}]}], outro:[{h2, text:[html]}], imgprefix (for file names), plain:[names of pins that have no write-up]}
 photo = {src, w, h, alt, cap, by, page, lic}. The caption becomes "cap Photo: by/lic", with links to the photo and its license.
+One headline only: a map has no separate title for Google (Saul, Jan. 1, 2027: the headline in Ghost and the one on Google are 1:1). The
+"metatitle" in the older example files is ignored.
 What goes in cats, spots, areas (shaded zip codes or neighborhoods, from shapes.py), lines (routes, from trails.py), backdrop (one shaded area behind the pins), far
 (places the map opens without) and directions is explained at the top of assets/tbi/tbi-map.js in the theme.
 A finished story to copy from: examples/dumped.py. One with Wikimedia photos, a backdrop and far places: examples/s1906.py. One with routes: examples/hikes.py."""
@@ -96,5 +98,5 @@ def pack(s,path):
     for sec in s['sections']:
         for it in sec['items']:
             if it.get('photo'): put(it['photo'],s.get('imgprefix','')+' '+it['name'])
-    h=s['hero']; post={'title':s['title'],'slug':s['slug'],'status':'draft','custom_excerpt':s['excerpt'],'meta_title':s.get('metatitle') or s['title'],'meta_description':s['meta'],'tags':[{'name':t} for t in s['tags']],'feature_image':h['ghost'],'feature_image_alt':h['alt'][:180],'feature_image_caption':caption(h),'visibility':'public'}
+    h=s['hero']; post={'title':s['title'],'slug':s['slug'],'status':'draft','custom_excerpt':s['excerpt'],'meta_title':None,'meta_description':s['meta'],'tags':[{'name':t} for t in s['tags']],'feature_image':h['ghost'],'feature_image_alt':h['alt'][:180],'feature_image_caption':caption(h),'visibility':'public'}
     d={'post':post,'lexical':lexical(s),'images':imgs}; open(path,'w').write(json.dumps(d,ensure_ascii=False)); return len(imgs),len(json.dumps(d))

@@ -60,7 +60,7 @@ class Book:
         if photo and photo.get('biz') and not photo.get('by'): photo['by']=name
         s.A.append(dict(cat=cat,name=name,la=la,lo=lo,line=line,card=card,go=go if go is not None else '',photo=photo,text=list(text),plain=plain))
     def build(s,groups,**k):
-        """groups = [(h2, [cats] or fn, [intro])] ; k: title, slug, prefix, excerpt, metatitle, meta, tags, hero, intro, mapt, cats, note, outro, areas.."""
+        """groups = [(h2, [cats] or fn, [intro])] ; k: title, slug, prefix, excerpt, meta, tags, hero, intro, mapt, cats, note, outro, areas.."""
         secs=[]; spots=[]
         for h2,pick,*intro in groups:
             its=[a for a in s.A if not a['plain'] and (pick(a) if callable(pick) else a['cat'] in pick or a['name'] in pick)]
@@ -73,10 +73,10 @@ class Book:
         for a in s.A:
             if a['plain']: spots.append([a['cat'],a['name'],a['la'],a['lo'],a['line'],a['card'],'',a['go']])
         mp=dict(title=k['mapt'],cats=k['cats'],spots=spots,note=k.get('note','')); mp.update(k.get('mapx',{}))
-        s.st=dict(title=k['title'],slug=k['slug'],imgprefix=k['prefix'],excerpt=k['excerpt'],metatitle=k.get('metatitle') or k['title'],meta=k['meta'],tags=k['tags']+['Homepage Story','Maps','#read-next','#photo-permission'],hero=k['hero'],intro=k['intro'],map=mp,sections=secs,outro=k.get('outro',[]),plain=pl)
+        s.st=dict(title=k['title'],slug=k['slug'],imgprefix=k['prefix'],excerpt=k['excerpt'],meta=k['meta'],tags=k['tags']+['Homepage Story','Maps','#read-next','#photo-permission'],hero=k['hero'],intro=k['intro'],map=mp,sections=secs,outro=k.get('outro',[]),plain=pl)
         return s.st
     def check(s):
-        st=s.st; print(st['title'],'|',len(s.A),'places',kit.lint(st)); print('   title',len(st['title']),'meta',len(st['meta']),'metatitle',len(st['metatitle']),'excerpt',len(st['excerpt']))
+        st=s.st; print(st['title'],'|',len(s.A),'places',kit.lint(st)); print('   title',len(st['title']),'meta',len(st['meta']),'excerpt',len(st['excerpt']))
         small=[(a['name'],a['photo']['w']) for a in s.A if a['photo'] and a['photo'].get('im') and a['photo']['w']<800]; 
         if small: print('   small photos',small)
         L=[len(re.sub('<[^>]+>','',' '.join(a['text'])).split()) for a in s.A if a['text']]; print('   words per place',min(L),sum(L)//len(L),max(L))
@@ -93,7 +93,7 @@ class Book:
                 f=io.BytesIO(); p['im'].save(f,'WEBP',quality=80,method=5); o['data']=base64.b64encode(f.getvalue()).decode(); o['url']='own:'+hashlib.md5(f.getvalue()).hexdigest()
             imgs.append(o); q['ghost']=key; return q
         st['hero']=put(st['hero'],st['slug']+'-top'); st['sections']=[{**sec,'items':[{**it,'photo':put(it['photo'],st['imgprefix']+' '+it['name']) if it.get('photo') else None} for it in sec['items']]} for sec in st['sections']]
-        h=st['hero']; post={'title':st['title'],'slug':st['slug'],'status':'draft','custom_excerpt':st['excerpt'],'meta_title':st['metatitle'],'meta_description':st['meta'],'tags':[{'name':t} for t in st['tags']],'feature_image':h['ghost'],'feature_image_alt':h['alt'][:180],'feature_image_caption':kit.caption(h),'visibility':'public'}
+        h=st['hero']; post={'title':st['title'],'slug':st['slug'],'status':'draft','custom_excerpt':st['excerpt'],'meta_title':None,'meta_description':st['meta'],'tags':[{'name':t} for t in st['tags']],'feature_image':h['ghost'],'feature_image_alt':h['alt'][:180],'feature_image_caption':kit.caption(h),'visibility':'public'}
         d={'post':post,'lexical':kit.lexical(st),'images':imgs}; t=json.dumps(d,ensure_ascii=False)
         parts=[]; name=s.story
         if len(t)<3_600_000: open(f'{UP}{name}.json','w').write(t); parts=[f'{name}.json']
