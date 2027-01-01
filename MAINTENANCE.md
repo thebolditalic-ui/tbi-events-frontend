@@ -721,7 +721,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2027-01-01, 7:20 a.m., the live theme is `edger-7-round114-map-contents-room`.** Rounds 113 and 114 are the list of costs on the
+- **As of 2027-01-01, 7:30 a.m., the live theme is `edger-7-round115-map-in-brief`.** Rounds 113 to 115 are the list of costs on the
   Private Club Map; see "Map stories" below. Rounds 108 to 112 are the horoscopes
   section; see "Horoscopes, a section of its own" above. Rounds 105 to 107 are Frock Watch; see "Frock Watch" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
   written up here.
@@ -843,7 +843,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **What it does.** On any story tagged Maps that has a map card, the theme redraws the map in the site's look (numbered
   pins, filters, a card that slides up) and turns the write-ups into white cards like the weekly roundups. Nothing in the
   Ghost editor changes. How it works, what a new map needs and the rules for ads are written at the top of
-  `assets/tbi/tbi-map.js`, kept here as `ghost/theme-rounds/round114-tbi-map.js` and `.css`.
+  `assets/tbi/tbi-map.js`, kept here as `ghost/theme-rounds/round115-tbi-map.js` and `.css`.
 - **The rounds.** 71 (`map-stories`) added `tbi-map.js`, `tbi-map.css`, `partials/tbi/map-head.hbs` and two lines in
   `default.hbs`. After that only the two map files changed: 72 (`map-lists`) made "In brief" lists into cards with "See more
   details" and put a G on Directions, because those links open Google Maps. 74 (`photo-pills`) put photo captions in a small
@@ -862,14 +862,15 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   Pins that would overlap move apart by a few pixels, and a tapped one goes back to its exact spot. With a mouse, pointing at a
   pin shows its name. The + button heads for the places instead of the middle of the map, the - button ends on the whole map,
   and closing a card puts the map back if opening it had moved it. Don't bring back labels that count places.
-  113 and 114 (`map-contents`, 2027-01-01) are Saul's list for the Private Club Map, and work on any map: see the next point.
+  113 to 115 (`map-in-brief`, 2027-01-01) are Saul's list for the Private Club Map, and work on any map: see the next point.
 - **What it costs to get in, on the card and in a list** (Saul, Jan. 1, 2027). In Ghost, type a bold line of its own right under a place's
   address: "What it costs to get in: $150 a year ($80 if you're a student)". The theme sets it under the address in the same letters, in bold.
-  Once five places have one, a white box appears under "Jump to" with every place and its cost, and each name goes to its entry. The box
+  Once five places have one, "In Brief" (the star and a modest subhed, outside the box) and a white box appear right under the map, with every
+  place and its cost in the order of the story, and each name goes to its entry. The "Jump to" row goes away on those stories. The box
   reads those lines, so change a price in the entry and the list follows. Anything in brackets at the end goes under the price in small
   type. Say what the price rests on when it isn't the club's own ("based on a 2017 report"), and "Unknown" when nobody knows.
-  Ads must never land inside the list: they go beneath the map and beneath the list. Don't give the "Jump to" row or the line
-  over the list `display: block` or `flex`, or an ad can follow them.
+  **No ad between the map and the list, or inside the list.** The house game and the first ad come beneath the list. That holds because
+  the list sits inside the map's own piece of the story (`#tbi-map`); don't move it out.
 - **Name competing publications, don't link to them** (Saul, Jan. 1, 2027: "I don't mind that we cite competing publications but I don't want
   to hyperlink them"). Write "according to the San Francisco Standard" with no link. ProPublica is fine to link, and so are a place's
   own site, government pages and our own stories. `kit.py`'s check flags them. All 111 maps waiting in Ghost were cleared that day.
@@ -915,6 +916,9 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   its old website) and three that turned up in job listings for a general manager: The Family (August 2026, gsiexecutivesearch.com), the
   Metropolitan Club (August 2024, same place) and the California Tennis Club (December 2023). Recruiters' listings are the best place to look for
   the ones marked Unknown. South End Rowing Club is closed to new names and plans a lottery in 2028. Dolphin Club prices change every January.
+  The story runs most to least expensive (Saul, Jan. 1, 2027), by the first year: the fee to get in plus 12 months of dues, and the highest
+  price where it goes by age. Price ranges are the section heads and the map's filters, and the unknowns come last, by door money. When a
+  price changes, move the club if its place changes. The older order, by kind of club, is in the story's history in Ghost.
 - **Steepest streets map: how to run it again.** `tools/map-story/steepest.py` measures every block from the government's 2023
   laser survey and prints the ranking. It gives 22nd and Filbert the city's own 31.5 percent.
 - **Zip codes map: how to run it again.** Median household income is Census table B19013 by zip code (this run: the 2020 to 2024

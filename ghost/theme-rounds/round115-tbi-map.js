@@ -1,5 +1,5 @@
 /* ============================================================
-   TBI: map stories (2026-12-26, rounds 71, 72, 74 to 80, 89 and 113)
+   TBI: map stories (2026-12-26, rounds 71, 72, 74 to 80, 89, 113 and 115)
    ============================================================
    Loaded only on stories tagged Maps (see partials/tbi/map-head.hbs and default.hbs). Styles are in tbi-map.css.
 
@@ -12,9 +12,10 @@
      "See on map" and "Directions" under it;
    - adds a "Jump to" row under the map when the story has two or more section headings;
    - says what a place costs under its address, in bold, when the write-up has a bold line of its own such as "What it costs to
-     get in: $150 a year". When five or more places have one, a white box under "Jump to" lists every place and its cost, and
-     each name goes to its write-up. The box reads those lines, so a price is only ever changed in one spot. Words in brackets
-     at the end of the line go under the price in smaller type (Saul, 2027-01-01, round 113);
+     get in: $150 a year". When five or more places have one, "In Brief" and a white box right under the map list every place
+     and its cost, in the order of the story, and each name goes to its write-up. That takes the place of the "Jump to" row.
+     The box reads those lines, so a price is only ever changed in one spot. Words in brackets at the end of the line go under
+     the price in smaller type (Saul, 2027-01-01, rounds 113 and 115);
    - turns an "In brief" list into white cards, one per neighborhood, that open and close (phones start with the first one
      open). Every place gets its pin's number and a "See more details" link down to its write-up, which then shows a
      "Back to the list" link;
@@ -65,9 +66,8 @@
    that: no flex or block display on .tbi-mp-spot, nothing pictured in .tbi-mp-go, and keep the hidden words in
    .tbi-mp-go, because the house banner counts paragraphs of 60 characters or more. Essays (long write-ups) are left as
    ordinary text, with a number on each name, for the same reason.
-   Nothing may interrupt the list of costs: ads go under the map and under the list. So on those stories the map, the "Jump to"
-   row, the line over the list and the list are four pieces side by side in the story. The row and the line are display: grid,
-   which no ad follows, and they count toward the three pieces wanted before the ad under the list.
+   Nothing may come between the map and the list of costs, or inside the list (Saul, 2027-01-01). So the list is inside the
+   map's own piece, and the house game and the first ad after the map land beneath the list.
 
    If anything goes wrong the page shows as it did before (tbiMaps.plain in map-head.hbs).
    To undo all of it: take the two map lines out of default.hbs, or activate the round before this one. */
@@ -498,17 +498,15 @@
   }
 
   /* ---------- 3b. the contents: every place and what it costs ---------- */
-  function contents(box, spots, jump) {
-    var list = el('nav', 'tbi-mp-toc'), line = el('p', 'tbi-mp-toc-t', esc(spots.filter(function (b) { return b.costs; })[0].costs)), ol = el('ol'), at = box;
-    list.setAttribute('aria-label', 'Contents'); list.appendChild(ol);
+  function contents(box, spots) {
+    var sum = el('div', 'tbi-mp-sum', '<h2 class="tbi-mp-star">In Brief</h2><nav class="tbi-mp-toc" aria-label="' + esc(spots.filter(function (b) { return b.costs; })[0].costs) + '"><ol></ol></nav>'), list = sum.lastChild, ol = list.firstChild;
     spots.forEach(function (b) {
       var m = (b.cost || '').match(/^(.*?)\s*\(([^()]*)\)\s*$/) || ['', b.cost || '', ''], li = el('li');
       li.id = 'list-' + b.id.replace(/^spot-/, '');
       li.innerHTML = '<a href="#' + esc(b.id) + '"><b>' + esc(b.name) + '</b> <span' + (/^unknown/i.test(m[1]) ? ' class="is-unknown"' : '') + '>' + esc(m[1]) + (m[2] ? ' <small>' + esc(m[2]) + '</small>' : '') + '</span></a>';
       ol.appendChild(li); if (b.nodes.length) b.nodes.push(li); /* the map's filters narrow this list too */
     });
-    if (jump) jump.classList.add('is-out');
-    [jump, line, list].forEach(function (n) { if (n) { at.insertAdjacentElement('afterend', n); at = n; } });
+    box.appendChild(sum);
     /* down to the write-up, and a way back up to the same line */
     list.addEventListener('click', function (e) {
       var a = e.target.closest('a'), b = a && spots.filter(function (x) { return '#' + x.id === a.getAttribute('href'); })[0], back; if (!b) return;
@@ -516,6 +514,7 @@
       back = el('a', 'tbi-mp-back', 'Back to the list'); back.href = '#' + a.parentNode.id; back.onclick = function () { back.remove(); };
       b.h.parentNode.insertBefore(back, b.h);
     });
+    return sum;
   }
 
   /* ---------- 4. the map ---------- */
@@ -525,7 +524,8 @@
     function chip(k, label, n, extra) { return '<button type="button" class="tbi-mp-chip" aria-pressed="' + (k < 0) + '" data-cat="' + k + '"' + (extra || '') + '>' + (k < 0 ? '' : '<i></i>') + '<b>' + label + '</b> <span>' + n + '</span></button>'; }
     var chips = src.cats.length > 1 ? chip(-1, 'All', pins.length) + src.cats.map(function (c, k) { return chip(k, esc(c.label) + (c.sub ? '<small>' + esc(c.sub) + '</small>' : ''), pins.filter(function (p) { return p.cat === k; }).length, ' style="--c:' + c.color + '"'); }).join('') : '';
     var tog = src.toggles.map(function (t, i) { return '<button type="button" class="tbi-mp-chip tbi-mp-tog" aria-pressed="false" data-tog="' + i + '"><i></i><b>' + esc(t.label) + '</b></button>'; }).join('');
-    var jump = areas.length > 1 ? el('nav', 'tbi-mp-jump', '<p>Jump to</p><div>' + areas.map(function (a, i) { if (!a.h.id) a.h.id = 'area-' + (i + 1); return '<a href="#' + esc(a.h.id) + '" data-area="' + i + '">' + esc(a.name) + ' <span>' + (a.spots.length || a.lines) + '</span></a>'; }).join('') + '</div>') : null;
+    var priced = spots.filter(function (b) { return b.cost; }).length > 4, sum = null;
+    var jump = areas.length > 1 && !priced ? el('nav', 'tbi-mp-jump', '<p>Jump to</p><div>' + areas.map(function (a, i) { if (!a.h.id) a.h.id = 'area-' + (i + 1); return '<a href="#' + esc(a.h.id) + '" data-area="' + i + '">' + esc(a.name) + ' <span>' + (a.spots.length || a.lines) + '</span></a>'; }).join('') + '</div>') : null;
     if (jump) jump.setAttribute('aria-label', 'Jump to a section');
     box.innerHTML = '<h2 class="tbi-mp-star">' + esc(src.title) + '</h2><div class="tbi-mp-panel"><div class="tbi-mp-tools">' + chips + (src.back ? '<span class="tbi-mp-key"><i style="--c:' + esc(src.back.color) + '"></i>' + esc(src.back.label) + '</span>' : '') + (tog ? '<span class="tbi-mp-togs">' + tog + '</span>' : '') + '</div><p class="tbi-mp-count" aria-live="polite" hidden></p><div class="tbi-mp-map"><div class="tbi-mp-peek" hidden></div></div><p class="tbi-mp-credit"><span class="tbi-mp-hint" hidden>Zoom in to see every number. </span>' + src.note + '</p></div>';
     all('a', box.querySelector('.tbi-mp-credit')).forEach(function (a) { a.className = 'tbi-mp-credit-l'; });
@@ -533,7 +533,7 @@
     var over = src.node.previousElementSibling; while (over && /^(SCRIPT|STYLE|LINK|META|TITLE)$/.test(over.tagName)) over = over.previousElementSibling;
     if (over && /^H[2-4]$/.test(over.tagName) && /^(the )?map$/i.test(text(over))) over.classList.add('tbi-mp-off');
     src.node.parentNode.insertBefore(box, src.node); box.appendChild(src.node);
-    if (spots.filter(function (b) { return b.cost; }).length > 4) contents(box, spots, jump); else if (jump) box.insertBefore(jump, src.node);
+    if (priced) sum = contents(box, spots); else if (jump) box.insertBefore(jump, src.node);
     var mapEl = box.querySelector('.tbi-mp-map'), peek = box.querySelector('.tbi-mp-peek'), count = box.querySelector('.tbi-mp-count'), hint = box.querySelector('.tbi-mp-hint');
     /* room around the pins when the map opens. On phones there are two ways to clear the zoom buttons, beside them or under
        them, and the one that opens closer in is used */
@@ -764,7 +764,7 @@
       try {
         map = new G.Map({ container: mapEl, style: TILES, attributionControl: false, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, bounds: first, fitBoundsOptions: { padding: pad(first), maxZoom: 15 }, maxZoom: 18.5 });
       } catch (e) { /* no WebGL here: go back to the old map */
-        map = null; box.parentNode.insertBefore(src.node, box); box.classList.add('tbi-mp-off'); src.node.classList.remove('tbi-mp-old'); src.node.style.marginBottom = '24px'; M.ok = false; M.plain(); return;
+        map = null; box.parentNode.insertBefore(src.node, box); if (sum) box.parentNode.insertBefore(sum, box); box.classList.add('tbi-mp-off'); src.node.classList.remove('tbi-mp-old'); src.node.style.marginBottom = '24px'; M.ok = false; M.plain(); return;
       }
       map.addControl(new G.NavigationControl({ showCompass: false }), 'top-right');
       map.addControl(new G.GeolocateControl({ trackUserLocation: false }), 'top-right');

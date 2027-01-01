@@ -1,5 +1,5 @@
 /* ============================================================
-   TBI: map stories (2026-12-26, rounds 71, 72, 80 and 113)
+   TBI: map stories (2026-12-26, rounds 71, 72, 80, 113 and 115)
    Goes with tbi-map.js, which has the notes. Loaded only on stories tagged Maps.
    Same look as the weekly roundups (tbi-site.css §17): white cards, #e4dac6 hairline, #f3dcae tint, #5f5647 details line,
    14px corners, the theme's star in front of headings.
@@ -79,12 +79,12 @@ html.tbi-mp-wait .main-content > div:has([class*="chips"], #cat-chips, .bbq-cats
 .post-template .main-content.tbi-mp .tbi-mp-area { scroll-margin-top: 14px; }
 .post-template .main-content.tbi-mp h2.tbi-mp-area { margin: 34px 0 16px !important; }
 
-/* ---------- the contents: every place and what it costs (round 113) ----------
-   Set like the white contents boxes in the long stories. The row over it and its heading line are display: grid on purpose, so
-   that no ad can follow them: see "Ads" at the top of tbi-map.js. */
-.tbi-mp-jump.is-out { display: grid; grid-template-columns: minmax(0,1fr); margin: 18px 0 24px; }
-.post-template .main-content.tbi-mp p.tbi-mp-toc-t { display: grid; margin: 0 0 8px !important; padding: 0; font: 400 15px/1.4 var(--epcl-font-family) !important; color: var(--mp-soft) !important; }
-.tbi-mp-toc { display: block; margin: 0 0 34px; padding: 4px 24px; background: #fff; border: 1px solid var(--mp-line); border-radius: 14px; }
+/* ---------- "In Brief": every place and what it costs (rounds 113 and 115) ----------
+   Right under the map, in the same piece of the story, so that nothing can come between the two: see "Ads" at the top of
+   tbi-map.js. The white box is set like the contents boxes in the long stories. */
+.tbi-mp-sum { margin: 34px 0 0; }
+.post-template .main-content.tbi-mp .tbi-mp-sum > h2 { margin: 0 0 12px !important; font-size: 24px !important; line-height: 1.2 !important; }
+.tbi-mp-toc { padding: 4px 24px; background: #fff; border: 1px solid var(--mp-line); border-radius: 14px; }
 .post-template .main-content.tbi-mp .tbi-mp-toc ol { margin: 0 !important; padding: 0 !important; list-style: none; }
 .post-template .main-content.tbi-mp .tbi-mp-toc li { margin: 0 !important; padding: 0 !important; list-style: none; border-top: 1px solid #efe4d2; scroll-margin-top: 90px; }
 .post-template .main-content.tbi-mp .tbi-mp-toc li:first-child { border-top: 0; }
@@ -213,6 +213,8 @@ html.tbi-mp-wait .main-content > div:has([class*="chips"], #cat-chips, .bbq-cats
   .tbi-mp-jump div { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px; scrollbar-width: none; }
   .tbi-mp-jump div::-webkit-scrollbar { display: none; }
   .tbi-mp .tbi-mp-jump a { flex: none; white-space: nowrap; }
+  .tbi-mp-sum { margin-top: 30px; }
+  .post-template .main-content.tbi-mp .tbi-mp-sum > h2 { margin-bottom: 10px !important; font-size: 21px !important; }
   .tbi-mp-toc { padding: 3px 18px; border-radius: 12px; }
   .tbi-mp .tbi-mp-toc a { display: block; padding: 9px 0 10px; }
   .tbi-mp-toc b { display: block; font-size: 17px; }
