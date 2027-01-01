@@ -907,8 +907,11 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   1,257,536 tickets, $139.6 million. "PK STANDS" means parking in a taxi or shuttle stand; `hnxa-ebrb` lists the tech shuttle
   stops and their hours, and that is how the weekday morning tickets on Castro, 24th and Gough were explained. (The citywide
   totals include garages and lots; the ranking of blocks doesn't.)
-- **Private clubs map: where the money figures come from.** "Door money" is line 10a (initiation fees and capital contributions)
-  of each club's public tax return, from ProPublica's Nonprofit Explorer. **Read the club's page there, not ProPublica's API: on Jan. 1,
+- **Private clubs map: where the money figures come from.** The tax figures are line 10a (initiation fees and capital contributions)
+  of each club's public tax return, from ProPublica's Nonprofit Explorer. **Never call it "door money" (Saul, Jan. 1, 2027):** the IRS has
+  clubs lump initiation fees, money from people who are already members and one-off income into that line, so it isn't what it costs to get
+  in, and it can miss money (The Family charges $27,500 and reports zero). Use the form's own words, and never work out a price from it.
+  Every price, tax figure and fact, with its source: the "Private Club Map sources" Sheet (https://claude.ai/artifact/7idy8kYKkQHDVxemmDgE9p). **Read the club's page there, not ProPublica's API: on Jan. 1,
   2027, the API was at least a year behind the page for all 19 clubs.** The page won't answer the workspace, so open it in a tab in Saul's Chrome.
   Total on the newest returns: $20,933,537 from 15 clubs, $9,454,569 of it at the Olympic Club.
   Costs were checked on Jan. 1, 2027, on the clubs' own sites, except: Bohemian (SFist, 2016), Villa Taverna (Chronicle, December 2017), the Battery
@@ -917,7 +920,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   Metropolitan Club (August 2024, same place) and the California Tennis Club (December 2023). Recruiters' listings are the best place to look for
   the ones marked Unknown. South End Rowing Club is closed to new names and plans a lottery in 2028. Dolphin Club prices change every January.
   The story runs most to least expensive (Saul, Jan. 1, 2027), by the first year: the fee to get in plus 12 months of dues, and the highest
-  price where it goes by age. Price ranges are the section heads and the map's filters, and the unknowns come last, by door money. When a
+  price where it goes by age. Price ranges are the section heads and the map's filters, and the unknowns come last, in order of that line 10a figure. When a
   price changes, move the club if its place changes. The older order, by kind of club, is in the story's history in Ghost.
 - **Steepest streets map: how to run it again.** `tools/map-story/steepest.py` measures every block from the government's 2023
   laser survey and prints the ranking. It gives 22nd and Filbert the city's own 31.5 percent.
@@ -997,7 +1000,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   - *Tamales* (December): it gives the 2026 cutoffs for Christmas orders. Swap in the new ones around Dec. 1.
 - **Jacaranda map: where the counts come from.** Each city's own street tree list: Los Angeles (15,388 jacarandas, last updated in 2020),
   Beverly Hills (1,342) and Pasadena (1,639). `tools/map-story/gather/jacaranda/` finds the blocks with the most. Every photo is free.
-- **Los Angeles private clubs map:** same method as the San Francisco one. "Door money" is line 10a of the club's tax return on
+- **Los Angeles private clubs map:** same method as the San Francisco one. Same wording rule, too: its tax figures are line 10a of the club's tax return on
   ProPublica, and each figure links to the return it came from.
 - **Three little tiled staircases** (Quesada Gardens, Unity Plaza and Bella Vista Way) have no photo we can use, so they're only mentioned
   at the end of the tiled staircases story.
