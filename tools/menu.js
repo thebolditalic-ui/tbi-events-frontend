@@ -259,7 +259,7 @@ const args = process.argv.slice(2), check = args.includes('--check'), folder = a
 const PAGES = folder
   ? ['index.html', 'crosswords/index.html', 'find-the-typo-game/index.html', 'fog_city_frenzy/index.html', 'homophones-game/index.html', 'san-francisco-parking-game/index.html', 'this_old_victorian/index.html', 'trolley_problem/index.html', 'driving-the-38-geary/index.html', 'san-francisco-cable-car-game/index.html',
      'la.html', 'los-angeles-parking-game/index.html', 'boyfriend-twins-game/index.html'].map(f => [path.join(folder, f), stampPage, ''])
-  : [['index.html', stampPage, 'nav-going-out'], ['disclosures.html', stampPage, 'nav-going-out'], ['horoscope-methodology.html', stampPage, 'nav-horoscopes'],
+  : [['index.html', stampPage, 'nav-going-out'], ['disclosures.html', stampPage, 'nav-going-out'],
      ['art/the-san-francisco-restaurants-we-all-still-mourn/index.html', stampPage, ''], ['store/header.css', stampCss]].map(([f, how, cur]) => [path.join(HERE, f), how, cur]);
 try {
   const done = PAGES.map(([file, how, current]) => { const was = fs.readFileSync(file, 'utf8'), now = how(was, path.basename(path.dirname(file)) + '/' + path.basename(file), current); return [file, was, now]; });
