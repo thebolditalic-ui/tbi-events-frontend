@@ -721,7 +721,8 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2027-01-01, 5:25 a.m., the live theme is `edger-7-round112-two-horoscopes-to-flipboard`.** Rounds 108 to 112 are the horoscopes
+- **As of 2027-01-01, 7:20 a.m., the live theme is `edger-7-round114-map-contents-room`.** Rounds 113 and 114 are the list of costs on the
+  Private Club Map; see "Map stories" below. Rounds 108 to 112 are the horoscopes
   section; see "Horoscopes, a section of its own" above. Rounds 105 to 107 are Frock Watch; see "Frock Watch" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
   written up here.
 - **On 2026-12-26, 11 p.m., it was `edger-7-round83-la-sign-up`.** Rounds 82 and 83 are the Los Angeles sign-up; see
@@ -842,7 +843,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **What it does.** On any story tagged Maps that has a map card, the theme redraws the map in the site's look (numbered
   pins, filters, a card that slides up) and turns the write-ups into white cards like the weekly roundups. Nothing in the
   Ghost editor changes. How it works, what a new map needs and the rules for ads are written at the top of
-  `assets/tbi/tbi-map.js`, kept here as `ghost/theme-rounds/round80-tbi-map.js` and `.css`.
+  `assets/tbi/tbi-map.js`, kept here as `ghost/theme-rounds/round114-tbi-map.js` and `.css`.
 - **The rounds.** 71 (`map-stories`) added `tbi-map.js`, `tbi-map.css`, `partials/tbi/map-head.hbs` and two lines in
   `default.hbs`. After that only the two map files changed: 72 (`map-lists`) made "In brief" lists into cards with "See more
   details" and put a G on Directions, because those links open Google Maps. 74 (`photo-pills`) put photo captions in a small
@@ -861,6 +862,17 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   Pins that would overlap move apart by a few pixels, and a tapped one goes back to its exact spot. With a mouse, pointing at a
   pin shows its name. The + button heads for the places instead of the middle of the map, the - button ends on the whole map,
   and closing a card puts the map back if opening it had moved it. Don't bring back labels that count places.
+  113 and 114 (`map-contents`, 2027-01-01) are Saul's list for the Private Club Map, and work on any map: see the next point.
+- **What it costs to get in, on the card and in a list** (Saul, Jan. 1, 2027). In Ghost, type a bold line of its own right under a place's
+  address: "What it costs to get in: $150 a year ($80 if you're a student)". The theme sets it under the address in the same letters, in bold.
+  Once five places have one, a white box appears under "Jump to" with every place and its cost, and each name goes to its entry. The box
+  reads those lines, so change a price in the entry and the list follows. Anything in brackets at the end goes under the price in small
+  type. Say what the price rests on when it isn't the club's own ("based on a 2017 report"), and "Unknown" when nobody knows.
+  Ads must never land inside the list: they go beneath the map and beneath the list. Don't give the "Jump to" row or the line
+  over the list `display: block` or `flex`, or an ad can follow them.
+- **Name competing publications, don't link to them** (Saul, Jan. 1, 2027: "I don't mind that we cite competing publications but I don't want
+  to hyperlink them"). Write "according to the San Francisco Standard" with no link. ProPublica is fine to link, and so are a place's
+  own site, government pages and our own stories. `kit.py`'s check flags them. All 111 maps waiting in Ghost were cleared that day.
 - **After any change to the map files,** run `tools/map-story/check.js` on every map story, phone and computer, on the live
   site. It also makes sure every place has a pin that can be tapped, and that the + button never leaves the map empty. Round 74 went out without that, and the note was wrong on phones for a little over an hour.
 - **To undo only the maps:** take the two map lines out of `default.hbs` in the newest theme. Going back to round 70 would also
@@ -895,8 +907,14 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   stops and their hours, and that is how the weekday morning tickets on Castro, 24th and Gough were explained. (The citywide
   totals include garages and lots; the ranking of blocks doesn't.)
 - **Private clubs map: where the money figures come from.** "Door money" is line 10a (initiation fees and capital contributions)
-  of each club's public tax return, from ProPublica's Nonprofit Explorer. Dues came from the clubs' own sites in December 2026.
-  Check both again before running it another year.
+  of each club's public tax return, from ProPublica's Nonprofit Explorer. **Read the club's page there, not ProPublica's API: on Jan. 1,
+  2027, the API was at least a year behind the page for all 19 clubs.** The page won't answer the workspace, so open it in a tab in Saul's Chrome.
+  Total on the newest returns: $20,933,537 from 15 clubs, $9,454,569 of it at the Olympic Club.
+  Costs were checked on Jan. 1, 2027, on the clubs' own sites, except: Bohemian (SFist, 2016), Villa Taverna (Chronicle, December 2017), the Battery
+  (The Real Deal, June 2024), Shack15 (SF Standard, June 2024), Amador (SF Standard, February 2026), the University Club (its own 2018 rate sheet, still on
+  its old website) and three that turned up in job listings for a general manager: The Family (August 2026, gsiexecutivesearch.com), the
+  Metropolitan Club (August 2024, same place) and the California Tennis Club (December 2023). Recruiters' listings are the best place to look for
+  the ones marked Unknown. South End Rowing Club is closed to new names and plans a lottery in 2028. Dolphin Club prices change every January.
 - **Steepest streets map: how to run it again.** `tools/map-story/steepest.py` measures every block from the government's 2023
   laser survey and prints the ranking. It gives 22nd and Filbert the city's own 31.5 percent.
 - **Zip codes map: how to run it again.** Median household income is Census table B19013 by zip code (this run: the 2020 to 2024
