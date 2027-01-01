@@ -10,12 +10,15 @@
    match the main site 1:1 and keeps getting fixes. Copying it by hand would
    drift. This way a fix to index.html reaches LA by re-running one command:
 
-       node tools/build-la.js           writes la.html and la-disclosures.html
-       node tools/build-la.js --check   exits 1 if either file is out of date
+       node tools/build-la.js           writes la.html, la-disclosures.html and la-horoscope-methodology.html
+       node tools/build-la.js --check   exits 1 if any of them is out of date
 
    It also builds la-disclosures.html (events.thebolditalic.com/la/disclosures) from
    disclosures.html: the same words, wearing the Los Angeles header, so a reader who
    opens the disclosures from a Los Angeles listing is not sent back to the SF header.
+
+   And la-horoscope-methodology.html (events.thebolditalic.com/la/horoscope-methodology) from
+   horoscope-methodology.html, with Los Angeles first in the text and the table.
 
    Every swap below says how many times its text must appear in index.html.
    If index.html changes so that a swap no longer matches, the build stops and
@@ -33,8 +36,8 @@ const crypto = require('crypto');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'index.html');
 const OUT = path.join(ROOT, 'la.html');
-const DISC_SRC = path.join(ROOT, 'disclosures.html');
 const DISC_OUT = path.join(ROOT, 'la-disclosures.html');
+const METHOD_OUT = path.join(ROOT, 'la-horoscope-methodology.html');
 
 const LA_LOGO = 'https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2026/12/TheBoldItalic_LA_matched_v2.png';
 const LA_COVER = 'https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2026/12/LAcropped.png';
@@ -137,8 +140,8 @@ const SWAPS = [
   /* Frock Watch is San Francisco only (2026-12-31), so it comes out of both menus. */
   ['menu: Frock Watch (slide-out)', '\n      <li class="nav-frock-watch"><a href="https://www.thebolditalic.com/tag/frock-watch/">Frock Watch</a></li>', '', 1],
   ['menu: Frock Watch (second row)', '\n        <li class="nav-frock-watch"><a href="https://www.thebolditalic.com/tag/frock-watch/">Frock Watch</a></li>', '', 1],
-  ['menu: Horoscopes', '<a href="https://www.thebolditalic.com/tag/astrology/">Horoscopes</a>',
-    '<a href="https://www.thebolditalic.com/la-astrology/">Horoscopes</a>', 2],
+  ['menu: Horoscopes', '<a href="https://www.thebolditalic.com/horoscopes/">Horoscopes</a>',
+    '<a href="https://www.thebolditalic.com/horoscopes/la/">Horoscopes</a>', 2],
 
   /* About Us: one page for both cities. Opened with "#la" on the end it borrows the Los Angeles
      header (a script in that page's own code injection in Ghost). Google ignores "#la". */
@@ -271,23 +274,46 @@ function applySwaps(src, swaps, srcName, outName) {
 const HEADER_SWAP_NAMES = ['logo link and image', 'logo link and image (desktop header)', 'backdrop image',
   'menu: I love SF', 'menu class', 'menu: Going Out', 'menu: Food & Drink', 'menu: Get Our Newsletter', 'menu: Subscribe button',
   'backdrop box', 'LA header styles', 'footer: Los Angeles', 'menu: Maps', 'menu: LGBTQ+', 'menu: Games', 'menu: Made-Up Charts', 'menu: Frock Watch (slide-out)', 'menu: Frock Watch (second row)', 'menu: Horoscopes', 'menu: About Us'];
-const DISC_SWAPS = HEADER_SWAP_NAMES.map(function (name) {
+const HEADER_SWAPS = HEADER_SWAP_NAMES.map(function (name) {
   const found = SWAPS.filter(function (s) { return s[0] === name; });
   if (found.length !== 1) throw new Error('build-la.js: header swap "' + name + '" is missing from the list.');
   return found[0];
-}).concat([
+});
+const DISC_SWAPS = HEADER_SWAPS.concat([
   ['about link in the text', '<a href="https://www.thebolditalic.com/about/">Learn more about us</a>',
     '<a href="https://www.thebolditalic.com/about/#la">Learn more about us</a>', 1],
 ]);
+/* How the horoscopes are made: the same page with Los Angeles first. Its table's two city columns trade places below. */
+const METHOD_SWAPS = HEADER_SWAPS.concat([
+  ['address tag', 'content="https://events.thebolditalic.com/horoscope-methodology"', 'content="https://events.thebolditalic.com/la/horoscope-methodology"', 1],
+  ['picture for shared links', 'tbi-horoscopes-share-sf.jpg', 'tbi-horoscopes-share-la.jpg', 2],
+  ['cities in the first line', '<a href="https://www.thebolditalic.com/horoscopes/">San Francisco</a> and <a href="https://www.thebolditalic.com/horoscopes/la/">Los Angeles</a>',
+    '<a href="https://www.thebolditalic.com/horoscopes/la/">Los Angeles</a> and <a href="https://www.thebolditalic.com/horoscopes/">San Francisco</a>', 1],
+  ['the moon in Scorpio', 'the moon got to the Tenderloin at', 'the moon got to Koreatown at', 1],
+  ['AI disclosures link', 'https://www.thebolditalic.com/the-bold-italic-ai-disclosures/"', 'https://www.thebolditalic.com/the-bold-italic-ai-disclosures/#la"', 1],
+  ['ethics link', 'https://www.thebolditalic.com/ethics-and-corrections-policy/"', 'https://www.thebolditalic.com/ethics-and-corrections-policy/#la"', 1],
+]);
 
-function buildDisclosures() {
-  const src = fs.readFileSync(DISC_SRC, 'utf8');
-  const out = applySwaps(src, DISC_SWAPS, 'disclosures.html', 'la-disclosures.html');
-  if (out.indexOf('TBI-Logo.png') !== -1 || out.indexOf('VibrantSF5') !== -1) throw new Error('la-disclosures.html would still show the SF logo or backdrop. Not built.');
+/* A small page that both cities share, in the Los Angeles header. */
+function buildCopy(srcName, outName, swaps, more) {
+  const src = fs.readFileSync(path.join(ROOT, srcName), 'utf8');
+  let out = applySwaps(src, swaps, srcName, outName);
+  if (more) out = more(out);
+  if (out.indexOf('TBI-Logo.png') !== -1 || out.indexOf('VibrantSF5') !== -1) throw new Error(outName + ' would still show the SF logo or backdrop. Not built.');
   const stamp = crypto.createHash('sha1').update(src).digest('hex').slice(0, 12);
-  const banner = '<!-- GENERATED FILE. Do not edit la-disclosures.html by hand: change disclosures.html or\n' +
-    '     tools/build-la.js, then run: node tools/build-la.js     (built from disclosures.html ' + stamp + ') -->\n';
+  const banner = '<!-- GENERATED FILE. Do not edit ' + outName + ' by hand: change ' + srcName + ' or\n' +
+    '     tools/build-la.js, then run: node tools/build-la.js     (built from ' + srcName + ' ' + stamp + ') -->\n';
   return out.replace('<html lang="en">\n', '<html lang="en">\n' + banner);
+}
+function buildDisclosures() { return buildCopy('disclosures.html', 'la-disclosures.html', DISC_SWAPS); }
+function buildMethodology() {
+  return buildCopy('horoscope-methodology.html', 'la-horoscope-methodology.html', METHOD_SWAPS, function (html) {
+    let rows = 0;
+    html = html.replace('<th scope="col">San Francisco</th><th scope="col">Los Angeles</th>', '<th scope="col">Los Angeles</th><th scope="col">San Francisco</th>')
+      .replace(/(<tr><th scope="row">[^<]+<\/th>)(<td>[^<]+<\/td>)(<td>[^<]+<\/td>)/g, function (_m, sign, sf, la) { rows++; return sign + la + sf; });
+    if (rows !== 12 || html.indexOf('<th scope="col">Los Angeles</th><th scope="col">San Francisco</th>') === -1) throw new Error('la-horoscope-methodology.html: the table of signs was not as expected (' + rows + ' rows). Not built.');
+    return html;
+  });
 }
 
 function build() {
@@ -313,17 +339,22 @@ const check = process.argv.indexOf('--check') !== -1;
 try {
   const html = build();
   const disc = buildDisclosures();
+  const method = buildMethodology();
   if (check) {
     const have = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
     if (have !== html) { console.error('la.html is out of date. Run: node tools/build-la.js'); process.exit(1); }
     const haveDisc = fs.existsSync(DISC_OUT) ? fs.readFileSync(DISC_OUT, 'utf8') : '';
     if (haveDisc !== disc) { console.error('la-disclosures.html is out of date. Run: node tools/build-la.js'); process.exit(1); }
-    console.log('la.html is up to date (' + SWAPS.length + ' swaps). la-disclosures.html is up to date (' + DISC_SWAPS.length + ' swaps).');
+    const haveMethod = fs.existsSync(METHOD_OUT) ? fs.readFileSync(METHOD_OUT, 'utf8') : '';
+    if (haveMethod !== method) { console.error('la-horoscope-methodology.html is out of date. Run: node tools/build-la.js'); process.exit(1); }
+    console.log('la.html is up to date (' + SWAPS.length + ' swaps). la-disclosures.html is up to date (' + DISC_SWAPS.length + ' swaps). la-horoscope-methodology.html is up to date (' + METHOD_SWAPS.length + ' swaps).');
   } else {
     fs.writeFileSync(OUT, html);
     fs.writeFileSync(DISC_OUT, disc);
+    fs.writeFileSync(METHOD_OUT, method);
     console.log('la.html written: ' + SWAPS.length + ' swaps, ' + html.length + ' bytes.');
     console.log('la-disclosures.html written: ' + DISC_SWAPS.length + ' swaps, ' + disc.length + ' bytes.');
+    console.log('la-horoscope-methodology.html written: ' + METHOD_SWAPS.length + ' swaps, ' + method.length + ' bytes.');
   }
 } catch (err) {
   console.error(err.message);

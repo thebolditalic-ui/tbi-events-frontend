@@ -84,7 +84,7 @@
       "destination": "/api/banner-active?a=link&p=:path"
     },
     {
-      "source": "/la/:slug((?!disclosures(?:/|$))[a-z0-9][a-z0-9-]+[a-z0-9]){/}?",
+      "source": "/la/:slug((?!(?:disclosures|horoscope-methodology)(?:/|$))[a-z0-9][a-z0-9-]+[a-z0-9]){/}?",
       "has": [
         {
           "type": "header",
@@ -97,7 +97,7 @@
       "destination": "/api/og?ed=la&slug=:slug"
     },
     {
-      "source": "/:slug((?!(?:api|admin|queue|banners|analytics|links|social|news_desk|dashboard|events|disclosures|advertise|orders|trolley-rounds|trolley-stats)(?:/|$))[a-z0-9][a-z0-9-]+[a-z0-9]){/}?",
+      "source": "/:slug((?!(?:api|admin|queue|banners|analytics|links|social|news_desk|dashboard|events|disclosures|horoscope-methodology|advertise|orders|trolley-rounds|trolley-stats)(?:/|$))[a-z0-9][a-z0-9-]+[a-z0-9]){/}?",
       "has": [
         {
           "type": "header",
@@ -225,6 +225,14 @@
       "destination": "/disclosures.html"
     },
     {
+      "source": "/horoscope-methodology",
+      "destination": "/horoscope-methodology.html"
+    },
+    {
+      "source": "/horoscope-methodology/",
+      "destination": "/horoscope-methodology.html"
+    },
+    {
       "source": "/social",
       "destination": "/social.html"
     },
@@ -287,6 +295,14 @@
     {
       "source": "/la/disclosures/",
       "destination": "/la-disclosures.html"
+    },
+    {
+      "source": "/la/horoscope-methodology",
+      "destination": "/la-horoscope-methodology.html"
+    },
+    {
+      "source": "/la/horoscope-methodology/",
+      "destination": "/la-horoscope-methodology.html"
     },
     {
       "source": "/la",

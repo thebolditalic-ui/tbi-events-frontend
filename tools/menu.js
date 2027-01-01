@@ -34,7 +34,7 @@ const SECOND = [
   ['nav-games', 'https://games.thebolditalic.com/', 'Games'],
   ['nav-made-up-charts', WWW + '/tag/made-up-charts/', 'Made-Up Charts'],
   ['nav-frock-watch', WWW + '/tag/frock-watch/', 'Frock Watch'],   /* San Francisco only (2026-12-31): see below */
-  ['nav-horoscopes', WWW + '/tag/astrology/', 'Horoscopes'],   /* "Horoscopes & Astrology" until 2026-12-31 */
+  ['nav-horoscopes', WWW + '/horoscopes/', 'Horoscopes'],   /* "Horoscopes & Astrology", at /tag/astrology/, until 2026-12-31 */
 ];
 /* [name, address, icon]. Instagram, Facebook and Twitter are the icons on thebolditalic.com's own share buttons. Threads
    and Bluesky come from the same set (Remix Icon, Apache 2.0). */
@@ -259,7 +259,7 @@ const args = process.argv.slice(2), check = args.includes('--check'), folder = a
 const PAGES = folder
   ? ['index.html', 'crosswords/index.html', 'find-the-typo-game/index.html', 'fog_city_frenzy/index.html', 'homophones-game/index.html', 'san-francisco-parking-game/index.html', 'this_old_victorian/index.html', 'trolley_problem/index.html', 'driving-the-38-geary/index.html', 'san-francisco-cable-car-game/index.html',
      'la.html', 'los-angeles-parking-game/index.html', 'boyfriend-twins-game/index.html'].map(f => [path.join(folder, f), stampPage, ''])
-  : [['index.html', stampPage, 'nav-going-out'], ['disclosures.html', stampPage, 'nav-going-out'],
+  : [['index.html', stampPage, 'nav-going-out'], ['disclosures.html', stampPage, 'nav-going-out'], ['horoscope-methodology.html', stampPage, 'nav-horoscopes'],
      ['art/the-san-francisco-restaurants-we-all-still-mourn/index.html', stampPage, ''], ['store/header.css', stampCss]].map(([f, how, cur]) => [path.join(HERE, f), how, cur]);
 try {
   const done = PAGES.map(([file, how, current]) => { const was = fs.readFileSync(file, 'utf8'), now = how(was, path.basename(path.dirname(file)) + '/' + path.basename(file), current); return [file, was, now]; });
