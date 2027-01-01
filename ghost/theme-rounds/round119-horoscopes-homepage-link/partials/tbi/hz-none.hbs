@@ -1,0 +1,6 @@
+{{!-- TBI: every page outside the horoscopes section: the normal header, from tbi/editions.hbs, as it was before round 108
+      (2026-12-31). Called only from tbi/hz.hbs, with the same "part". The parts that only the section has print nothing. --}}
+{{~#match part "preload"}}{{> "tbi/editions" part="preload"}}{{/match}}
+{{~#match part "cover"}}{{> "tbi/editions" part="cover"}}{{/match}}
+{{~#match part "nav-about"}}{{> "tbi/editions" part="nav-about"}}{{/match}}
+{{~#match part "logo"}}{{> site-logo}}{{/match~}}

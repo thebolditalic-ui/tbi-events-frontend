@@ -1,0 +1,20 @@
+{{!-- TBI: the Frock Watch page, the pieces of its header (2027-01-01). Called only from tbi/hz.hbs, with "part", the way the
+      horoscopes' pieces are (tbi/hz-part.hbs). The fabric is a real gown: emerald woven with raised roses, worn by Marisa Rodriguez at
+      the San Francisco Ballet gala, from a Drew Altizer photo. Saul picked it, and the pearls ("The pearls are very me").
+      To swap the fabric: save the new pictures in assets/tbi/fw/ under new names (browsers hold on to the old ones for a year) and change
+      the names here. Desktop 1920 x 254, phones 1170 x 585, both showing their bottom edge.
+      On the front page the logo isn't a link, like the horoscopes'. On /tag/frock-watch/page/2/ and up it would go back to the front page (those addresses forward there now). --}}
+{{~#match part "class"}} tbi-fw{{/match}}
+{{~#match part "preload"}}
+<link rel="preload" as="image" media="(min-width: 768px)" href="{{asset "tbi/fw/emerald.webp"}}"><link rel="preload" as="image" media="(max-width: 767.98px)" href="{{asset "tbi/fw/emerald-m.webp"}}"><link rel="preload" as="image" href="{{asset "tbi/fw/logo.webp"}}">
+{{/match}}
+{{~#match part "head"}}
+    <link rel="stylesheet" type="text/css" href="{{asset "tbi/tbi-fw.css"}}">
+{{/match}}
+{{~#match part "cover"}}
+<div class="fw-silk"><picture><source media="(min-width: 768px)" srcset="{{asset "tbi/fw/emerald.webp"}}"><img src="{{asset "tbi/fw/emerald-m.webp"}}" width="1170" height="585" decoding="async" fetchpriority="high" alt=""></picture><span class="fw-pearls"></span></div>
+{{/match}}
+{{!-- The menu's About Us comes through tbi/hz.hbs (the horoscopes put a link to the site's homepage in its place, 2027-01-01). Here it's the plain item. --}}
+{{~#match part "nav-about"}}{{> "tbi/editions" part="nav-about"}}{{/match}}
+{{~#match part "logo"}}<div class="logo fw-logo">{{#match pagination.page ">" 1}}<a href="{{@site.url}}/frock-watch/" aria-label="The Bold Italic Frock Watch, back to the front page"><span style="background-image: url('{{asset "tbi/fw/logo.webp"}}')"></span></a>{{else}}<span role="img" aria-label="The Bold Italic Frock Watch" style="background-image: url('{{asset "tbi/fw/logo.webp"}}')"></span>{{/match}}</div>
+{{/match~}}

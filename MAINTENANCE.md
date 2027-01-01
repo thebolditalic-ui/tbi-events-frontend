@@ -361,6 +361,8 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   sees one list. The Los Angeles horoscopes were the same until 2026-12-31. Now they have their own home, so it stands on its
   own address; don't point it back at San Francisco's. A new item with a Los Angeles version needs a line in four places: `partials/tbi/menu-item.hbs` with
   `editions.hbs` and `edition-la.hbs` in the theme, `SWAPS` in `tools/build-la.js`, and `MENU` in the four games pages.
+- **On the horoscopes and Frock Watch pages** "TBI Homepage" takes the place of About Us, since 2027-01-01. The theme does that, not Ghost's
+  Navigation; see "The way back to the site" under Horoscopes.
 - **An item for San Francisco only (Frock Watch is the first)** has to be kept out of Los Angeles in four places: its own part in
   `partials/tbi/editions.hbs` that prints nothing on Los Angeles pages, two empty `SWAPS` lines in `tools/build-la.js`, the
   `.tbi-la` line in the styles in `tools/menu.js` (the games pages are one page for both cities), and `SF_ONLY` in
@@ -433,7 +435,10 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   that were there (`page.hbs`, `partials/tbi/hz.hbs`, `menu-item.hbs` and `frock-watch.hbs`), replaced `tag-frock-watch.hbs` and added the rest. Rounds
   105 to 107 are the tag page, the menu item and the note, in `ghost/theme-rounds/round105-*` and `round107-frock-watch.hbs`.
   Round 118 (`edger-7-round118-archive-row`, 1:14 p.m.) is two lines of `tbi-fw.css`, kept as `round118-tbi-fw.css`: ten archive stories instead of nine wherever the
-  cards stand two to a row, and the line above "Join the flock" as wide as the rest on tablets. Start from that copy of the styles.
+  cards stand two to a row, and the line above "Join the flock" as wide as the rest on tablets.
+  Round 120 (`edger-7-round120-frock-watch-homepage-link`, 1:33 p.m.) is the way back to the site, the same as the horoscopes' (see "The way back to the
+  site" below). `fw-part.hbs` and `tbi-fw.css` as they are now are in `round120-frock-watch-homepage-link/`, and `hz.hbs` and `menu-item.hbs` in
+  `round119-horoscopes-homepage-link/`. Start from those copies.
 - **To go back to the plain list of stories, in this order:** point Frock Watch at `/tag/frock-watch/` in Ghost's Navigation and in the menu tools (here
   and for the games site); take its line out of the live redirects file and its entry out of the live routes file; put the round 105
   `tag-frock-watch.hbs` back in the theme. **To take the whole section off:** take Frock Watch out of Ghost's Navigation first, then delete the Frock
@@ -447,6 +452,12 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   header with the city's skyline, clouds along the top of the white menu bar, and "San Francisco | Los Angeles" under it, which
   goes to the same kind of page (and the same day) for the other city. On the two
   homes the two-line logo isn't a link. Everywhere else in the section it goes back to that city's home. Both are his. Older astrology stories and both city homepages keep the normal header.
+- **The way back to the site (Saul, 2027-01-01, round 119):** the logo never leads to the site's own homepage, so the menu does. On a
+  computer "TBI Homepage" stands where About Us is on other pages. The slide-out menu opens with "*The Bold Italic* Homepage", and
+  About Us is under it. Los Angeles pages go to `/la/`. Frock Watch has the same (round 120). It isn't in Ghost's Navigation:
+  `partials/tbi/menu-item.hbs` hands About Us to `partials/tbi/hz.hbs`, which asks the page's own part file for `nav-about`. **A new section
+  with its own part file has to print `nav-about` itself, or About Us is missing from its menu.** `hz-none.hbs` has the plain line, `hz-part.hbs` and
+  `fw-part.hbs` the one with the homepage. The item's class can't have `nav-` in it, because `assets/la-header.js` counts those.
 - **What's on a home:** today's card, the days that can be read, 12 signs with today's one-liners, a birthday strip, the week's
   column with the planet map and the email box, and the archive. With no daily up (before January 1, or after the last one), the
   week's column takes the big card and the signs, and the row of days and the birthday strip go away by themselves.
@@ -478,10 +489,12 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 - **Where it lives:** theme round 108 (`edger-7-round108-horoscopes-section`, built on round 107) and round 109
   (`edger-7-round109-horoscopes-days`: a day that has gone by never shows in the row of days, even if the hourly timer stops),
   round 110 (`edger-7-round110-horoscopes-address`: the new addresses and the line about AI) and round 111
-  (`edger-7-round111-horoscopes-methodology`: the methodology page, and the logo's link).
+  (`edger-7-round111-horoscopes-methodology`: the methodology page, and the logo's link). Round 119
+  (`edger-7-round119-horoscopes-homepage-link`) is the way back to the site. The files it changed are in
+  `ghost/theme-rounds/round119-horoscopes-homepage-link/`, so start from those for `hz.hbs`, `hz-part.hbs`, `hz-none.hbs`, `menu-item.hbs` and `tbi-hz.css`.
   `partials/tbi/hz.hbs` decides which pages are in the section, by address, and its notes say what each of the other `hz-*` files
   does. The look is `assets/tbi/tbi-hz.css`, the pictures `assets/tbi/hz/`. Copies are in `ghost/theme-rounds/`: the
-  files as they are now are `round111-*`, and `round108-shared-files.diff`, `round110-changes.diff` and `round111-changes.diff`
+  other files as they are now are `round111-*`, and `round108-shared-files.diff`, `round110-changes.diff` and `round111-changes.diff`
   have every line that changed.
 - **A sponsor:** in Ghost, Tags, Internal tags, `#horoscopes-sponsor`. Put the sponsor's name in Description and the line "Presented
   by" shows on both homes and on every daily and weekly page. Tag image is the logo, Canonical URL the link. Clear the
@@ -764,7 +777,8 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2027-01-01, 1:14 p.m., the live theme is `edger-7-round118-archive-row`.** Rounds 117 and 118 are the Frock Watch page; see "Frock Watch" above. Rounds 113 to 116 are the list of costs and the list of
+- **As of 2027-01-01, 1:33 p.m., the live theme is `edger-7-round120-frock-watch-homepage-link`.** Rounds 119 and 120 are "TBI Homepage" in the menu of the horoscopes and of Frock Watch; see "The way back
+  to the site" under Horoscopes. Rounds 117 and 118 are the Frock Watch page; see "Frock Watch" above. Rounds 113 to 116 are the list of costs and the list of
   sources on the Private Club Map; see "Map stories" below. Rounds 108 to 112 are the horoscopes
   section; see "Horoscopes, a section of its own" above. Rounds 105 to 107 are Frock Watch; see "Frock Watch" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
   written up here.
