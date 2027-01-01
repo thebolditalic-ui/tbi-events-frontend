@@ -320,6 +320,24 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 - **To undo all of it:** delete that block from the site header. Until 2026-12-15 only About did this, with its own script,
   kept in `ghost/old/about-la-header-2026-12-14.html`.
 
+## Happy 2027, a New Year header that ends by itself (Jan. 1 to 3, 2027)
+
+- **What it is:** a foil curtain, balloon numbers that say 2027 and matching colors on every public page of thebolditalic.com, the
+  events site and the games site. San Francisco is ruby and gold, Los Angeles is purple and gold. Saul picked it on Jan. 1.
+- **It ends at 12:00 a.m. Pacific on Monday, Jan. 4, 2027.** Every page checks the clock when it opens and every 20 seconds after
+  that, so nobody has to switch anything off. From then on the code is still there and does nothing.
+- **Left out on purpose:** the Horoscopes section (any page with `tbi-hz` on its body) and Frock Watch (`/frock-watch/` and
+  `/tag/frock-watch/`). They keep their own headers; Saul asked for that. Stories tagged Frock Watch do get it. Games and listings shown inside a
+  story don't. The admin pages never had it.
+- **Where it is:** one block, from `<!-- TBI Happy 2027` to `<!-- /TBI Happy 2027 -->`. In Ghost it's the last thing in Settings, Code
+  injection, Site header. Here it's in the `<head>` of `index.html`, `disclosures.html` and the story page in `art/`, and
+  `tools/build-la.js` and `tools/build-store.js` carry it to the Los Angeles pages and the order pages. In `tbi-games` it's in the 13 pages with a header.
+  The theme wasn't touched, so a new theme round can't undo it or carry it along.
+- **The footer on events and games** (`assets/tbi-footer.js`) takes its colors from the block while it's on (`--ny`, `--ny-foot`,
+  `--ny-cream`, `--ny-gold`) and uses its own otherwise. Those four can stay in the file.
+- **The pictures** are in Ghost's file storage, `content/files/2027/01/ny27-*.webp`, so Vercel never serves them.
+- **To take it out:** delete the block in Ghost and in those pages, then run `node tools/build-la.js && node tools/build-store.js`.
+
 ## The menu: two rows on every page (since 2026-12-26)
 
 - **What it is:** Saul asked for the public menu to work like the admin's Social page, a main menu with a white row under it.

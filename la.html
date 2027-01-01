@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <!-- GENERATED FILE. Do not edit la.html by hand: change index.html or tools/build-la.js,
-     then run: node tools/build-la.js     (built from index.html 25363a33f437) -->
+     then run: node tools/build-la.js     (built from index.html 49e0aba61532) -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1077,6 +1077,83 @@
     }
     /* ==== END UPRIGHT IPAD ==== */
   </style>
+<!-- TBI Happy 2027 (added Jan. 1, 2027). A 2027 header and colors on every page except the Horoscopes section and Frock Watch.
+     It turns itself off at 12:00 a.m. Pacific on Monday, Jan. 4, 2027. From then on this block does nothing and can be deleted.
+     The same block is on thebolditalic.com (Ghost, Settings, Code injection, Site header), the events site and the games site.
+     Notes: Supabase, table claude_runbook, row happy_2027. -->
+<style>
+html.ny27 { --ny: #9B1238; --ny-dark: #6E0B27; --ny-foot: #2A0612; --ny-gold: #B98B3E; --ny-cream: #FFF3D9; --ny-bar: #fff;
+  --ny-curtain: url(https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/files/2027/01/ny27-curtain-sf.webp); --ny-curtain-m: url(https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/files/2027/01/ny27-curtain-sf-m.webp); --ny-logo: url(https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/files/2027/01/ny27-logo-sf.webp); --ny-year: url(https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/files/2027/01/ny27-balloons.webp); }
+html.ny27.ny27-la { --ny: #55289F; --ny-dark: #3A1A73; --ny-foot: #160833;
+  --ny-curtain: url(https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/files/2027/01/ny27-curtain-la.webp); --ny-curtain-m: url(https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/files/2027/01/ny27-curtain-la-m.webp); --ny-logo: url(https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/files/2027/01/ny27-logo-la.webp); }
+
+/* ---------- the header: a foil curtain, its loose ends over the white menu bar ---------- */
+html.ny27 body > .body-background { display: none !important; }
+html.ny27 body::before { content: "" !important; position: absolute !important; left: 0; right: 0; top: 0; height: 209px; z-index: -2; pointer-events: none;
+  background: var(--ny-curtain), linear-gradient(var(--ny-bar), var(--ny-bar)) !important; background-position: 50% -14px, 0 100% !important; background-size: 1920px 236px, 100% 46px !important; background-repeat: repeat-x, no-repeat !important; }
+html.ny27 #header .logo { position: relative; z-index: 3; }
+html.ny27 #header .logo a { position: relative; }
+html.ny27 #header .logo a img { opacity: 0 !important; }
+html.ny27 #header .logo a::before, html.ny27 #header .logo a::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); background: 50% 50%/100% 100% no-repeat; pointer-events: none; }
+html.ny27 #header .logo a::after { top: 0; width: 340px; aspect-ratio: 1509 / 562; background-image: var(--ny-logo); }
+html.ny27 #header .logo a::before { bottom: calc(100% - 32px); width: 304px; aspect-ratio: 340 / 92; background-image: var(--ny-year); }
+@media (min-width: 1201px) { html.ny27 #header.classic nav.main-nav::before { border-top-color: transparent; } }
+@media (max-width: 1200px) {
+  html.ny27 { --ny-bar: transparent; }
+  html.ny27 body::before { background-position: 50% -20px, 0 100% !important; }
+  html.ny27 #header .logo a::before { bottom: calc(100% - 29px); width: 222px; }
+  html.ny27 #header .menu-mobile, html.ny27 #header .menu-mobile svg { color: var(--ny-cream) !important; }
+}
+@media (max-width: 991px) {
+  html.ny27 body::before { height: 170px; background-position: 50% -18px, 0 100% !important; background-size: 1536px 189px, 0 0 !important; }
+  html.ny27 #header .logo a::after { width: 212.5px; }
+  html.ny27 #header .logo a::before { bottom: calc(100% - 20px); width: 208px; }
+}
+@media (max-width: 767px) {
+  html.ny27 body::before { height: 156px; background-image: var(--ny-curtain-m), none !important; background-position: 50% -20px, 0 0 !important; background-size: 800px 170px, 0 0 !important; }
+  html.ny27 #header .logo a::before { bottom: calc(100% - 20px); width: 176px; }
+}
+
+/* ---------- the style on the rest of the page: ruby in San Francisco, purple in Los Angeles, hairlines in gold ---------- */
+html.ny27 { --epcl-main-color: var(--ny); --epcl-border-color: var(--ny-gold); }
+html.ny27 .epcl-button:not(.secondary):not(.epcl-login), html.ny27 button[type="submit"]:not(.secondary), html.ny27 div.text .kg-button-card .kg-btn:not(.secondary) { color: var(--ny-cream) !important; }
+html.ny27 nav.mobile-main-nav .nav-login .epcl-button { background-color: var(--ny) !important; }   /* the events and games sites spell this color out */
+html.ny27 .tbi-toggle-link.tbi-toggle-active { color: var(--ny) !important; opacity: 1 !important; }
+html.ny27 .post-template .main-content p.has-dropcap::first-letter { color: var(--ny); }
+html.ny27 .post-template .main-content blockquote { border-left-color: var(--ny); }
+html.ny27 body:not(.tbi-original-footer) #footer::before { background: var(--ny-foot); }
+html.ny27 body:not(.tbi-original-footer) #consumer-privacy-footer-wrapper { background: var(--ny-foot) !important; }
+/* Between phones and laptops some pages start higher than the curtain ends, so they move down a little.
+   Section and author pages (#archives) already leave the room. */
+@media (min-width: 992px) and (max-width: 1200px) { html.ny27 body:not(:has(#archives)) #header { padding-bottom: 66px !important; } }
+@media (min-width: 768px) and (max-width: 991px) { html.ny27 body:not(:has(#archives)) #header { padding-bottom: 22px !important; } html.ny27 body:is(.home-template, .page-la):not(:has(#archives)) #header { padding-bottom: 52px !important; } }
+/* the missing-story page has no menu bar, so no white strip under the curtain */
+html.ny27 body.page-404 { --ny-bar: transparent; }
+</style>
+<script>
+(function () {
+  var off = Date.UTC(2027, 0, 4, 8), d = document, r = d.documentElement, p = location.pathname, done = false, t, o;   /* 8:00 a.m. UTC is midnight in San Francisco */
+  if (Date.now() >= off || /^\/(horoscopes|frock-watch|tag\/frock-watch)(\/|$)/.test(p)) return;
+  if (window.self !== window.top && /^(events|games)\./.test(location.hostname)) return;   /* a game or a listing shown inside a story */
+  function get(f) { var l = d.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = 'https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/files/2027/01/ny27-' + f + '.webp'; d.head.appendChild(l); }
+  /* Runs as soon as the top of the page is there and before it's drawn. The horoscopes keep their own header; Los Angeles gets purple. */
+  function look() {
+    var b = d.body, art = d.querySelector('body > .body-background'), city = 'sf';
+    if (done || !b) return done;
+    if (b.classList.contains('tbi-hz')) return done = true;
+    if (!art && d.readyState === 'loading' && !b.classList.contains('page-404')) return false;
+    if (/^\/la(\/|$)/.test(p) || location.hash === '#la' || (art && art.classList.contains('tbi-edition-cover'))) { city = 'la'; r.classList.add('ny27-la'); }
+    r.classList.add('ny27');
+    get('curtain-' + city + (matchMedia('(max-width: 767px)').matches ? '-m' : '')); get('logo-' + city); get('balloons');
+    t = setInterval(function () { if (Date.now() >= off) { clearInterval(t); r.classList.remove('ny27', 'ny27-la'); } }, 20000);   /* a page left open changes back too */
+    return done = true;
+  }
+  o = new MutationObserver(function () { if (look()) o.disconnect(); });
+  o.observe(r, { childList: true, subtree: true });
+  d.addEventListener('DOMContentLoaded', look);
+})();
+</script>
+<!-- /TBI Happy 2027 -->
 <style>
     /* LA edition: header details matched to thebolditalic.com/la (see tools/build-la.js) */
     .body-background.tbi-edition-cover img.fullwidth { aspect-ratio: 2000 / 463; height: auto; object-fit: cover; object-position: center top; }
