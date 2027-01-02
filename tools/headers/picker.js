@@ -6,8 +6,8 @@
   function plain() { if (cover) { d.head.insertAdjacentHTML('beforeend', cover.textContent); cover = null; } }
   function read(s) { try { var x = JSON.parse(s); return x && x.look && x.def && x.run && x.base ? x : null; } catch (e) { return null; } }
 
-  /* Horoscopes and Frock Watch have headers of their own. A game or a listing shown inside a story has none. */
-  if (/^\/(horoscopes|frock-watch|tag\/frock-watch)(\/|$)/.test(p) || (window.self !== window.top && /^(events|games)\./.test(location.hostname))) return plain();
+  /* Horoscopes and Frock Flock have headers of their own. A game or a listing shown inside a story has none. */
+  if (/^\/(horoscopes|(tag\/)?frock-(flock|watch))(\/|$)/.test(p) || (window.self !== window.top && /^(events|games)\./.test(location.hostname))) return plain();
 
   /* The schedule comes with the page on thebolditalic.com. The events and games sites carry a copy and look for a newer one every few hours. */
   live = tag && read(tag.textContent);

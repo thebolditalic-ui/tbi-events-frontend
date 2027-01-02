@@ -6,13 +6,13 @@
                                                      pictures into the folder OUT, and which theme each page had on
 
   key@width, then any of:  at=DATE (San Francisco time)   look=THEME (the preview link)   wk (Safari's engine)
-  Needs playwright, with Chrome at /usr/bin/google-chrome. Horoscopes (hz, hzla, hzday) and Frock Watch (frock) should always say "regular".
+  Needs playwright, with Chrome at /usr/bin/google-chrome. Horoscopes (hz, hzla, hzday) and Frock Flock (frock) should always say "regular".
 """
 import asyncio, concurrent.futures as cf, datetime as dt, json, os, random, re, sys, urllib.error, urllib.request
 W, EV, GA = 'https://www.thebolditalic.com/', 'https://events.thebolditalic.com/', 'https://games.thebolditalic.com/'
 U = {'home': W, 'la': W + 'la/', 'food': W + 'tag/food-and-drink/', 'lafood': W + 'la-food-and-drink/', 'story': W + 'my-weekend-with-odc-dance-downtown/', 'lastory': W + 'the-origin-of-hollyweirds-heroes/',
      'about': W + 'about/', 'aboutla': W + 'about/#la', 'missing': W + 'this-page-is-not-here-xyz/', 'author': W + 'author/saul-sugarman/', 'latag': W + 'tag/i-love-los-angeles/', 'adv': W + 'advertise/', 'ladv': W + 'la-advertise/',
-     'hz': W + 'horoscopes/', 'hzla': W + 'horoscopes/la/', 'hzday': W + 'your-san-francisco-horoscope-january-1/', 'frock': W + 'frock-watch/',
+     'hz': W + 'horoscopes/', 'hzla': W + 'horoscopes/la/', 'hzday': W + 'your-san-francisco-horoscope-january-1/', 'frock': W + 'frock-flock/',
      'events': EV, 'eventsla': EV + 'la', 'evdisc': EV + 'disclosures', 'evdiscla': EV + 'la/disclosures', 'games': GA, 'gamesla': GA + 'la/', 'tov': GA + 'this_old_victorian/', 'trolley': GA + 'trolley_problem/', 'laparking': GA + 'la/los-angeles-parking-game/'}
 COUNTERS = re.compile(r'\.ghost/analytics|tbi-presence\.js|/presence(\?|$)|mediavine|googletagmanager|google-analytics|stripe|disqus|ghost-stats|doubleclick|/rest/v1/rpc|/api/track|banner-impression')
 ON = "(document.documentElement.className.match(/(tbi-look|look-[\\w-]+|ny27[-a-z]*)/g)||['regular']).join(' ')"
@@ -22,7 +22,7 @@ def prints(k):
     try: x = urllib.request.urlopen(r, timeout=60); s, t = x.status, x.read().decode('utf8', 'replace')
     except urllib.error.HTTPError as e: s, t = e.code, e.read().decode('utf8', 'replace')
     m = re.search(r'id="tbi-looks-data" data-city="([^"]*)">([\s\S]*?)</script>', t)
-    if not m: return k, s, 'themes built in, no schedule from Ghost (right for events and games)' if 'TBI header themes' in t else 'no themes (right for Horoscopes and Frock Watch)'
+    if not m: return k, s, 'themes built in, no schedule from Ghost (right for events and games)' if 'TBI header themes' in t else 'no themes (right for Horoscopes and Frock Flock)'
     try: d = json.loads(m[2]); return k, s, f"{m[1].strip()}, {len(d['run'])} runs, default {d['def']}"
     except Exception: return k, s, 'BROKEN SCHEDULE: ' + m[2][:80]
 

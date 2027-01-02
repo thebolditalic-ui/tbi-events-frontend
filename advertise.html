@@ -380,11 +380,11 @@
     }
 
     /* ==== SECOND MENU ROW (since 2026-12-26) ====
-       Maps, Games, Made-Up Charts, Frock Watch, Horoscopes and the social icons, in their own white row under the menu.
+       Maps, Games, Made-Up Charts, Frock Flock, Horoscopes and the social icons, in their own white row under the menu.
        Put here by tools/menu.js in tbi-events-frontend. Change it there, not here. */
     .tbi-icons { position: absolute; width: 0; height: 0; overflow: hidden; }
     .second-nav { display: none; }
-    .tbi-la .nav-frock-watch { display: none !important; }   /* San Francisco only: a games page opened under /la/ is this same page with "tbi-la" on it */
+    .tbi-la .nav-frock-flock { display: none !important; }   /* San Francisco only: a games page opened under /la/ is this same page with "tbi-la" on it */
     .second-nav ul, nav.mobile-main-nav ul.menu-social { list-style: none; margin: 0; padding: 0; }
     .second-nav svg, nav.mobile-main-nav .menu-social svg { display: block; width: 18px; height: 18px; fill: currentColor; }
 
@@ -411,7 +411,7 @@
     nav.mobile-main-nav { bottom: auto; height: 100dvh; padding: clamp(24px, 5vh, 60px) 40px 24px; }   /* dvh: as tall as what you can see, so the smallest phones can scroll to the end */
     nav.mobile-main-nav ul.menu { padding: clamp(8px, 1.8vh, 22px) 0 0; }
     nav.mobile-main-nav ul.menu > li { padding: 0; }
-    nav.mobile-main-nav ul.menu > li > a { display: block; padding: clamp(5px, calc(2.2vh - 8px), 13px) 0; }   /* tighter on short screens since Frock Watch made eleven items (2026-12-31) */
+    nav.mobile-main-nav ul.menu > li > a { display: block; padding: clamp(5px, calc(2.2vh - 8px), 13px) 0; }   /* tighter on short screens since Frock Flock made eleven items (2026-12-31) */
     nav.mobile-main-nav ul.menu.menu-second { margin-top: clamp(8px, 1.5vh, 16px); padding-top: clamp(8px, 1.5vh, 16px); border-top: 1px solid #d3c5ac; }
     nav.mobile-main-nav ul.menu-social { display: flex; gap: 6px; margin: clamp(6px, 1.2vh, 14px) 0 0 -11px; }
     nav.mobile-main-nav .menu-social a { display: block; padding: 11px; color: #1E1B1B; }
@@ -507,7 +507,7 @@ var d = document, r = d.documentElement, p = location.pathname, HOURS = 6, FRESH
 tag = d.getElementById('tbi-looks-data'), cover = d.getElementById('tbi-cover-preload'), live, kept, cfg, city = null, on = '', forced = '', m, o;
 function plain() { if (cover) { d.head.insertAdjacentHTML('beforeend', cover.textContent); cover = null; } }
 function read(s) { try { var x = JSON.parse(s); return x && x.look && x.def && x.run && x.base ? x : null; } catch (e) { return null; } }
-if (/^\/(horoscopes|frock-watch|tag\/frock-watch)(\/|$)/.test(p) || (window.self !== window.top && /^(events|games)\./.test(location.hostname))) return plain();
+if (/^\/(horoscopes|(tag\/)?frock-(flock|watch))(\/|$)/.test(p) || (window.self !== window.top && /^(events|games)\./.test(location.hostname))) return plain();
 live = tag && read(tag.textContent);
 if (!live) try { kept = read(localStorage.getItem('tbi-looks')); } catch (e) {}
 cfg = live || (kept && kept.v > baked.v ? kept : baked);
@@ -670,7 +670,7 @@ html.ny27 body.page-404 { --ny-bar: transparent; }
       <li class="nav-maps"><a href="https://www.thebolditalic.com/tag/maps/">Maps</a></li>
       <li class="nav-games"><a href="https://games.thebolditalic.com/">Games</a></li>
       <li class="nav-made-up-charts"><a href="https://www.thebolditalic.com/tag/made-up-charts/">Made-Up Charts</a></li>
-      <li class="nav-frock-watch"><a href="https://www.thebolditalic.com/frock-watch/">Frock Watch</a></li>
+      <li class="nav-frock-flock"><a href="https://www.thebolditalic.com/frock-flock/">Frock Flock</a></li>
       <li class="nav-horoscopes"><a href="https://www.thebolditalic.com/horoscopes/">Horoscopes</a></li>
     </ul>
     <ul class="menu-social">
@@ -737,7 +737,7 @@ html.ny27 body.page-404 { --ny-bar: transparent; }
         <li class="nav-maps"><a href="https://www.thebolditalic.com/tag/maps/">Maps</a></li>
         <li class="nav-games"><a href="https://games.thebolditalic.com/">Games</a></li>
         <li class="nav-made-up-charts"><a href="https://www.thebolditalic.com/tag/made-up-charts/">Made-Up Charts</a></li>
-        <li class="nav-frock-watch"><a href="https://www.thebolditalic.com/frock-watch/">Frock Watch</a></li>
+        <li class="nav-frock-flock"><a href="https://www.thebolditalic.com/frock-flock/">Frock Flock</a></li>
         <li class="nav-horoscopes"><a href="https://www.thebolditalic.com/horoscopes/">Horoscopes</a></li>
         <li class="social social-first"><a class="social-instagram" href="https://www.instagram.com/thebolditalic/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg aria-hidden="true"><use href="#i-instagram"/></svg></a></li>
         <li class="social"><a class="social-facebook" href="https://www.facebook.com/TheBoldItalic/" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg aria-hidden="true"><use href="#i-facebook"/></svg></a></li>

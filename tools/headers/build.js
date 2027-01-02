@@ -27,7 +27,7 @@ const read = (f) => fs.readFileSync(f, 'utf8');
     const out = args[args.indexOf('--theme') + 1];
     fs.writeFileSync(out, `{{!-- TBI header themes: the picture across the top of every page and the colors that go with it (since round 121, 2027-01-01).
       Called only from tbi/hz-none.hbs, in <head>, where the regular header's picture used to be loaded early, so the horoscopes
-      and Frock Watch never get one. The schedule is in the hidden tag #site-looks (its code injection); the admin's Headers page
+      and Frock Flock never get one. The schedule is in the hidden tag #site-looks (its code injection); the admin's Headers page
       writes it there, and the tag has to stay on a published page (About) or Ghost can't find it. Made by tools/headers/build.js in
       tbi-events-frontend: change looks.css or picker.js there, not this file. Notes: MAINTENANCE.md, "Header themes". --}}
 <style>
