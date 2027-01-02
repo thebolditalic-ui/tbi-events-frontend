@@ -336,7 +336,42 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 - **The footer on events and games** (`assets/tbi-footer.js`) takes its colors from the block while it's on (`--ny`, `--ny-foot`,
   `--ny-cream`, `--ny-gold`) and uses its own otherwise. Those four can stay in the file.
 - **The pictures** are in Ghost's file storage, `content/files/2027/01/ny27-*.webp`, so Vercel never serves them.
-- **To take it out:** delete the block in Ghost and in those pages, then run `node tools/build-la.js && node tools/build-store.js`.
+- **To take it out:** delete the block in Ghost and in those pages, then run `node tools/build-la.js && node tools/build-store.js`. A copy is in `ghost/old/happy-2027.html`.
+
+## Header themes: the picture across the top, with dates and a default (since 2027-01-01)
+
+- **What it is:** one picture across the top of every public page of thebolditalic.com, the events site and the games site, with colors to match
+  (buttons, drop caps, quote bars, hairlines, the search button, the footer). Saul picked them from a canvas of 15 on Jan. 1: the **wild parrots
+  are San Francisco's default** from Monday, Jan. 4, 2027, when Happy 2027 ends, and nine holidays take over on their dates in both cities. He
+  passed on Halloween. Raw denim, Painted Ladies, International Orange, Ocean Beach and the old city illustration are the other choices for the
+  default. Los Angeles keeps the header it had ("the LA side looks good to me") and only changes for holidays.
+- **Saul changes it in the admin:** Site, Headers (`/headers`, `headers.html`). The default, each header's first and last day, which city, on or off,
+  and a link to see any of them on the real site. Dates are filled in through 2031. If two overlap, the one that starts later wins.
+- **His rules for new ones:** no words in the picture (2027 was the exception), and the bottom edge is the point: fringe, pearls, clouds, a wire with
+  birds on it. Loose ends hang over the white menu bar. An illustrated border is a last resort.
+- **To see one early:** `?look=lion` on any page of any of the three sites shows that theme in that tab until you close it or press the button at the
+  bottom left. The names: parrots, denim, ladies, bridge, tide, lion, valentine, clover, pride, fourth, pie, knit, hanukkah, mirror; city is the old picture.
+- **Who doesn't get one:** the Horoscopes section and Frock Watch keep their own headers (Saul). Games and listings shown inside a story have none.
+- **How it works.** Saving calls the edge function `site-looks` (copy in `supabase/functions/`), which writes the tables `site_look_runs` and
+  `site_look_defaults` and publishes one small file of dates and colors in two places:
+  1. The hidden Ghost tag `#site-looks`, in its code injection. The theme prints it into every page (`partials/tbi/looks.hbs`). **The tag has to stay
+     on a published page or Ghost can't find it; it's on About.** If it ever comes off, the admin says so when he saves, and the site uses the copy
+     of the schedule that is built into the theme.
+  2. `site-assets/looks.json` in Supabase storage. The events and games pages carry a copy and look for a newer one every six hours, in the
+     reader's browser. No Vercel function runs and Vercel serves none of the pictures.
+  The page works out the rest from the reader's clock, so nothing has to run when a holiday starts or ends, and a page left open changes too.
+  Every save is kept in `site_look_saves` with how things stood before it.
+- **Where the code is:** `tools/headers/` has the source (`looks.css`, `picker.js`), `build.js` puts it into the pages of both repos and makes the theme's
+  partial, `check.py` looks at the live sites on any date. In the theme it's round 121: `looks.hbs` (new), one line in `hz-none.hbs` and a part "city" in
+  `editions.hbs`. In the pages it's the block from `<!-- TBI header themes` to `<!-- /TBI header themes -->`; `build-la.js` and `build-store.js` carry it along.
+  A new public page on the events or games site needs `node tools/headers/build.js` (or with `../tbi-games`).
+- **To change the code:** edit the source, run `build.js` for both repos, and make a theme round with `build.js --theme FILE`. To change only dates or the
+  default, use the admin.
+- **To add a theme:** the pictures go to Ghost's files as `<stem>-d.webp` (2160 wide, seen at 1440), `-w.webp` (3200, seen at 2560, for big screens), `-m.webp` (960, seen at 480,
+  phones), `-logo.webp` (680, the logo in its colors) and `look-th-….webp` (800 by 146, for the admin). Add a row to `site_looks` (copy one that's there), then
+  Save in the admin. Kind `year` makes it a choice for the default, `holiday` only for dates. Pictures are kept for a year by browsers, so a changed picture needs a new name.
+- **How the pictures were made:** `tools/headers/art/`.
+- **To undo all of it:** activate theme round 120, and `node tools/headers/build.js --remove` (and with `../tbi-games`), then push both.
 
 ## The menu: two rows on every page (since 2026-12-26)
 
@@ -777,7 +812,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2027-01-01, 1:33 p.m., the live theme is `edger-7-round120-frock-watch-homepage-link`.** Rounds 119 and 120 are "TBI Homepage" in the menu of the horoscopes and of Frock Watch; see "The way back
+- **As of 2027-01-01, 7:45 p.m., the live theme is `edger-7-round121-header-themes`.** Round 121 is the header themes; see "Header themes" above. Rounds 119 and 120 are "TBI Homepage" in the menu of the horoscopes and of Frock Watch; see "The way back
   to the site" under Horoscopes. Rounds 117 and 118 are the Frock Watch page; see "Frock Watch" above. Rounds 113 to 116 are the list of costs and the list of
   sources on the Private Club Map; see "Map stories" below. Rounds 108 to 112 are the horoscopes
   section; see "Horoscopes, a section of its own" above. Rounds 105 to 107 are Frock Watch; see "Frock Watch" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
