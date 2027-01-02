@@ -326,8 +326,8 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   events site and the games site. San Francisco is ruby and gold, Los Angeles is purple and gold. Saul picked it on Jan. 1.
 - **It ends at 12:00 a.m. Pacific on Monday, Jan. 4, 2027.** Every page checks the clock when it opens and every 20 seconds after
   that, so nobody has to switch anything off. From then on the code is still there and does nothing.
-- **Left out on purpose:** the Horoscopes section (any page with `tbi-hz` on its body) and Frock Watch (`/frock-watch/` and
-  `/tag/frock-watch/`). They keep their own headers; Saul asked for that. Stories tagged Frock Watch do get it. Games and listings shown inside a
+- **Left out on purpose:** the Horoscopes section (any page with `tbi-hz` on its body) and Frock Flock (`/frock-flock/` and its
+  old addresses). They keep their own headers; Saul asked for that. Stories tagged Frock Flock do get it. Games and listings shown inside a
   story don't. The admin pages never had it.
 - **Where it is:** one block, from `<!-- TBI Happy 2027` to `<!-- /TBI Happy 2027 -->`. In Ghost it's the last thing in Settings, Code
   injection, Site header. Here it's in the `<head>` of `index.html`, `disclosures.html` and the story page in `art/`, and
@@ -355,7 +355,7 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   birds on it. Loose ends hang over the white menu bar. An illustrated border is a last resort.
 - **To see one early:** `?look=lion` on any page of any of the three sites shows that theme in that tab until you close it or press the button at the
   bottom left. The names: parrots, rooftops, steiner, denim, ladies, bridge, tide, lion, valentine, clover, pride, fourth, pie, knit, hanukkah, mirror; city is the old picture.
-- **Who doesn't get one:** the Horoscopes section and Frock Watch keep their own headers (Saul). Games and listings shown inside a story have none.
+- **Who doesn't get one:** the Horoscopes section and Frock Flock keep their own headers (Saul). Games and listings shown inside a story have none.
 - **How it works.** Saving calls the edge function `site-looks` (copy in `supabase/functions/`), which writes the tables `site_look_runs` and
   `site_look_defaults` and publishes one small file of dates and colors in two places:
   1. The hidden Ghost tag `#site-looks`, in its code injection. The theme prints it into every page (`partials/tbi/looks.hbs`). **The tag has to stay
@@ -384,7 +384,7 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 
 - **What it is:** Saul asked for the public menu to work like the admin's Social page, a main menu with a white row under it.
   Top row: About Us, Going Out, I love SF, Food & Drink, LGBTQ+, Get Our Newsletter. Second row: Maps, Games, Made-Up Charts,
-  Frock Watch (San Francisco only, since 2026-12-31), Horoscopes ("Horoscopes & Astrology" until 2026-12-31), then Instagram, Facebook, Threads, Twitter and Bluesky as icons. The order is his. No line under the
+  Frock Flock (San Francisco only, since 2026-12-31; Frock Watch for its first day), Horoscopes ("Horoscopes & Astrology" until 2026-12-31), then Instagram, Facebook, Threads, Twitter and Bluesky as icons. The order is his. No line under the
   second row, also his pick. "Made-Up Charts" keeps its hyphen everywhere (his call, 2026-12-28, after trying it without one on 2026-12-27); the tag in Ghost is named the same. Both rows
   show from 1201px up. Narrower screens have all of it in the slide-out menu.
 - **There are two copies, so a change to the menu is made twice:**
@@ -403,9 +403,9 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   sees one list. The Los Angeles horoscopes were the same until 2026-12-31. Now they have their own home, so it stands on its
   own address; don't point it back at San Francisco's. A new item with a Los Angeles version needs a line in four places: `partials/tbi/menu-item.hbs` with
   `editions.hbs` and `edition-la.hbs` in the theme, `SWAPS` in `tools/build-la.js`, and `MENU` in the four games pages.
-- **On the horoscopes and Frock Watch pages** "TBI Homepage" takes the place of About Us, since 2027-01-01. The theme does that, not Ghost's
+- **On the horoscopes and Frock Flock pages** "TBI Homepage" takes the place of About Us, since 2027-01-01. The theme does that, not Ghost's
   Navigation; see "The way back to the site" under Horoscopes.
-- **An item for San Francisco only (Frock Watch is the first)** has to be kept out of Los Angeles in four places: its own part in
+- **An item for San Francisco only (Frock Flock is the first)** has to be kept out of Los Angeles in four places: its own part in
   `partials/tbi/editions.hbs` that prints nothing on Los Angeles pages, two empty `SWAPS` lines in `tools/build-la.js`, the
   `.tbi-la` line in the styles in `tools/menu.js` (the games pages are one page for both cities), and `SF_ONLY` in
   `assets/la-header.js`. Without the last one, About Us and the other shared pages keep the San Francisco menu when they're
@@ -435,16 +435,26 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 - **To undo:** thebolditalic.com is in "The Ghost theme that is live", round 65. For the rest, revert commits `2dd8da9`,
   `5955277`, `666c16c`, `6588510` and `c6725fc` here and `f36a933` in `tbi-games`.
 
-## Frock Watch (since 2026-12-31, a page of its own since 2027-01-01)
+## Frock Flock (since 2026-12-31, a page of its own since 2027-01-01, called Frock Watch until that evening)
 
-- **What it is:** a San Francisco series and section at `/frock-watch/`, second menu row, after Made-Up Charts, on every page except the
-  Los Angeles ones. For its first day it was the plain tag page, `/tag/frock-watch/`, which forwards there now. Any story with
-  a passage on what somebody wore carries the tag Frock Watch, last in its tags so its main tag stays what it was. 51 stories
-  since 2023 have it; Saul went through them one by one on 2026-12-31. How they were picked, and which were left out or taken
-  out, is in `claude_runbook`, row `frock_watch`.
+- **What it is:** a San Francisco series and section at `/frock-flock/`, second menu row, after Made-Up Charts, on every page except the
+  Los Angeles ones. Any story with a passage on what somebody wore carries the tag Frock Flock, last in its tags so its main tag stays what
+  it was. 51 stories since 2023 have it; Saul went through them one by one on 2026-12-31. How they were picked, and which were left out or
+  taken out, is in `claude_runbook`, row `frock_flock`.
+- **The name.** Saul renamed it on 2027-01-01 at 9:12 p.m. The page, its address, the menus on all three sites, the tag, the notes on
+  stories, the search title, the share picture and the two stories that said the name changed at about 9:25 p.m. What nobody sees kept the old
+  name on purpose: the tables `frock_watch_*`, the edge function `frock-watch`, the hidden tag `#frock-watch-looks`, the secret
+  `frock_watch_key`, the file `frock-watch-older.json`. **Every old address still works:** `/frock-watch/`, `/tag/frock-watch/`,
+  `/tag/frock-flock/` and the eight addresses the looks had as Ghost pages all forward to `/frock-flock/`, and `#frock-watch` at the end of a
+  story's address still lands on the clothes.
 - **The page** is Saul's pick from a mockup (Jan. 1): the emerald header with pearls, the looks, "More fancy parties coming up", "Join the
   flock" and "From the archive". Nothing on it is typed into the theme. What Saul wants in a look, and what he doesn't, is in
-  `claude_runbook`, row `frock_watch`. Read that first.
+  `claude_runbook`, row `frock_flock`. Read that first.
+- **The parrots on the header** (Saul, Jan. 1: "Keep the pearls. Keep the satin. But add the parrots of telegraph hill that are illustrated in the
+  new headers", one of them "perched on the L of Italic") are the birds of the header themes, drawn again for this page. The one on the l is part of
+  the logo picture (`logo-flock.webp`). The ones on the pearls are `flock-2.svg` (phones: `flock-m.svg`), with the feet of the sitting ones on top of the
+  pearls in `claws-2.svg` and `claws-m.svg`. The drawing code is in `tools/headers/art/flock/`; `fw-part.hbs` says which layer is which. Browsers keep
+  the files in `assets/tbi/fw/` for a year, so **a changed picture needs a new file name**, there and in `tbi-fw.css`.
 - **The looks and the parties are rows in Supabase, never Ghost pages.** They were nine Ghost pages for an afternoon, and Saul had them taken
   out the same day ("Frock Watch should not have had numerous separate pages made in ghost"). Tables: `frock_watch_looks`,
   `frock_watch_parties`, and `frock_watch_page` for the words around the parties. **Changing a row changes the page by itself, in about three
@@ -463,7 +473,7 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   wrong (usually a link that isn't one), and the page stays as it was. `select frock_watch_publish()` tries again by hand.
 - **How the rows get onto the page.** Any change in those tables calls the edge function `frock-watch` (copy in `supabase/functions/`). It turns
   the rows into the page's HTML and puts it in the code injection of a hidden Ghost tag, `#frock-watch-looks`, the same trick as `#site-looks`:
-  looks in the header code, parties in the footer code. The theme prints both (`tag-frock-watch.hbs`, `partials/tbi/fw-night.hbs`), so the looks
+  looks in the header code, parties in the footer code. The theme prints both (`tag-frock-flock.hbs`, `partials/tbi/fw-night.hbs`), so the looks
   are part of the page for Google too, and showing it asks nothing of Supabase or Vercel. **The tag has to stay on a published page; it's on
   About.** If it ever comes off, the next change puts it back. The tag holds about 25 looks. Past that, the oldest go to a public file in
   Supabase (`site-assets/frock-watch-older.json`), and "Show more looks" fetches it.
@@ -474,41 +484,40 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   the function `frock_watch_join` with Supabase's public key; that can add an address and can't read the list. To see it:
   `select email, signed_up_at from frock_watch_emails where left_at is null order by 2 desc`. **Nothing is emailed to the list by itself.** Before the
   first email: leave out anybody with a `left_at`, and put a way to come off the list in the email.
-- **The address** is made the way the horoscopes' are, by two files in Ghost (Settings, Advanced, Labs): `/frock-watch/` in the routes file
-  (the tag Frock Watch with `tag-frock-watch.hbs`), and one line near the top of the redirects file that forwards `/tag/frock-watch/`, page numbers
-  and all. Start from the file that is live, always.
-- **Shared links** show `tbi-frock-watch-share.jpg`, set on the tag Frock Watch along with its description (the line under the title) and its
+- **The address** is made the way the horoscopes' are, by two files in Ghost (Settings, Advanced, Labs): `/frock-flock/` in the routes file
+  (`template: tag-frock-flock`, `data: tag.frock-flock`), and two lines near the top of the redirects file: the tag's and the old page's addresses,
+  page numbers and all, and the looks' old addresses. Start from the file that is live, always.
+- **Shared links** show `tbi-frock-flock-share.jpg`, set on the tag Frock Flock along with its description (the line under the title) and its
   search title.
-- **The note on top of a story** shows only to a reader who came from the Frock Watch page (`/frock-watch/`, or its old address). It is drawn in the browser and never
-  saved in the story. No preamble on the story: "This story is part of Frock Watch, a series where..." with a hairline under it.
-  The story has its own preamble: "This story was also added to Frock Watch, a series where..." under that preamble, above its
-  hairline. The opening already says Frock Watch: nothing. The drop cap stays on the story's first paragraph in every case.
-- **"Click here to jump to the fashion"** goes to `#frock-watch` in the story. That works from anywhere:
-  `thebolditalic.com/some-story/#frock-watch` opens at the clothes. The spot for each of the 51 is in a list in the theme,
-  `partials/tbi/frock-watch.hbs`. A `-` in front of a story's line leaves the jump sentence out of its note: 13 stories are about
+- **The note on top of a story** shows only to a reader who came from the Frock Flock page (or one of its old addresses). It is drawn in the browser and never
+  saved in the story. No preamble on the story: "This story is part of Frock Flock, a series where..." with a hairline under it.
+  The story has its own preamble: "This story was also added to Frock Flock, a series where..." under that preamble, above its
+  hairline. The opening already says Frock Flock: nothing. The drop cap stays on the story's first paragraph in every case.
+- **"Click here to jump to the fashion"** goes to `#frock-flock` in the story. That works from anywhere:
+  `thebolditalic.com/some-story/#frock-flock` opens at the clothes. The spot for each of the 51 is in a list in the theme,
+  `partials/tbi/frock-flock.hbs`. A `-` in front of a story's line leaves the jump sentence out of its note: 13 stories are about
   the clothes from start to finish and don't need it (Saul's picks). For a story that isn't listed the script looks for the first paragraph that is mostly about
-  clothes. To set the spot by hand, add an HTML card with `<a id="frock-watch"></a>` above it, or a heading that says Frock Watch.
-- **Where it lives:** theme round 117 (`edger-7-round117-frock-watch-page`, built on `edger-7-round116-map-sources`), installed 2027-01-01 at 1:08 p.m. Copies of its files are in
-  `ghost/theme-rounds/round117-frock-watch/`, with the installer (`install.js`) that added them to the theme that was live. It changed four files
-  that were there (`page.hbs`, `partials/tbi/hz.hbs`, `menu-item.hbs` and `frock-watch.hbs`), replaced `tag-frock-watch.hbs` and added the rest. Rounds
-  105 to 107 are the tag page, the menu item and the note, in `ghost/theme-rounds/round105-*` and `round107-frock-watch.hbs`.
-  Round 118 (`edger-7-round118-archive-row`, 1:14 p.m.) is two lines of `tbi-fw.css`, kept as `round118-tbi-fw.css`: ten archive stories instead of nine wherever the
-  cards stand two to a row, and the line above "Join the flock" as wide as the rest on tablets.
-  Round 120 (`edger-7-round120-frock-watch-homepage-link`, 1:33 p.m.) is the way back to the site, the same as the horoscopes' (see "The way back to the
-  site" below). `fw-part.hbs` and `tbi-fw.css` as they are now are in `round120-frock-watch-homepage-link/`, and `hz.hbs` and `menu-item.hbs` in
-  `round119-horoscopes-homepage-link/`. Start from those copies.
-  Round 123 (`edger-7-round123-frock-watch-in-supabase`, 8:33 p.m.) is the looks coming from Supabase: new `tag-frock-watch.hbs`, `fw-night.hbs` and
-  `fw-fix.hbs`, kept in `round123-frock-watch-in-supabase/` with the installer, which can take files out now. `page.hbs` is back to what it was
-  before round 117, and `page-frock-flock.hbs`, `fw-look.hbs` and `fw-one.hbs` are gone from the theme. The nine old pages are saved whole in
-  `ghost_post_backups` (rows 748 to 756), and their addresses forward to `/frock-watch/` by one line in the redirects file.
-  Round 125 (`edger-7-round125-frock-watch-tighter`, 8:55 p.m.) is `tbi-fw.css` alone, kept in `round125-frock-watch-tighter/`. **Start from that
-  copy.** Saul: too much white above and below the words on a computer, and headlines "very big for mobile". The photo sets how tall a look is, so it
-  went from 480px to 372px wide and the words got a little larger. A look of 300 characters or fewer is set larger still (the class `is-short`, which
-  the edge function adds). On phones the headlines are 22px, like the site's own.
-- **To go back to the plain list of stories, in this order:** point Frock Watch at `/tag/frock-watch/` in Ghost's Navigation and in the menu tools (here
-  and for the games site); take its line out of the live redirects file and its entry out of the live routes file; put the round 105
-  `tag-frock-watch.hbs` back in the theme. **To take the whole section off:** take Frock Watch out of Ghost's Navigation first, then delete the Frock
-  Watch line in `default-post.hbs`. The tag can stay. Outside Ghost, take the item out of `SECOND` in `tools/menu.js` and its two lines out of
+  clothes. To set the spot by hand, add an HTML card with `<a id="frock-flock"></a>` above it, or a heading that says Frock Flock.
+- **Where it lives: start from `ghost/theme-rounds/round127-frock-flock/`.** It has every file of the page as it is live, the changes to the five files it shares
+  with the rest of the site (`shared-files.diff`), the installer (`install.js`) and `cutover.js`, which changed the tag, the routes, the redirects, the menu
+  and the site header code in one go. How it got there:
+  - Rounds 105 to 107 (Dec. 31): the tag page, the menu item and the note.
+  - Round 117 (`edger-7-round117-frock-watch-page`, Jan. 1, 1:08 p.m.): the page of its own. Round 118 (1:14 p.m.): ten archive stories instead of nine wherever the
+    cards stand two to a row, and the line above "Join the flock" as wide as the rest on tablets. Round 120 (1:33 p.m.): the way back to the site, the same as the
+    horoscopes' (see "The way back to the site" below).
+  - Round 123 (`edger-7-round123-frock-watch-in-supabase`, 8:33 p.m.): the looks come from Supabase. `page.hbs` is back to what it was before round 117. The nine old
+    pages are saved whole in `ghost_post_backups` (rows 748 to 756).
+  - Round 125 (8:55 p.m.): Saul saw too much white above and below the words on a computer, and headlines "very big for mobile". The photo sets how tall a look is, so it
+    went from 480px to 372px wide and the words got a little larger. A look of 300 characters or fewer is set larger still (the class `is-short`, which
+    the edge function adds). On phones the headlines are 22px, like the site's own.
+  - Rounds 126 (`edger-7-round126-frock-flock`) and 127 (`edger-7-round127-frock-flock-tidy`, about 9:27 p.m.): the new name and the parrots. 127 took the last old files out
+    and moved two hanging birds.
+- **A page for all of this in the admin is built but not live yet.** Saul, Jan. 1, 8:44 p.m.: "Actually I think it belongs in Content Creation next to Audit." It's waiting for his OK
+  on one change in Supabase, a table that keeps how every look, party and text stood before each change. The files are in the chat that built it.
+- **To go back to the plain list of stories, in this order:** point Frock Flock at `/tag/frock-flock/` in Ghost's Navigation and in the menu tools (here
+  and for the games site); take its two lines out of the live redirects file and its entry out of the live routes file; put the round 105
+  `tag-frock-watch.hbs` back in the theme as `tag-frock-flock.hbs`. **To take the whole section off:** take Frock Flock out of Ghost's Navigation first, then delete the Frock
+  Flock line in `default-post.hbs`. The tag can stay. Outside Ghost, take the item out of `SECOND` in `tools/menu.js` and its two lines out of
   `tools/build-la.js`, and rebuild both sites as described under the menu.
 
 ## Horoscopes, a section of its own (since 2026-12-31)
@@ -520,7 +529,7 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   homes the two-line logo isn't a link. Everywhere else in the section it goes back to that city's home. Both are his. Older astrology stories and both city homepages keep the normal header.
 - **The way back to the site (Saul, 2027-01-01, round 119):** the logo never leads to the site's own homepage, so the menu does. On a
   computer "TBI Homepage" stands where About Us is on other pages. The slide-out menu opens with "*The Bold Italic* Homepage", and
-  About Us is under it. Los Angeles pages go to `/la/`. Frock Watch has the same (round 120). It isn't in Ghost's Navigation:
+  About Us is under it. Los Angeles pages go to `/la/`. Frock Flock has the same (round 120). It isn't in Ghost's Navigation:
   `partials/tbi/menu-item.hbs` hands About Us to `partials/tbi/hz.hbs`, which asks the page's own part file for `nav-about`. **A new section
   with its own part file has to print `nav-about` itself, or About Us is missing from its menu.** `hz-none.hbs` has the plain line, `hz-part.hbs` and
   `fw-part.hbs` the one with the homepage. The item's class can't have `nav-` in it, because `assets/la-header.js` counts those.
@@ -843,10 +852,10 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2027-01-01, 8:55 p.m., the live theme is `edger-7-round125-frock-watch-tighter`.** Round 125 is Frock Watch's spacing and headline sizes; see "Frock Watch" above. Round 123 is Frock Watch's looks moving to Supabase; see "Frock Watch" above. Rounds 121, 122 and 124 are the header themes; see "Header themes" above. Rounds 119 and 120 are "TBI Homepage" in the menu of the horoscopes and of Frock Watch; see "The way back
-  to the site" under Horoscopes. Rounds 117 and 118 are the Frock Watch page; see "Frock Watch" above. Rounds 113 to 116 are the list of costs and the list of
+- **As of 2027-01-01, 9:27 p.m., the live theme is `edger-7-round127-frock-flock-tidy`.** Rounds 126 and 127 are Frock Watch becoming Frock Flock, and the parrots on its header; see "Frock Flock" above. Don't build on anything older, or the old name comes back. Round 125 is that page's spacing and headline sizes, and round 123 its looks moving to Supabase; see the same section. Rounds 121, 122 and 124 are the header themes; see "Header themes" above. Rounds 119 and 120 are "TBI Homepage" in the menu of the horoscopes and of Frock Flock; see "The way back
+  to the site" under Horoscopes. Rounds 117 and 118 are the Frock Flock page; see "Frock Flock" above. Rounds 113 to 116 are the list of costs and the list of
   sources on the Private Club Map; see "Map stories" below. Rounds 108 to 112 are the horoscopes
-  section; see "Horoscopes, a section of its own" above. Rounds 105 to 107 are Frock Watch; see "Frock Watch" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
+  section; see "Horoscopes, a section of its own" above. Rounds 105 to 107 are Frock Flock's tag page and notes; see "Frock Flock" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
   written up here.
 - **On 2026-12-26, 11 p.m., it was `edger-7-round83-la-sign-up`.** Rounds 82 and 83 are the Los Angeles sign-up; see
   "The Los Angeles email list" above. They changed `assets/tbi/tbi-site.js` (new §19), `partials/tbi/horoscope-signup.hbs`, and

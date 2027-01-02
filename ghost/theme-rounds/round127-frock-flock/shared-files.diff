@@ -1,0 +1,55 @@
+--- round125/default-post.hbs
++++ round127/default-post.hbs
+@@ -33,6 +33,6 @@
+                         </div>
+-                        {{!-- TBI (2026-12-31, round 105): Frock Watch. On stories with that tag, marks where the fashion starts and,
+-                              for a reader coming from the Frock Watch page, adds the note at the top. The notes and the list of
+-                              stories are in partials/tbi/frock-watch.hbs. Delete the line below to remove it. --}}
+-                        {{#has tag="Frock Watch"}}{{> "tbi/frock-watch"}}{{/has}}                                
++                        {{!-- TBI (2026-12-31, round 105): Frock Flock (Frock Watch for its first day). On stories with that tag, marks where the fashion
++                              starts and, for a reader coming from the Frock Flock page, adds the note at the top. The notes and the list of
++                              stories are in partials/tbi/frock-flock.hbs. Delete the line below to remove it. --}}
++                        {{#has tag="Frock Flock, Frock Watch"}}{{> "tbi/frock-flock"}}{{/has}}                                
+                     {{else}}
+--- round125/partials/tbi/hz.hbs
++++ round127/partials/tbi/hz.hbs
+@@ -34,3 +34,3 @@
+         nav-about the way to the site's homepage and About Us (or About Us alone)
+-    This file also gives the Frock Watch page, /frock-watch/, its own header (tbi/fw-part.hbs, 2027-01-01).
++    This file also gives the Frock Flock page, /frock-flock/, its own header (tbi/fw-part.hbs, 2027-01-01).
+ 
+@@ -64,4 +64,5 @@
+ {{~/match}}
++{{~else match relativeUrl "~^" "/frock-flock/"}}{{> "tbi/fw-part"}}
++{{~else match relativeUrl "~^" "/tag/frock-flock/"}}{{> "tbi/fw-part"}}
+ {{~else match relativeUrl "~^" "/frock-watch/"}}{{> "tbi/fw-part"}}
+-{{~else match relativeUrl "~^" "/tag/frock-watch/"}}{{> "tbi/fw-part"}}
+ {{~else}}{{> "tbi/hz-none"}}
+--- round125/partials/tbi/menu-item.hbs
++++ round127/partials/tbi/menu-item.hbs
+@@ -35,4 +35,4 @@
+     {{> "tbi/editions" @root part="nav-charts" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
+-{{else match this.url "~" "/frock-watch"}}
+-    {{!-- "Frock Watch" is San Francisco only: Los Angeles pages leave it out. (At /frock-watch/ since 2027-01-01; this also knows its old address, /tag/frock-watch/.) --}}
++{{else match this.url "~" "/frock-"}}
++    {{!-- "Frock Flock" is San Francisco only: Los Angeles pages leave it out. (At /frock-flock/ since the evening of 2027-01-01; this also knows its older addresses, /frock-watch/ and /tag/frock-watch/.) --}}
+     {{> "tbi/editions" @root part="nav-frock" li_slug=slug li_current=current li_label=label li_url=(url absolute="true")}}
+--- round125/partials/tbi/editions.hbs
++++ round127/partials/tbi/editions.hbs
+@@ -501,3 +501,3 @@
+ {{#match part "nav-frock"}}
+-    {{!-- One menu item: "Frock Watch" (2026-12-31). It is San Francisco only, so Los Angeles pages print nothing here. Same test as "nav-love" above. --}}
++    {{!-- One menu item: "Frock Flock" (2026-12-31, as Frock Watch). It is San Francisco only, so Los Angeles pages print nothing here. Same test as "nav-love" above. --}}
+     {{#is "post, page"}}
+--- round125/partials/tbi/looks.hbs
++++ round127/partials/tbi/looks.hbs
+@@ -2,3 +2,3 @@
+       Called only from tbi/hz-none.hbs, in <head>, where the regular header's picture used to be loaded early, so the horoscopes
+-      and Frock Watch never get one. The schedule is in the hidden tag #site-looks (its code injection); the admin's Headers page
++      and Frock Flock never get one. The schedule is in the hidden tag #site-looks (its code injection); the admin's Headers page
+       writes it there, and the tag has to stay on a published page (About) or Ghost can't find it. Made by tools/headers/build.js in
+@@ -53,3 +53,3 @@
+ function read(s) { try { var x = JSON.parse(s); return x && x.look && x.def && x.run && x.base ? x : null; } catch (e) { return null; } }
+-if (/^\/(horoscopes|frock-watch|tag\/frock-watch)(\/|$)/.test(p) || (window.self !== window.top && /^(events|games)\./.test(location.hostname))) return plain();
++if (/^\/(horoscopes|(tag\/)?frock-(flock|watch))(\/|$)/.test(p) || (window.self !== window.top && /^(events|games)\./.test(location.hostname))) return plain();
+ live = tag && read(tag.textContent);

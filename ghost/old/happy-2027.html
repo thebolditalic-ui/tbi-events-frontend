@@ -1,5 +1,5 @@
 <!-- Saved Jan. 1, 2027. The block that made Happy 2027, as it was on all three sites. It switched itself off at 12:00 a.m. Pacific on Jan. 4, 2027. -->
-<!-- TBI Happy 2027 (added Jan. 1, 2027). A 2027 header and colors on every page except the Horoscopes section and Frock Watch.
+<!-- TBI Happy 2027 (added Jan. 1, 2027). A 2027 header and colors on every page except the Horoscopes section and Frock Flock.
      It turns itself off at 12:00 a.m. Pacific on Monday, Jan. 4, 2027. From then on this block does nothing and can be deleted.
      The same block is on thebolditalic.com (Ghost, Settings, Code injection, Site header), the events site and the games site.
      Notes: Supabase, table claude_runbook, row happy_2027. -->
@@ -55,7 +55,7 @@ html.ny27 body.page-404 { --ny-bar: transparent; }
 <script>
 (function () {
   var off = Date.UTC(2027, 0, 4, 8), d = document, r = d.documentElement, p = location.pathname, done = false, t, o;   /* 8:00 a.m. UTC is midnight in San Francisco */
-  if (Date.now() >= off || /^\/(horoscopes|frock-watch|tag\/frock-watch)(\/|$)/.test(p)) return;
+  if (Date.now() >= off || /^\/(horoscopes|(tag\/)?frock-(flock|watch))(\/|$)/.test(p)) return;
   if (window.self !== window.top && /^(events|games)\./.test(location.hostname)) return;   /* a game or a listing shown inside a story */
   function get(f) { var l = d.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = 'https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/files/2027/01/ny27-' + f + '.webp'; d.head.appendChild(l); }
   /* Runs as soon as the top of the page is there and before it's drawn. The horoscopes keep their own header; Los Angeles gets purple. */

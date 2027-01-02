@@ -1,0 +1,30 @@
+{{!-- TBI: the Frock Flock page, the pieces of its header (2027-01-01). Called only from tbi/hz.hbs, with "part", the way the
+      horoscopes' pieces are (tbi/hz-part.hbs). The fabric is a real gown: emerald woven with raised roses, worn by Marisa Rodriguez at
+      the San Francisco Ballet gala, from a Drew Altizer photo. Saul picked it, and the pearls ("The pearls are very me").
+      The parrots came with the new name (Saul, the evening of Jan. 1): the same birds as on the site's own headers, one on the "l" of
+      Italic and the rest on the pearls. The one on the logo is part of the logo's picture. The others are fw-flock, three layers in
+      tbi-fw.css: the birds, the pearls over their tails, and their claws over the pearls. How they're drawn: tools/headers/art/flock/ in
+      tbi-events-frontend.
+      To swap the fabric: save the new pictures in assets/tbi/fw/ under new names (browsers hold on to the old ones for a year) and change
+      the names here. Desktop 1920 x 254, phones 1170 x 585, both showing their bottom edge.
+      On the front page the logo isn't a link, like the horoscopes'. On /tag/frock-flock/page/2/ and up it would go back to the front page (those addresses forward there now). --}}
+{{~#match part "class"}} tbi-fw{{/match}}
+{{~#match part "preload"}}
+<link rel="preload" as="image" media="(min-width: 768px)" href="{{asset "tbi/fw/emerald.webp"}}"><link rel="preload" as="image" media="(max-width: 767.98px)" href="{{asset "tbi/fw/emerald-m.webp"}}"><link rel="preload" as="image" href="{{asset "tbi/fw/logo-flock.webp"}}">
+{{/match}}
+{{~#match part "head"}}
+    <link rel="stylesheet" type="text/css" href="{{asset "tbi/tbi-fw.css"}}">
+{{/match}}
+{{~#match part "cover"}}
+<div class="fw-silk"><picture><source media="(min-width: 768px)" srcset="{{asset "tbi/fw/emerald.webp"}}"><img src="{{asset "tbi/fw/emerald-m.webp"}}" width="1170" height="585" decoding="async" fetchpriority="high" alt=""></picture></div><div class="fw-flock" aria-hidden="true"></div>
+{{/match}}
+{{~#match part "nav-about"}}
+    {{!-- The way out to the site's own homepage (Saul, Jan. 1, 2027), because the logo here doesn't lead there. The same as in the
+          horoscopes section (tbi/hz-part.hbs): in the menu bar on a computer "TBI Homepage" takes the place of About Us, and in the
+          slide-out menu "The Bold Italic Homepage" comes first with About Us under it. Both wordings are printed in both menus, and
+          tbi-fw.css shows each menu its own. The item's class must not have "nav-" in it: assets/la-header.js counts those. --}}
+    <li class="fw-site-home"><a href="{{@site.url}}/"><span class="fw-in-bar">TBI Homepage</span><span class="fw-in-slide"><em>The Bold Italic</em> Homepage</span></a></li>
+    {{> "tbi/editions" part="nav-about"}}
+{{/match}}
+{{~#match part "logo"}}<div class="logo fw-logo">{{#match pagination.page ">" 1}}<a href="{{@site.url}}/frock-flock/" aria-label="The Bold Italic Frock Flock, back to the front page"><span style="background-image: url('{{asset "tbi/fw/logo-flock.webp"}}')"></span></a>{{else}}<span role="img" aria-label="The Bold Italic Frock Flock, with a parrot on the l" style="background-image: url('{{asset "tbi/fw/logo-flock.webp"}}')"></span>{{/match}}</div>
+{{/match~}}
