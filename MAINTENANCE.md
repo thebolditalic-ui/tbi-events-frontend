@@ -459,7 +459,19 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   out the same day ("Frock Watch should not have had numerous separate pages made in ghost"). Tables: `frock_watch_looks`,
   `frock_watch_parties`, and `frock_watch_page` for the words around the parties. **Changing a row changes the page by itself, in about three
   seconds.** No other step.
-- **To add a look:** put the photo in Ghost's files (cut 1440 x 2000), then add a row:
+- **Saul adds and changes all of it at `admin.thebolditalic.com/frock-flock`** ("I think it belongs in Content Creation next to Audit", Jan. 1). It's `frock-flock.html`
+  here, live since 2027-01-01, 10:15 p.m.
+  - What's on it: the looks in the order the page shows them, with Edit and Hide, a line where "Show more looks" begins, the ones taken off with Bring back; the
+    parties, with the ones that are over; the words around the parties; how many people joined the flock, with a list to download.
+  - A look is written on the page's own design: the sheet asks for the live `tbi-fw.css`, as `?v=admin-<date and hour>`. Ghost hands out an old copy for any other
+    way of asking. "See it first" shows it drawn by the same code that draws the page, for a computer and a phone. A date ahead of now makes a look wait.
+  - The photo is cut in the browser (looks 18 by 25, up to 1440 wide; parties 2 by 3, up to 1200) and goes to Ghost's files through the edge function, so nobody has to open Ghost.
+  - Everything goes through the edge function `frock-watch`, which checks who is signed in, refuses what the page can't show (a link that isn't one, no photo), says so in
+    plain words, saves, publishes and looks whether the page has it. If a row was changed somewhere else meanwhile, it refuses instead of writing over it.
+  - **Nothing is ever lost.** `frock_watch_history` keeps how every row stood before each change, whoever made it, and "Earlier versions" in the sheet brings one back. "Take it
+    off the page" keeps the row. Writing that wasn't saved is kept in that browser and offered again.
+  - It costs Vercel nothing beyond the page itself: the browser talks to Supabase.
+- **To add a look by SQL instead:** put the photo in Ghost's files (cut 1440 x 2000), then add a row:
   `insert into frock_watch_looks (headline, words, buttons, photo, photo_alt, credit) values (...)`. `words` is plain text: an empty line
   between paragraphs, `**bold**` for names, `_italic_`, `[words](https://link)`. `buttons` is `[{"label": "...", "link": "https://..."}]`, and the
   photo opens what the first one opens. It goes on top, dated today. Four show, and "Show more looks" opens three more at a time.
@@ -468,18 +480,19 @@ The debugger also takes a bare picture address, which is the quickest test of a 
 - **The credits** are small white boxes on the photos, bottom left. Cut the photo so the bag or shoes the text talks about aren't in that
   corner, or set `credit_on_right` and the box goes to the other side. The box takes up half the photo's width, on computers and phones alike, so look
   at the photo again after moving it.
-- **To change the parties:** `frock_watch_parties`, one row each, in order of date. A party leaves the page by itself the day after its date. The
+- **The parties** are in `frock_watch_parties`, one row each, in order of date. A party leaves the page by itself the day after its date. The
   sentences under them are in `frock_watch_page.later`, each with a date of its own.
 - **Did it work?** `select * from frock_watch_log order by id desc limit 3`. `ok` and `on_the_page` should be true; if not, `note` says what was
   wrong (usually a link that isn't one), and the page stays as it was. `select frock_watch_publish()` tries again by hand.
-- **How the rows get onto the page.** Any change in those tables calls the edge function `frock-watch` (copy in `supabase/functions/`). It turns
+- **How the rows get onto the page.** Any change in those tables calls the edge function `frock-watch` (copy in `supabase/functions/`, with the tables in `tables.sql` and what the
+  admin page added in `admin.sql`). Saves from the admin page say so with a header, `x-frock-quiet`, because that function publishes them itself. It turns
   the rows into the page's HTML and puts it in the code injection of a hidden Ghost tag, `#frock-watch-looks`, the same trick as `#site-looks`:
   looks in the header code, parties in the footer code. The theme prints both (`tag-frock-flock.hbs`, `partials/tbi/fw-night.hbs`), so the looks
   are part of the page for Google too, and showing it asks nothing of Supabase or Vercel. **The tag has to stay on a published page; it's on
   About.** If it ever comes off, the next change puts it back. The tag holds about 25 looks. Past that, the oldest go to a public file in
   Supabase (`site-assets/frock-watch-older.json`), and "Show more looks" fetches it.
 - **The timer** `frock-watch` asks every 15 minutes whether there's something to do: a look whose time has come, a party that's over, a save that
-  failed. Almost always there isn't, and that costs nothing. The database shows the function its own key (`frock_watch_key` in Supabase's vault), not
+  failed or never arrived. Almost always there isn't, and that costs nothing. The database shows the function its own key (`frock_watch_key` in Supabase's vault), not
   the older service key.
 - **"Join the flock" saves emails in Supabase**, table `frock_watch_emails` (Saul, Jan. 1: Ghost's three newsletters are all in use). The theme calls
   the function `frock_watch_join` with Supabase's public key; that can add an address and can't read the list. To see it:
@@ -517,9 +530,6 @@ The debugger also takes a bare picture address, which is the quickest test of a 
     computer, like the ones on the horoscopes' cards (they were 44px, and 54px on the short looks), 26 to 30px on tablets, and still 22px on phones. "More fancy parties
     coming up" went from 36px to 32px with them. Smaller headlines leave more white around the words, which he had just asked to have less of, so the photo is 344px wide
     instead of 372px. A short look (`is-short`) keeps its larger words and has more room between them.
-- **A page for all of this in the admin is built but not live yet.** Saul, Jan. 1, 8:44 p.m.: "Actually I think it belongs in Content Creation next to Audit." It's waiting for his OK
-  on one change in Supabase, a table that keeps how every look, party and text stood before each change. Everything for it is on the branch `frock-flock-admin` of this repo.
-  To put it live: run `supabase/functions/frock-watch/admin.sql` there as a migration, deploy that function, then bring the branch into `main`.
 - **To go back to the plain list of stories, in this order:** point Frock Flock at `/tag/frock-flock/` in Ghost's Navigation and in the menu tools (here
   and for the games site); take its two lines out of the live redirects file and its entry out of the live routes file; put the round 105
   `tag-frock-watch.hbs` back in the theme as `tag-frock-flock.hbs`. **To take the whole section off:** take Frock Flock out of Ghost's Navigation first, then delete the Frock

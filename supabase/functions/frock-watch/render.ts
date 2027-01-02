@@ -1,4 +1,4 @@
-// Frock Watch: turns what is written down in Supabase into the pieces of thebolditalic.com/frock-watch/. No network in here.
+// Frock Flock: turns what is written down in Supabase into the pieces of thebolditalic.com/frock-flock/. No network in here.
 //
 // Words are kept the way Saul types them: **bold**, _italic_, [words](https://address), an empty line between paragraphs.
 // Anything else is shown as it is. Links to other sites get ?ref=thebolditalic.com, the way Ghost does it in stories.
@@ -17,7 +17,7 @@ export function outside(link: string): string {
   u.searchParams.append("ref", "thebolditalic.com");
   return u.toString();
 }
-const keep = (s: string) => s.replace(/ \u2014/g, "&nbsp;\u2014").replace(/\bde Young\b/g, "de&nbsp;Young");   // a dash stays with the word before it, and the museum's name stays on one line
+const keep = (s: string) => s.replace(/ \u2014/g, "&nbsp;\u2014").replace(/\b(de|Frock) (Young|Flock)\b/g, "$1&nbsp;$2");   // a dash stays with the word before it, and "de Young" and "Frock Flock" stay on one line
 const marks = (s: string) => keep(esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^\p{L}\p{N}_])_([^_]+)_(?![\p{L}\p{N}_])/gu, "$1<em>$2</em>"));
 export function line(s: string): string {
   const links: string[] = [];

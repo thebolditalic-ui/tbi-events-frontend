@@ -107,7 +107,7 @@
       "destination": "/api/og?ed=la&slug=:slug"
     },
     {
-      "source": "/:slug((?!(?:api|admin|queue|banners|headers|analytics|links|social|news_desk|dashboard|events|disclosures|advertise|orders|trolley-rounds|trolley-stats)(?:/|$))[a-z0-9][a-z0-9-]+[a-z0-9]){/}?",
+      "source": "/:slug((?!(?:api|admin|queue|banners|headers|frock-flock|analytics|links|social|news_desk|dashboard|events|disclosures|advertise|orders|trolley-rounds|trolley-stats)(?:/|$))[a-z0-9][a-z0-9-]+[a-z0-9]){/}?",
       "has": [
         {
           "type": "header",
@@ -257,6 +257,10 @@
     {
       "source": "/audit",
       "destination": "/audit.html"
+    },
+    {
+      "source": "/frock-flock",
+      "destination": "/frock-flock.html"
     },
     {
       "source": "/audit/:vertical",
