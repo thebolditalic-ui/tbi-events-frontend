@@ -548,7 +548,8 @@ html.tbi-look #header .logo { position: relative; z-index: 3; }
 html.tbi-look #header .logo a { position: relative; }
 html.look-logo #header .logo a img { opacity: 0 !important; }
 html.look-logo #header .logo a::after { content: ""; position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 340px; aspect-ratio: 1509 / 562; background: var(--lk-logo) 50% 50% / 100% 100% no-repeat; pointer-events: none; }
-html.look-extra #header .logo a::before { content: ""; position: absolute; left: calc(50% + 100px); top: -35px; width: 42px; height: 92px; background: var(--lk-extra) 50% 50% / 100% 100% no-repeat; pointer-events: none; }
+html.look-extra #header .logo a::before, html.look-extra:not(.look-logo) #header .logo a::after { content: ""; position: absolute; left: calc(50% + 121px); top: -36.5px; width: 42px; height: 92px; background: var(--lk-extra) 50% 50% / 100% 100% no-repeat; pointer-events: none; }
+html.look-extra:not(.look-logo) #header .logo a::after { clip-path: inset(62.5% 43% 31% 33%); }
 html.tbi-look #header .epcl-search-button { background-color: var(--lk-btn) !important; }
 html.tbi-look #header .epcl-search-button::after { border-color: var(--lk-ring) !important; }
 @media (min-width: 1201px) { html.tbi-look #header.classic nav.main-nav::before { border-top-color: transparent; background: linear-gradient(transparent 36px, #fff 36px) no-repeat !important; } }
@@ -562,7 +563,7 @@ html.tbi-look #header .menu-mobile svg { filter: drop-shadow(0 0 2px var(--lk-gl
 @media (max-width: 991px) {
 html.tbi-look { --lk-size: 1152px; --lk-top: -4px; }
 html.look-logo #header .logo a::after { width: 212.5px; }
-html.look-extra #header .logo a::before { left: calc(50% + 62.5px); top: -22px; width: 26.25px; height: 57.5px; }
+html.look-extra #header .logo a::before, html.look-extra:not(.look-logo) #header .logo a::after { left: calc(50% + 75.6px); top: -22.8px; width: 26.25px; height: 57.5px; }
 }
 @media (max-width: 767px) { html.tbi-look { --lk-size: 1008px; } }
 @media (max-width: 480px) { html.tbi-look { --lk-pic: var(--lk-m); --lk-size: 480px; } }

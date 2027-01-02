@@ -308,7 +308,8 @@ body { font-family: var(--font); background: var(--cream); color: var(--dark); m
   function theme(k) { for (var i = 0; i < S.looks.length; i++) if (S.looks[i].key === k) return S.looks[i]; return null; }
   function name(k, c) { var t = theme(k); return t ? t.name : OLD[c]; }
   function pic(k, c) {
-    var t = theme(k), stem = t && t[c] && t[c].stem;
+    var t = theme(k), v = t && t[c], stem = v && v.stem;   /* a redrawn small picture gets a name of its own (th), because browsers keep pictures for a year */
+    if (v && v.th) return S.files + v.th;
     return S.files + (stem ? stem.replace('/look-', '/look-th-') : '2027/01/look-th-' + (k || 'city') + '-' + c) + '.webp';
   }
   function preview(k, c) { return SITE + (c === 'la' ? 'la/' : '') + '?look=' + (k || 'city'); }
