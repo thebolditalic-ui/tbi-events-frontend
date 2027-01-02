@@ -1,0 +1,42 @@
+/* ---------- the header: one picture across the top, its loose bottom edge over the white menu bar ---------- */
+html.tbi-look { --lk-pic: var(--lk-d); --lk-size: 1440px; --lk-top: 0px; --lk-white: #fff; --lk-repeat: no-repeat; }
+html.tbi-look body > .body-background { display: none !important; }
+html.tbi-look body::before { content: "" !important; position: absolute !important; left: 0; right: 0; top: 0; height: 248px; z-index: -1; pointer-events: none;
+  background: var(--lk-pic) 50% var(--lk-top) / var(--lk-size) auto var(--lk-repeat), linear-gradient(var(--lk-white), var(--lk-white)) 0 var(--lk-bar) / 100% 100% no-repeat !important; }
+html.tbi-look #header .logo { position: relative; z-index: 3; }
+html.tbi-look #header .logo a { position: relative; }
+html.look-logo #header .logo a img { opacity: 0 !important; }
+html.look-logo #header .logo a::after { content: ""; position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 340px; aspect-ratio: 1509 / 562; background: var(--lk-logo) 50% 50% / 100% 100% no-repeat; pointer-events: none; }
+html.look-extra #header .logo a::before { content: ""; position: absolute; left: calc(50% + 100px); top: -35px; width: 42px; height: 92px; background: var(--lk-extra) 50% 50% / 100% 100% no-repeat; pointer-events: none; }   /* the parrot on the logo */
+html.tbi-look #header .epcl-search-button { background-color: var(--lk-btn) !important; }
+html.tbi-look #header .epcl-search-button::after { border-color: var(--lk-ring) !important; }
+/* the white menu bar starts at 208px; its first 36px let the picture's loose edge show, and the white behind that edge is drawn with the picture */
+@media (min-width: 1201px) { html.tbi-look #header.classic nav.main-nav::before { border-top-color: transparent; background: linear-gradient(transparent 36px, #fff 36px) no-repeat !important; } }
+@media (min-width: 1441px) { html.tbi-look { --lk-pic: var(--lk-w); --lk-size: 2560px; --lk-repeat: repeat-x; } }
+@media (max-width: 1200px) {
+  html.tbi-look { --lk-white: transparent; --lk-top: -20px; }
+  html.tbi-look #header .menu-mobile, html.tbi-look #header .menu-mobile svg { color: var(--lk-ico) !important; }
+  html.tbi-look #header .menu-mobile svg { filter: drop-shadow(0 0 2px var(--lk-glow)); }
+}
+@media (min-width: 992px) and (max-width: 1200px) { html.look-hanukkah { --lk-size: 1300px; --lk-top: -3px; } }   /* so the tallest flame isn't cut off */
+@media (max-width: 991px) {
+  html.tbi-look { --lk-size: 1152px; --lk-top: -4px; }
+  html.look-logo #header .logo a::after { width: 212.5px; }
+  html.look-extra #header .logo a::before { left: calc(50% + 62.5px); top: -22px; width: 26.25px; height: 57.5px; }
+}
+@media (max-width: 767px) { html.tbi-look { --lk-size: 1008px; } }
+@media (max-width: 480px) { html.tbi-look { --lk-pic: var(--lk-m); --lk-size: 480px; } }
+
+/* ---------- the rest of the page ---------- */
+html.tbi-look { --epcl-main-color: var(--lk); --epcl-border-color: var(--lk-line); }
+html.tbi-look .epcl-button:not(.secondary):not(.epcl-login), html.tbi-look button[type="submit"]:not(.secondary), html.tbi-look div.text .kg-button-card .kg-btn:not(.secondary) { color: var(--lk-cream) !important; }
+html.tbi-look nav.mobile-main-nav .nav-login .epcl-button { background-color: var(--lk) !important; }   /* the events and games sites spell this color out */
+html.tbi-look .tbi-toggle-link.tbi-toggle-active { color: var(--lk) !important; opacity: 1 !important; }
+html.tbi-look .post-template .main-content p.has-dropcap::first-letter { color: var(--lk); }
+html.tbi-look .post-template .main-content blockquote { border-left-color: var(--lk); }
+html.tbi-look body:not(.tbi-original-footer) #footer::before { background: var(--lk-foot); }
+html.tbi-look body:not(.tbi-original-footer) #consumer-privacy-footer-wrapper { background: var(--lk-foot) !important; }
+/* between phones and laptops some pages start higher than the picture ends, so they move down a little; section and author pages (#archives) already leave the room */
+@media (min-width: 992px) and (max-width: 1200px) { html.tbi-look body:not(:has(#archives)) #header { padding-bottom: 66px !important; } }
+@media (min-width: 768px) and (max-width: 991px) { html.tbi-look body:not(:has(#archives)) #header { padding-bottom: 22px !important; } html.tbi-look body:is(.home-template, .page-la):not(:has(#archives)) #header { padding-bottom: 52px !important; } }
+html.tbi-look body.page-404 { --lk-white: transparent; }   /* the missing-story page has no menu bar */

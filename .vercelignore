@@ -1,3 +1,5 @@
 # Server code for Supabase, and the pieces the store is built from. The site never serves them.
 supabase/
 /store/
+# How the header pictures were drawn; the finished pictures are in Ghost.
+tools/headers/art/

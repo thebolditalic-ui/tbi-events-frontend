@@ -107,7 +107,7 @@
       "destination": "/api/og?ed=la&slug=:slug"
     },
     {
-      "source": "/:slug((?!(?:api|admin|queue|banners|analytics|links|social|news_desk|dashboard|events|disclosures|advertise|orders|trolley-rounds|trolley-stats)(?:/|$))[a-z0-9][a-z0-9-]+[a-z0-9]){/}?",
+      "source": "/:slug((?!(?:api|admin|queue|banners|headers|analytics|links|social|news_desk|dashboard|events|disclosures|advertise|orders|trolley-rounds|trolley-stats)(?:/|$))[a-z0-9][a-z0-9-]+[a-z0-9]){/}?",
       "has": [
         {
           "type": "header",
@@ -142,6 +142,10 @@
     {
       "source": "/banners",
       "destination": "/banners.html"
+    },
+    {
+      "source": "/headers",
+      "destination": "/headers.html"
     },
     {
       "source": "/analytics",

@@ -20,6 +20,8 @@ Disallow: /orders
 Disallow: /orders.html
 Disallow: /banners
 Disallow: /banners.html
+Disallow: /headers
+Disallow: /headers.html
 Disallow: /analytics
 Disallow: /analytics.html
 Disallow: /api/
