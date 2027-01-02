@@ -513,7 +513,8 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   - Rounds 126 (`edger-7-round126-frock-flock`) and 127 (`edger-7-round127-frock-flock-tidy`, about 9:27 p.m.): the new name and the parrots. 127 took the last old files out
     and moved two hanging birds.
 - **A page for all of this in the admin is built but not live yet.** Saul, Jan. 1, 8:44 p.m.: "Actually I think it belongs in Content Creation next to Audit." It's waiting for his OK
-  on one change in Supabase, a table that keeps how every look, party and text stood before each change. The files are in the chat that built it.
+  on one change in Supabase, a table that keeps how every look, party and text stood before each change. Everything for it is on the branch `frock-flock-admin` of this repo.
+  To put it live: run `supabase/functions/frock-watch/admin.sql` there as a migration, deploy that function, then bring the branch into `main`.
 - **To go back to the plain list of stories, in this order:** point Frock Flock at `/tag/frock-flock/` in Ghost's Navigation and in the menu tools (here
   and for the games site); take its two lines out of the live redirects file and its entry out of the live routes file; put the round 105
   `tag-frock-watch.hbs` back in the theme as `tag-frock-flock.hbs`. **To take the whole section off:** take Frock Flock out of Ghost's Navigation first, then delete the Frock
