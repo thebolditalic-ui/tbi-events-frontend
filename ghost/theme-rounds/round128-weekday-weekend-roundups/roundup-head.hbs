@@ -1,0 +1,25 @@
+{{!-- TBI (2026-12-25, round 62; rebuilt 2027-01-01, round 128): head tags for the two standing roundup pages. default.hbs calls
+      this file only for a page or story whose title starts "What to do in "; every other page goes straight to ghost_head there.
+
+      1. The standing pages, /what-to-do-in-san-francisco-this-week/ and /what-to-do-in-los-angeles-this-week/, show whichever
+         list is current: Monday to Thursday ("... this week: ") or Friday to Sunday ("... this weekend: "). The social card and the
+         dates are written by roundup-standing-head.hbs, so they follow the list that is showing. own="story" makes the page's
+         canonical point to that list's own address, so search engines send people to the story itself.
+      2. The stories get plain ghost_head, like any other story. Saul, Jan. 1, 2027: nothing holds the event roundups back. Until
+         then each one pointed Google to its standing page for its first seven days (roundup-current-head.hbs, no longer used).
+
+      The headline text here must match the filters in the two page-what-to-do-...hbs files.
+      To undo all of it: in default.hbs, put a bare ghost_head call back in place of the line that calls this file. --}}
+{{#is "page"}}
+    {{#match page.slug "what-to-do-in-san-francisco-this-week"}}
+        {{> "tbi/roundup-standing-head" current="title:~^'What to do in San Francisco this week'+published_at:>now-7d" own="story"}}
+    {{else}}
+        {{#match page.slug "what-to-do-in-los-angeles-this-week"}}
+            {{> "tbi/roundup-standing-head" current="title:~^'What to do in Los Angeles this week'+published_at:>now-7d" own="story"}}
+        {{else}}
+            {{ghost_head}}
+        {{/match}}
+    {{/match}}
+{{else}}
+    {{ghost_head}}
+{{/is}}

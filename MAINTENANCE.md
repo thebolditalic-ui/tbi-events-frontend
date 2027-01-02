@@ -268,13 +268,13 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   Ghost's plan allows three lists and all three are in use: the main one, San Francisco Horoscopes and this. It was "Los Angeles
   Horoscopes" for one evening, with nobody on it, until Saul asked for a Los Angeles list and there was no slot left. A fourth
   list means Ghost's next plan up.
-- **What people on it get by itself:** the weekly event roundup, Mondays at 12:05 a.m. (since 2026-12-26, Saul's yes), and the
-  Los Angeles horoscope, Mondays at 2:05 a.m. All 53 of each are scheduled to it through December 2027. New roundups get the
-  list from the monthly run; see "The monthly roundup run".
+- **What people on it get by itself:** the Los Angeles horoscope, on Mondays. **Not the event roundups any more.** They went to it from
+  2026-12-26 to 2027-01-01, and one was sent, on Dec. 28. The weekday and weekend stories that took their place are website only
+  (Saul, 2027-01-01: "scheduled for website publish, not email").
 - **What Saul sends:** any story he emails to it. Ghost's publish screen starts on the main list, so an email meant for Los
   Angeles has to be switched to this one there.
-- **Never archive or delete it while stories are scheduled to it.** Ghost then refuses to publish them. More in the Supabase
-  table `claude_runbook`, rows `los_angeles_email_list` and `standing_horoscope_page`.
+- **Never archive or delete it.** The Monday horoscope email names it (Supabase function `horoscope-daily`), and Ghost refuses to send to
+  a list that is gone. More in the Supabase table `claude_runbook`, rows `los_angeles_email_list` and `standing_horoscope_page`.
 - **Every way to sign up on a Los Angeles page leads to it:** the menu, the phone menu's Subscribe button, the floating Subscribe
   button, the footer's Sign up link and newsletter box, "become a paid subscriber" under stories, and the horoscope box.
   San Francisco pages sign people up for the main list, as before.
@@ -634,15 +634,70 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - Share card: `CATEGORY_OG` and `serveCategoryCard` in `api/og.js`. Like the other category pages, it's kept out of Google.
 - Migration: `holiday_page_flag`.
 
-## Weekly roundups (Los Angeles since 2026-12-16, San Francisco since 2026-12-20)
+## Event roundups: where they live and how they go up (weekday and weekend since 2027-01-01)
 
-- **It goes up by itself.** Once a story whose headline starts "What to do" and says "this week" is published in Ghost,
-  it takes box 1 on that city's events page until its week is over. No tag and nothing to do in the admin. Los Angeles
+- **Two a week in each city, since 2027-01-01 (Saul).** Monday to Thursday is "What to do in San Francisco this week: January 11 to
+  14, 2027." Friday to Sunday is "What to do in San Francisco this weekend: January 8 to 10, 2027." Los Angeles has the same. Before
+  that there was one a week, Friday to Thursday in San Francisco and Monday to Sunday in Los Angeles.
+- **They live in Supabase, not in Ghost.** Table `roundups` has one row for every weekday and weekend of 2027 in both cities, 208 in
+  all. A row holds the story in parts (intro, lead pick, free lists, days, runs), never as a page, so one event can be fixed
+  without touching the rest. `stage` is `base` (the old weekly story's picks, sorted into the right days, not finished), `ready`
+  (finished, goes out by itself) or `hold` (finished and kept back).
+- **They go into Ghost by themselves, about two weeks ahead.** At 12 minutes past every hour the pg_cron job `event-roundups` calls
+  the Supabase function `roundups` (source: `supabase/functions/roundups/`). Every finished story that starts in the next 14 days is
+  put into Ghost on its schedule: 12:05 a.m. on its first day in San Francisco, 1:05 a.m. in Los Angeles, a few minutes later if
+  another story has that minute. So about eight sit in Ghost at a time.
+- **Website only.** No email list is ever named, in either city. Saul, 2027-01-01: "scheduled for website publish, not email."
+- **Nothing holds them back.** Saul, 2027-01-01: "as though I am a human sitting here and publishing a story, with the intention that
+  it reaches as much audience as I can." They are in `/rss/` (the feed Flipboard and NewsBreak read), `/rss/sf/` or `/rss/la/`,
+  `/news-sitemap/`, The latest and, in San Francisco, Featured until their last day is over. No canonical to another page, no
+  noindex, no tag that a feed leaves out. **Don't copy the daily horoscopes' limits over here.** The hidden tag `#no-byline` is his
+  rule from Dec. 29, 2026; it takes the byline off the page and does nothing else.
+- **Fix things in the table, not in Ghost.** A change reaches Ghost within the hour, published or not, until the story's last day
+  is over. A story that somebody edits in Ghost is left the way they left it, and later changes in the table stop reaching it
+  (`last_error` says so). One set back to a draft or deleted in Ghost stays down, and Saul gets one email about it.
+- **A listing marked sold out or canceled** (`sold_out`, or `hidden_reason` canceled or postponed) comes out of its story by itself
+  within the hour, and the count above the free list follows. The lead pick can't come out that way; Saul gets an email instead.
+- **One Friday, not two.** Friday belongs to the weekend story. A second Friday list inside the weekday story was looked at and
+  passed over: a Friday has plenty of listings a week or two out and about three by the time it is two months out, so the second
+  list would repeat the first or be padded.
+- **To look or change something,** in SQL:
+  - `select roundups_do('{"action":"status","days":50}'::jsonb);` gives a number. A few seconds later, in a separate call,
+    `select roundup_reply(NUMBER)->'body';` has the answer: every story, its stage, what would stop it, its preview link.
+  - One blurb: `select roundups_do('{"action":"write","id":9,"picks":[{"slug":"...","text":"..."}]}'::jsonb);`. Take one out with
+    `"drop":["slug"]`, put one in with `"add":[{"to":"Saturday","pick":{...}}]`. A change that would stop a finished story is
+    refused and nothing is saved.
+  - The other actions (check, render, load, sync, upload_image, weekly) are at the top of `index.ts`.
+  - What happened lately: `select * from roundup_log order by id desc limit 20;`
+- **The settings** are one row in `roundup_settings`: `is_on`, `days_ahead` (14), `times`, `days_early` (`{"weekday":0,"weekend":1}`
+  would put the weekend stories up on Thursdays), `low_stock_days` (24: Saul gets an email when a story that close isn't
+  finished), `last_day`, `notify`.
+- **To stop it:** `update roundup_settings set is_on = false where id = 1;`. What is already in Ghost still publishes; set those to
+  draft there if they shouldn't.
+- **The old weekly stories** are saved in full in `roundup_weekly`, all 111: text, tags, pictures, dates, email list. The 104 that were
+  still to come left Ghost's schedule on 2027-01-01 and are drafts there. Don't publish or delete them without asking Saul.
+  The function's `weekly` action can delete them, and only touches one whose saved copy still matches.
+- **Who can reach any of this:** the service key only. The four tables and the two SQL helpers are closed to visitors and to signed-in
+  accounts.
+- **The link posts.** San Francisco's weekend story goes out as a link post on its Friday (`post_queue`, `options.plan` =
+  `roundups-2027`, two rows a weekend). When a story goes into Ghost, the function puts its address and words on them: the
+  summary line on Facebook, the row's `social` line on the other five. A row with `options.text_note` keeps its own words.
+- Migration: `roundups_weekday_weekend` (the four tables and the helper `roundups_do`). The publisher from before, `roundup-publish`,
+  isn't used any more and is still there. Its source is in `supabase/functions/roundup-publish/`.
+
+## Weekly roundups: what the site does with an event roundup (Los Angeles since 2026-12-16, San Francisco since 2026-12-20)
+
+- The rules below go by the headline: it starts "What to do" and says "this week." "This weekend" counts, so nothing in this repo
+  had to change for the split.
+- **It goes up by itself.** Once such a story is published in Ghost,
+  it takes box 1 on that city's events page until its last day is over. No tag and nothing to do in the admin. Los Angeles
   takes the stories with the hidden tag `#la`; San Francisco takes the rest. If two are running, the newest one wins.
-- Whatever was in slot 1 waits and comes back when the week ends. Slots 2 and 3 stay as they are.
+- Whatever was in slot 1 waits behind it. With a roundup up every day of the week now, it only shows if a week has none.
+  Slots 2 and 3 stay as they are.
 - It does not take box 1 in two cases: the same story is already in a slot by hand (that arrangement stands), or
   something was put in slot 1 after the roundup was published (that pick stands). So to show something else in box 1
-  during a roundup's week, assign it to Slot 1 in the admin; to let the roundup back in, clear the slot.
+  while a roundup is up, assign it to Slot 1 in the admin. It lasts until the next roundup is published, a Monday or a Friday.
+  To let the roundup back in sooner, clear the slot.
 - The admin (Events, Featured slots) and the dashboard show the roundup in Slot 1 while it is up by itself, with the
   pick that is waiting behind it. Los Angeles has no slot screen in the admin.
 - What it costs: nothing extra. The page already asked Ghost for stories tagged `#featuredevent` on every visit and never
@@ -650,15 +705,14 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   place. The `#featuredevent` tag still does its job in the admin: it is how a story gets onto the list to assign.
 - To switch the going-up off: in `initListPage` in `index.html`, delete the three lines that call `roundupTakesBox1`, and
   run `node tools/build-la.js`. Roundups put in a slot by hand still come down by themselves.
-- A story titled like "What to do in San Francisco this week: Dec. 18 to 24, 2026" comes down by itself when its last day is
-  over, Pacific time: out of its box at the top of the events page. The picks in the other boxes move left and the page
+- It comes down by itself when the last day in its headline is over, Pacific time. The picks in the other boxes move left and the page
   fills the last box from editor's picks and listings, like any empty one. No new roundup is needed.
 - In Los Angeles it also leaves Featured stories on thebolditalic.com/la and the Featured Articles row on Los Angeles
   stories, and stays under The latest there. Since theme round 46
   (2026-12-21) the San Francisco homepage does the same: a finished roundup leaves Featured stories and stays under
   The latest. Story pages on the San Francisco side are not touched.
-- The last day is read from the headline, so nobody sets a date or a tag. The headline has to say "this week" or start with
-  "What to do", with the dates in it. With "What to do", "this week" and no dates, it gets seven days from when it was put
+- The last day is read from the headline, so nobody sets a date or a tag. The headline has to say "this week" (or "this weekend") or
+  start with "What to do", with the dates in it. With "What to do", "this week" and no dates, it gets seven days from when it was put
   in the box.
 - Its row stays in `featured_slots` / `la_featured_slots` until something else is put in that box. In the admin (Events,
   Featured slots) and on the dashboard the San Francisco box says when the roundup comes down, and after that says its week
@@ -672,67 +726,59 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   rule has to be made in the theme by hand too. The theme only takes roundups down; it does not put them up.
 - To switch the coming-down off for San Francisco: delete the line in `fetchFeaturedSlots` in `index.html` that calls `roundupIsOver`,
   add it back for Los Angeles as a swap in `tools/build-la.js`, and run the build.
+- **The two pages that always show the current one,** `/what-to-do-in-san-francisco-this-week/` and `/what-to-do-in-los-angeles-this-week/`,
+  show whichever list is up, weekday or weekend, and tell Google that the story's own address is the one to list (theme round
+  128; it was the other way around for a week). How they work: `claude_runbook`, row `standing_roundup_pages`.
 - **Getting a San Francisco roundup onto the homepage** works like any story: the Featured switch on in Ghost, and the tag
-  Homepage Story among its tags (never the first one). It is first in Featured stories for 24 hours, then sits in the mix
-  for its week. Los Angeles roundups need the hidden tag `#la` instead.
-- **Photos in a roundup.** In the Ghost editor, put a pick's photo right under its details line (the line with the
-  date · time · place). On the page each pick is a white card, and the photo shows inside its own card, between the
-  details line and the description. A photo put somewhere else still ends up in a card: the pick its caption names,
-  otherwise the pick right after it (theme round 50, below). To check any roundup:
-  `python3 tools/check-roundup-cards.py <its address>` (add `phone` for the phone layout). On 2026-12-22 the eight
-  scheduled roundups (Dec. 25 through Jan. 24) had their photos moved under the details lines in Ghost, block order
-  only; the four already published were left as written, and the theme places theirs.
-- **The listings a roundup links to are kept for good.** See the next section.
+  Homepage Story among its tags (never the first one). The function does both. It is first in Featured stories for 24 hours, then
+  sits in the mix until its last day. Los Angeles roundups need the hidden tag `#la` instead.
+- **Photos in a roundup** belong to their pick. On the page each pick is a white card, and the photo shows inside its own card,
+  between the details line and the description. The function puts them there. In a story written in Ghost by hand, put the photo
+  right under the details line (the one with the date · time · place); one put somewhere else still ends up in a card: the pick
+  its caption names, otherwise the pick right after it (theme round 50, below). To check any roundup:
+  `python3 tools/check-roundup-cards.py <its address>` (add `phone` for the phone layout).
+- **The listings a roundup links to are kept for good.** See "Listings that stories link to are kept."
 
-## The monthly roundup run (since 2026-12-21)
+## The check on the 15th (since 2026-12-21, rewritten 2027-01-01)
 
-- **What it is:** a scheduled Claude task, "TBI weekly roundups, monthly run", on the 15th of every month at 2:17 p.m.
-  Pacific through 2027. Each run writes and schedules every week that has no roundup yet and starts by the end of the
-  following month, for San Francisco and for Los Angeles, and adds any listings those stories need. (Until 2026-12-26 it
-  was the next two open weeks, which would have fallen behind in a four- or five-week month.) San
-  Francisco's are web only. Los Angeles's also go to the Los Angeles email list when they publish (next point).
-- **Los Angeles roundups are emailed (since 2026-12-26, at Saul's word), San Francisco ones never.** The publisher puts the list
-  "The Bold Italic Los Angeles" on a Los Angeles story when it schedules it, so the run has nothing to remember. The 53 that
-  were already scheduled got it the same night: list and nothing else, compared field by field, with a copy of each saved first
-  (`ghost_post_backups` 398 to 450). Ghost only takes a list when a story goes from draft to scheduled. So **setting one of these
-  back to draft drops the list**; schedule it again through the publisher, not by hand in Ghost, and it comes back. To stop the
-  emails: put version 4 of the publisher back (it is in this file's history, `supabase/functions/roundup-publish/index.ts`), then
-  set each scheduled Los Angeles story to draft in Ghost and schedule it again through the publisher.
+- **What it is:** a scheduled Claude task, "TBI event roundups, check on the 15th", on the 15th of every month at 2:17 p.m.
+  Pacific through 2027. Saul, 2027-01-01: "The checks every 15th should continue and revisions can be made to correct errors and changes
+  in events as needed, without needing my permission." Each run:
+  - goes back over every story that is up or coming up (still on, same date, time, place and price, tickets left) and fixes what
+    changed, in the table and on the listing, without asking;
+  - looks for new events through the end of the next month, and adds the good ones to the stories and to events.thebolditalic.com;
+  - finishes stories (`base` to `ready`) through the 14th of the month after next, so there are about four weeks in hand at the lowest.
+- **As of 2027-01-01** everything through Feb. 14, 2027 is finished: 23 stories. From Feb. 15 on the rows hold the picks of the old
+  weekly stories, and each one still needs its opening, its lead, a fresh look at the calendar and a check.
+- **No browser:** it works through the function described above. It needs the Supabase connector to be usable by scheduled
+  tasks without asking each time.
+- **To change what it does:** edit the task's instructions in Claude (Scheduled). To stop it: delete the task there. The timer goes
+  on publishing what is finished, and Saul gets an email when that is about to run out.
+- **When Saul gives a new roundup rule in chat, write it into the task's instructions in the same sitting.** He asked
+  for that on 2026-12-22. The task knows only what is written in it; it does not read this file or the chat.
 - **Always in:** the galas, openings, performances and parties from "How to party like it's the Met Gala in San
   Francisco" and Saul's other arts coverage, plus a matching Los Angeles list. Both lists are written into the task.
-- **No browser:** it reaches Ghost through the Supabase edge function `roundup-publish` (list, read a roundup's full text, upload a picture
-  from a web address, make a draft, replace the body, schedule). `read` came in version 2, 2026-12-22. Two SQL helpers call it without exposing the service key:
-  `roundup_publish(jsonb)` and `roundup_reply(request id)`. It only touches posts titled "What to do in San Francisco /
-  Los Angeles this week: ...". Version 4, 2026-12-26: `list` pages through every roundup however many there are, and
-  `update_meta` changes the excerpt, feature picture, alt text or caption without touching the body. Version 5, the same day,
-  handles the Los Angeles list, and its answers say which list a story has.
-- **It rechecks before it writes** (added 2026-12-26 at Saul's word). Each run first goes back over the scheduled
-  roundups: a full check of everything that publishes by the 20th of the next month (still on, same date, time, place and
-  price, tickets left), and a light check of the rest (times and lineups that were still to come, galas and festivals that
-  have announced a date or a venue, thin weeks). Canceled picks are hidden, never deleted, and replaced in the story.
-- **It needs** the Supabase connector to be usable by scheduled tasks without asking each time.
-- **To change what it does:** edit the task's instructions in Claude (Scheduled). To stop it: delete the task there.
-- **It studies the earlier roundups first** (added 2026-12-22 at Saul's word). Before choosing a pick, each run reads
-  in full the three roundups before the week it will write, for each city, scheduled ones included. It notes their
-  form, voice, what has been used, and the balance of picks. It may not repeat a lead pick, a photo subject, an
+- **It studies the earlier roundups first** (added 2026-12-22 at Saul's word). It may not repeat a lead pick, a photo subject, an
   intro's opening idea or a sentence; a standing weekly event may not run two weeks in a row (must-cover events are
-  exempt); a long run already written up gets one new line under "Running all week" or "Last call". It checks each
-  draft against the previous week's roundup once more before scheduling.
-- **Where the photo goes** is in its instructions too since 2026-12-22: right after its pick's details line, with a
-  caption that starts with the pick's name. See "Photos in a roundup" above.
-- **Every roundup brings in at least three events that were not on the calendar** (added 2026-12-25 at Saul's word).
+  exempt); a long run already written up gets one new line under "Running all week" or "Last call".
+- **A blurb says something its listing doesn't.** Both are on our own sites, one click apart.
+- **Every roundup brings in events that were not on the calendar** (since 2026-12-25 at Saul's word).
   Each one becomes a full listing here first: photo, details, and a link straight to the venue or organizer. The task
   names where to look; the ones the calendar misses most are the San Francisco Public Library, KQED Live, DNA Lounge,
   Great American Music Hall, Public Works, the Roxie, YBCA's film series, SF Performances and SF Ballet's programs.
   More than about five weeks out these go in with source name `Manual`, because the crawler does not read that far ahead.
-- **Free museum days go in every new roundup** (added 2026-12-26 at Saul's word). They are a second free list right after
-  "Free this week", and each day is a listing of its own. The heading is "Free this week at the museums". It has to begin
-  with "Free this week", because that is what the theme looks for when it draws the white box around a free list. The list
-  of which museum is free when, for both cities, is written into the task. Closed, so never listed: the Cartoon Art Museum.
-  The La Brea Tar Pits museum is shut for construction.
+- **Free museum days go in every roundup that has one** (since 2026-12-26 at Saul's word). They are a second free list right after
+  "Free this week" or "Free this weekend", and each day is a listing of its own. The heading has to begin
+  with "Free this week" (the weekend one does), because that is what the theme looks for when it draws the white box around a
+  free list. The list of which museum is free when, for both cities, is written into the task. Closed, so never listed: the Cartoon
+  Art Museum. The La Brea Tar Pits museum is shut for construction. The Conservatory of Flowers is shut Jan. 20 to Feb. 4, 2027. The
+  Getty Center is open until March 14, 2027, then shut until spring 2028.
 - **Left out on purpose** (Saul, 2026-12-26): San Francisco Giants games, any event with no venue or address, any listing
   with no photo. Festivals that had not named a venue are saved but hidden: `select title, date from events where
   hidden_reason = 'removed_by_venue' order by date;`. The run looks them up and shows them once a venue is posted.
+- **Pictures:** no portraits of public figures, no close-ups of children, no film stills, cartoon characters or copies of artworks. A
+  San Francisco lead picture has to be one Facebook will not flag, because it is the preview of the link post. Pictures are stored in
+  Ghost, never linked from Eventbrite, See Tickets, Partiful, Funcheap or Meetup.
 - **Where Los Angeles events come from:** the 142 listings added on 2026-12-26 for Jan. 25 to April 18 came mostly from the
   venues' own calendars: the Hammer and the UCLA Film & Television Archive, ALOUD at the Central Library, CAP UCLA, REDCAT,
   LA Phil, the Soraya, the Wallis, Colburn School, Pepperdine, Largo, Lodge Room, the Regent, Teragram Ballroom, Zebulon,
@@ -743,27 +789,18 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
   calendar (expositionpark.ca.gov, which has the museums' galas and festivals a year out but only opens in a real browser,
   so the monthly run cannot read it), the Convention Center, BMO Stadium, Intuit Dome, the Greek, the Wiltern, the Bellwether,
   Blue Note, Boston Court, Akbar's own events page, the Queer Mercado and the LA Frontrunners.
-- **Written so far (as of 2026-12-26):** all of 2027. San Francisco runs through Jan. 6, 2028 and Los Angeles through
-  Jan. 2, 2028, with no week missing in either city. So the run is a recheck until Dec. 15, 2027, when it fills January 2028.
-  The free museum lists start with the weeks of April 16 (San Francisco) and April 19 (Los Angeles).
-- **The stories from September 2027 on need the most from the recheck.** They were written before most fall and holiday
+- **The stories from September 2027 on need the most work.** Their picks were chosen before most fall and holiday
   seasons were announced: the symphonies, the operas, the ballets, the big galas, the Union Square tree and ice rink, LA Zoo
   Lights, and nearly every New Year's Eve party. The task carries the list of what to look for and adds each one, with its
   listing, when a date and a venue are posted.
-- **Months are spelled out in full** in the headline and the address from August 2027 on ("September 3 to 9, 2027"). Saul's
-  Facebook headline cards and roundup link posts look for that form. The cards also count on certain events staying in
-  their week's story; the task names them. A roundup's excerpt is the text of its Facebook post, and its lead picture is the
-  preview, so a San Francisco lead picture has to be one Facebook will not flag.
+- **Saul's Facebook headline cards** count on certain events staying in the story that is up that day; the task names them. The cards
+  link to the weekend story on Fridays and Saturdays and the weekday one on Tuesdays and Wednesdays.
 - **To look at a listing page from a script,** use the user agent `facebookexternalhit/1.1`. An ordinary browser gets the
   same blank app page for every address, with no title or picture of its own.
 - **Where the fall listings came from (2026-12-26):** 235 in San Francisco and 238 in Los Angeles. Beyond the venues' own
   calendars, Eventbrite's search pages by week were the best source for standing nights that are already on sale a year out
   (their pictures are stored in Ghost, not linked). Pictures of the Broad, the Rose Parade and the Pasadena City College flea
   market are from Wikimedia Commons, credited in the story.
-- **When Saul gives a new roundup rule in chat, write it into the task's instructions in the same sitting.** He asked
-  for that on 2026-12-22. The task knows only what is written in it; it does not read this file or the chat.
-- Migration: `roundup_publish_helpers`. The function's source is in
-  `supabase/functions/roundup-publish/` (the site never serves that folder). Supabase runs its own copy, so deploy a change there too.
 
 ## Listings that stories link to are kept (since 2026-12-21)
 
@@ -793,7 +830,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 - **The log:** `story_link_runs` gets one row per run: stories read, links found, newly kept, and `missing`, the links
   whose listing does not exist (a typo, or a listing cleared before this was built). Rows older than 90 days are dropped.
   To see that it is running: `select * from story_link_runs order by id desc limit 3;`
-- **What it adds:** about 45 rows a week with two roundups, roughly 2,300 a year.
+- **What it adds:** about 63 rows a week with four roundups, roughly 3,300 a year.
 - **What it does not do:**
   - It never un-keeps a listing, even if the story is later deleted.
   - A kept page still shows the presenter's own photo and links to the presenter's own page. If those go away, the page
@@ -870,11 +907,20 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2027-01-02, 12:20 a.m., the live theme is `edger-7-round130-frock-flock-green-footer`.** Round 130 is a green footer on the Frock Flock page and round 129 is smaller headlines there; see "Frock Flock" above. It's built on `edger-7-round128-weekday-weekend-roundups`, the roundups chat's. Rounds 126 and 127 are Frock Watch becoming Frock Flock, and the parrots on its header; see the same section. Don't build on anything older, or the old name comes back. Round 125 is that page's spacing and headline sizes, and round 123 its looks moving to Supabase; see the same section. Rounds 121, 122 and 124 are the header themes; see "Header themes" above. Rounds 119 and 120 are "TBI Homepage" in the menu of the horoscopes and of Frock Flock; see "The way back
+- **As of 2027-01-02, 12:20 a.m., the live theme is `edger-7-round130-frock-flock-green-footer`.** Round 130 is a green footer on the Frock Flock page and round 129 is smaller headlines there; see "Frock Flock" above. It's built on `edger-7-round128-weekday-weekend-roundups`, the roundups chat's (see the next point). Rounds 126 and 127 are Frock Watch becoming Frock Flock, and the parrots on its header; see the same section. Don't build on anything older, or the old name comes back. Round 125 is that page's spacing and headline sizes, and round 123 its looks moving to Supabase; see the same section. Rounds 121, 122 and 124 are the header themes; see "Header themes" above. Rounds 119 and 120 are "TBI Homepage" in the menu of the horoscopes and of Frock Flock; see "The way back
   to the site" under Horoscopes. Rounds 117 and 118 are the Frock Flock page; see "Frock Flock" above. Rounds 113 to 116 are the list of costs and the list of
   sources on the Private Club Map; see "Map stories" below. Rounds 108 to 112 are the horoscopes
   section; see "Horoscopes, a section of its own" above. Rounds 105 to 107 are Frock Flock's tag page and notes; see "Frock Flock" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
   written up here.
+- **Round 128** (`edger-7-round128-weekday-weekend-roundups`, 2027-01-01) is for the weekday and weekend event roundups:
+  - The two pages that always show the current roundup find weekend stories as well as weekday ones.
+  - Those two pages name the address of the story they are showing as the one Google should list.
+  - Each dated roundup has the same head tags as any other story. It used to point Google to the standing page for its first seven days.
+  - Changed: `page-what-to-do-in-san-francisco-this-week.hbs`, `page-what-to-do-in-los-angeles-this-week.hbs`, and `roundup-head.hbs`,
+    `roundup-standing-head.hbs` and `roundup-current-head.hbs` (not used any more) in `partials/tbi/`. All of it is in
+    `ghost/theme-rounds/round128-weekday-weekend-roundups/`.
+  - **To undo it,** put the old lines in `changes.txt` there back into a copy of the live theme, and the two whole files from round 127. Going back to round 127 would also take off
+    the rounds after it. Undone, the two standing pages would no longer find weekend stories.
 - **On 2026-12-26, 11 p.m., it was `edger-7-round83-la-sign-up`.** Rounds 82 and 83 are the Los Angeles sign-up; see
   "The Los Angeles email list" above. They changed `assets/tbi/tbi-site.js` (new §19), `partials/tbi/horoscope-signup.hbs`, and
   the list's address in `default-post.hbs` and `page-your-los-angeles-horoscope.hbs`. Use 83, not 82: it fixes two sign-up cases

@@ -1,0 +1,105 @@
+Theme round 128 (edger-7-round128-weekday-weekend-roundups, 2027-01-01), built on round 127. Weekday and weekend event roundups.
+Whole new files, beside this one: roundup-head.hbs and roundup-current-head.hbs (both in partials/tbi/). As they were before: round 127, still installed in Ghost.
+The other three files were changed in the spots below. To undo, swap each "new" back to its "old" in a copy of the theme that is live.
+
+========== page-what-to-do-in-san-francisco-this-week.hbs
+--- old
+      What shows: the newest published story whose headline starts "What to do in San Francisco this week: " and
++++ new
+      What shows: the newest published story whose headline starts "What to do in San Francisco this week" (since round 128
+      that is a Monday to Thursday list, "... this week: ", or a Friday to Sunday one, "... this weekend: ") and
+
+--- old
+{{#get "posts" filter="title:~^'What to do in San Francisco this week: '+published_at:>now-7d"
++++ new
+{{#get "posts" filter="title:~^'What to do in San Francisco this week'+published_at:>now-7d"
+
+--- old
+{{> "tbi/roundup-standing-story" earlier="title:~^'What to do in San Francisco this week: '+id:-{{id}}"}}
++++ new
+{{> "tbi/roundup-standing-story" earlier="title:~^'What to do in San Francisco this week'+id:-{{id}}"}}
+
+--- old
+<template id="tbi-standing-empty">
+{{> "tbi/roundup-standing-empty" headline="What to do in San Francisco this week" events="https://events.thebolditalic.com/" place="the city" calendar="our events page" earlier="title:~^'What to do in San Francisco this week: '"}}
++++ new
+<template id="tbi-standing-empty">
+{{> "tbi/roundup-standing-empty" headline="What to do in San Francisco this week" events="https://events.thebolditalic.com/" place="the city" calendar="our events page" earlier="title:~^'What to do in San Francisco this week'"}}
+
+--- old
+</script>
+{{else}}
+{{> "tbi/roundup-standing-empty" headline="What to do in San Francisco this week" events="https://events.thebolditalic.com/" place="the city" calendar="our events page" earlier="title:~^'What to do in San Francisco this week: '"}}
++++ new
+</script>
+{{else}}
+{{> "tbi/roundup-standing-empty" headline="What to do in San Francisco this week" events="https://events.thebolditalic.com/" place="the city" calendar="our events page" earlier="title:~^'What to do in San Francisco this week'"}}
+
+--- old
+{{/foreach}}
+{{else}}
+{{> "tbi/roundup-standing-empty" headline="What to do in San Francisco this week" events="https://events.thebolditalic.com/" place="the city" calendar="our events page" earlier="title:~^'What to do in San Francisco this week: '"}}
++++ new
+{{/foreach}}
+{{else}}
+{{> "tbi/roundup-standing-empty" headline="What to do in San Francisco this week" events="https://events.thebolditalic.com/" place="the city" calendar="our events page" earlier="title:~^'What to do in San Francisco this week'"}}
+
+========== page-what-to-do-in-los-angeles-this-week.hbs
+--- old
+      What shows: the newest published story whose headline starts "What to do in Los Angeles this week: " and
++++ new
+      What shows: the newest published story whose headline starts "What to do in Los Angeles this week" (since round 128
+      that is a Monday to Thursday list, "... this week: ", or a Friday to Sunday one, "... this weekend: ") and
+
+--- old
+{{#get "posts" filter="title:~^'What to do in Los Angeles this week: '+published_at:>now-7d"
++++ new
+{{#get "posts" filter="title:~^'What to do in Los Angeles this week'+published_at:>now-7d"
+
+--- old
+{{> "tbi/roundup-standing-story" earlier="title:~^'What to do in Los Angeles this week: '+id:-{{id}}"}}
++++ new
+{{> "tbi/roundup-standing-story" earlier="title:~^'What to do in Los Angeles this week'+id:-{{id}}"}}
+
+--- old
+<template id="tbi-standing-empty">
+{{> "tbi/roundup-standing-empty" headline="What to do in Los Angeles this week" events="https://events.thebolditalic.com/la" place="L.A." calendar="our Los Angeles events page" earlier="title:~^'What to do in Los Angeles this week: '"}}
++++ new
+<template id="tbi-standing-empty">
+{{> "tbi/roundup-standing-empty" headline="What to do in Los Angeles this week" events="https://events.thebolditalic.com/la" place="L.A." calendar="our Los Angeles events page" earlier="title:~^'What to do in Los Angeles this week'"}}
+
+--- old
+</script>
+{{else}}
+{{> "tbi/roundup-standing-empty" headline="What to do in Los Angeles this week" events="https://events.thebolditalic.com/la" place="L.A." calendar="our Los Angeles events page" earlier="title:~^'What to do in Los Angeles this week: '"}}
++++ new
+</script>
+{{else}}
+{{> "tbi/roundup-standing-empty" headline="What to do in Los Angeles this week" events="https://events.thebolditalic.com/la" place="L.A." calendar="our Los Angeles events page" earlier="title:~^'What to do in Los Angeles this week'"}}
+
+--- old
+{{/foreach}}
+{{else}}
+{{> "tbi/roundup-standing-empty" headline="What to do in Los Angeles this week" events="https://events.thebolditalic.com/la" place="L.A." calendar="our Los Angeles events page" earlier="title:~^'What to do in Los Angeles this week: '"}}
++++ new
+{{/foreach}}
+{{else}}
+{{> "tbi/roundup-standing-empty" headline="What to do in Los Angeles this week" events="https://events.thebolditalic.com/la" place="L.A." calendar="our Los Angeles events page" earlier="title:~^'What to do in Los Angeles this week'"}}
+
+========== partials/tbi/roundup-standing-head.hbs
+--- old
+{{ghost_head exclude="social_data,schema"}}
++++ new
+{{!-- own="story" (round 128, the two events pages only): the canonical is the address of the list that is showing, not this page's. ghost_head
+      leaves out its "metadata" group (description, site icon, canonical, robots, referrer) and those five are written here. --}}
+{{#if own}}
+    {{#if page.meta_description}}<meta name="description" content="{{page.meta_description}}">{{/if}}
+    {{#if @site.icon}}<link rel="icon" href="{{@site.icon}}">{{/if}}
+    {{#get "posts" filter=current order="published_at desc" limit="1" fields="id,slug,title"}}{{#foreach posts}}<link rel="canonical" href="{{@site.url}}/{{slug}}/">{{else}}<link rel="canonical" href="{{@site.url}}/{{../page.slug}}/">{{/foreach}}{{else}}<link rel="canonical" href="{{@site.url}}/{{page.slug}}/">{{/get}}
+    <meta name="robots" content="max-image-preview:large">
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    {{ghost_head exclude="social_data,schema,metadata"}}
+{{else}}
+{{ghost_head exclude="social_data,schema"}}
+{{/if}}
+
