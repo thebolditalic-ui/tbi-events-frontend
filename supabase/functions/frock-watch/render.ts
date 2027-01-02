@@ -17,12 +17,15 @@ export function outside(link: string): string {
   u.searchParams.append("ref", "thebolditalic.com");
   return u.toString();
 }
-const marks = (s: string) => esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^\p{L}\p{N}_])_([^_]+)_(?![\p{L}\p{N}_])/gu, "$1<em>$2</em>").replace(/ \u2014/g, "&nbsp;\u2014");
+const keep = (s: string) => s.replace(/ \u2014/g, "&nbsp;\u2014").replace(/\bde Young\b/g, "de&nbsp;Young");   // a dash stays with the word before it, and the museum's name stays on one line
+const marks = (s: string) => keep(esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^\p{L}\p{N}_])_([^_]+)_(?![\p{L}\p{N}_])/gu, "$1<em>$2</em>"));
 export function line(s: string): string {
   const links: string[] = [];
   const t = String(s ?? "").replace(/\[([^\[\]]+)\]\((https?:\/\/[^\s()]*(?:\([^\s()]*\)[^\s()]*)*)\)/g, (_m, words, link) => `\u0001${links.push(`<a href="${esc(outside(link))}">${marks(words)}</a>`) - 1}\u0002`);
   return marks(t).replace(/\u0001(\d+)\u0002/g, (_m, i) => links[+i]);
 }
+/** The words as they read, without the marks and the addresses */
+export const plain = (s: string) => String(s ?? "").replace(/\[([^\[\]]+)\]\((https?:\/\/[^\s()]*(?:\([^\s()]*\)[^\s()]*)*)\)/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/(^|[^\p{L}\p{N}_])_([^_]+)_(?![\p{L}\p{N}_])/gu, "$1$2").replace(/\s+/g, " ").trim();
 const paragraphs = (s: string) => String(s ?? "").replace(/\r\n?/g, "\n").split(/\n[ \t]*\n+/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${line(p.replace(/\s*\n\s*/g, " "))}</p>`).join("");
 
 const MONTHS = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."];
@@ -39,12 +42,13 @@ const credit = (s: string) => esc(s).replace(/ ((?:for )?Drew Altizer Photograph
 
 export function look(l: Look, first = false): string {
   const d = day(l.posted_at), go = (l.buttons ?? []).filter((b) => b && b.label && b.link), to = go[0] ? ` href="${esc(outside(go[0].link))}"` : "";
-  const pic = ghosts(l.photo) ? `src="${esc(sized(l.photo, 1024))}" srcset="${esc(sized(l.photo, 600))} 600w, ${esc(sized(l.photo, 1024))} 1024w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1020px) 42vw, 480px"` : `src="${esc(l.photo)}"`;
-  return `<article class="fw-look" id="${esc(l.address)}">
+  const pic = ghosts(l.photo) ? `src="${esc(sized(l.photo, 1024))}" srcset="${esc(sized(l.photo, 600))} 600w, ${esc(sized(l.photo, 1024))} 1024w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1020px) 42vw, 420px"` : `src="${esc(l.photo)}"`;
+  const short = plain(l.words).length <= 300;   // a short entry is set larger on a computer, so there's no big white gap above and below it (Saul, Jan. 1)
+  return `<article class="fw-look${short ? " is-short" : ""}" id="${esc(l.address)}">
 <div class="fw-photo${l.credit_on_right ? " is-right" : ""}"><a class="fw-pic"${to}><img ${pic} alt="${esc(l.photo_alt)}" width="720" height="1000" decoding="async"${first ? ` fetchpriority="high"` : ` loading="lazy"`}></a>${l.credit ? `<p class="fw-credit">${credit(l.credit)}</p>` : ""}</div>
 <div class="fw-words">
 <p class="fw-date"><time datetime="${d}">${said(d)}</time></p>
-<h2>${esc(l.headline)}</h2>
+<h2>${keep(esc(l.headline))}</h2>
 <div class="fw-text">${paragraphs(l.words)}${go.map((b) => `<div class="kg-card kg-button-card kg-align-left"><a href="${esc(outside(b.link))}" class="kg-btn kg-btn-accent">${esc(b.label)}</a></div>`).join("")}</div>
 </div>
 </article>`;

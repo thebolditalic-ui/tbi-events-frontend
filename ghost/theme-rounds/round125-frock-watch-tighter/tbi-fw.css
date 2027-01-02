@@ -1,0 +1,224 @@
+/* ============================================================
+   TBI: the Frock Watch page (2027-01-01)
+   ============================================================
+   Loaded only on /frock-watch/ (partials/tbi/hz.hbs decides, by address). tag-frock-watch.hbs has the notes on what the page
+   shows and where each part is edited in Ghost.
+
+     §1  The header: emerald from a gown, pearls along its bottom edge, the two-line logo
+     §2  The title and the line under it
+     §3  The looks
+     §4  "More fancy parties coming up" and the email box
+     §5  From the archive
+
+   Pictures are in assets/tbi/fw/. To change one, save it under a new name and change the name here or in partials/tbi/fw-part.hbs:
+   browsers hold on to the old one for a year.
+   To undo: see "Frock Watch" in MAINTENANCE.md. */
+.tbi-fw { --fw-band: #05211A; --fw-green: #0B4A39; --fw-gold: #FBE6B4; --fw-link: #0A5C46; }
+
+/* ---------- §1 the header (same heights as the horoscopes' night sky, tbi-hz.css §1) ---------- */
+.fw-silk { position: absolute; left: 0; right: 0; top: 0; height: 209px; z-index: -2; overflow: hidden; background: #05211A; pointer-events: none; }
+.fw-silk img { position: absolute; left: 50%; bottom: 0; width: max(1920px, 100%) !important; height: auto !important; max-width: none; transform: translateX(-50%); }
+/* The pearls are the top edge of the white menu bar, so the bar's own line goes. */
+.fw-pearls { display: block; position: absolute; left: 0; right: 0; bottom: -1px; height: 28px; background: url("fw/pearls-white.webp") 50% 100%/228px 28px repeat-x; }
+@media (min-width: 1201px) { .tbi-fw #header.classic nav.main-nav::before { border-top-color: transparent; } }
+.tbi-fw #header .fw-logo { box-sizing: border-box; height: 83.2px; max-width: none !important; position: relative; z-index: 3; pointer-events: none; }
+.fw-logo span { display: block; width: 346px; margin: 0 auto; aspect-ratio: 720 / 268; background: 50% 0/100% 100% no-repeat; filter: drop-shadow(0 1px 9px rgba(0, 0, 0, .5)); }
+.fw-logo a { display: block; width: fit-content; margin: 0 auto; pointer-events: auto; transition: transform .3s ease; }
+.fw-logo a:hover { transform: translateY(-2px); }
+.fw-logo a:focus-visible { outline: 2px solid #FFD682; outline-offset: 2px; border-radius: 8px; }
+.tbi-fw #header .menu-mobile, .tbi-fw #header .menu-mobile svg { color: #FFF1CD !important; }
+/* The way out to the site's own homepage (partials/tbi/fw-part.hbs, "nav-about"), the same as the horoscopes' (tbi-hz.css). On a
+   computer "TBI Homepage" stands where About Us is on other pages. The slide-out menu opens with "The Bold Italic Homepage", and
+   About Us is under it. That's one more line, so each is a little tighter and the menu stays as tall as it is everywhere else. */
+.tbi-fw #header .fw-in-slide, .tbi-fw nav.mobile.main-nav .fw-in-bar, .tbi-fw #header .fw-site-home + li { display: none; }
+.tbi-fw .fw-in-slide em { font-family: "Playfair Fw", var(--epcl-title-font-family); font-style: italic; }
+.tbi-fw nav.mobile.main-nav ul.menu > li > a:not(.link-button) { padding: clamp(4px, calc(2.2vh - 9.8px), 11px) 0; }
+/* "Frock Watch" is underlined in the menu while you're here. */
+.tbi-fw #header .second-row .nav-frock-watch > a { text-decoration: underline !important; text-decoration-thickness: 1.5px !important; text-underline-offset: 5px; }
+.tbi-fw #header .second-row .nav-frock-watch > a::after { content: none; }
+
+/* ---------- §2 the title (the events page's, one size smaller, with its star on the left) ---------- */
+.fw-home, .fw-home * { box-sizing: border-box; font-variant-numeric: lining-nums !important; }   /* !important: every "font:" below would set it back */
+.fw-wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.fw-top { margin: 52px 0 34px; text-align: center; }
+.fw-top h1 { margin: 0 0 10px; padding: 0; font: 800 30px/1.2 var(--epcl-title-font-family); letter-spacing: 0; color: #1E1B1B; }
+.fw-top h1 span { position: relative; display: inline-block; }
+.fw-star { position: absolute; right: calc(100% + .24em); top: .06em; width: max(.56em, 13px); height: auto; overflow: visible; }
+.fw-intro { max-width: 600px; margin: 0 auto; padding: 0; font: 400 16.8px/1.55 Georgia, "Times New Roman", serif; color: #3B3A3A; text-wrap: balance; }
+
+/* ---------- §3 the looks ----------
+   On a computer the photo sets how tall a look is, and the words sit in the middle of what's left. At 480px wide the photo was so tall
+   that it left 80 to 190px of white above and below them (Saul, Jan. 1). So it's 372px now and the words are a little larger. A look with
+   few words (the class is-short: 300 characters or fewer, decided in the edge function frock-watch, render.ts) is set larger still. */
+.fw-looks { display: flex; flex-direction: column; gap: 24px; }
+.fw-look { display: flex; flex-direction: row-reverse; margin: 0; border-radius: 14px; background: #fff; overflow: hidden; scroll-margin-top: 20px; }
+.fw-look[hidden] { display: none; }
+.fw-look:focus { outline: none; }
+.fw-photo { flex: 0 0 372px; position: relative; aspect-ratio: 18 / 25; background: var(--fw-band); overflow: hidden; }
+.fw-pic { display: block; position: absolute; inset: 0; }
+.fw-pic img { display: block; width: 100% !important; height: 100% !important; max-width: none; object-fit: cover; }
+.fw-words { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 32px 60px 36px; }
+.fw-home .fw-date { margin: 0 0 8px; padding: 0; font: 400 17px/1.3 var(--epcl-title-font-family); color: #6F604C; }
+.fw-look h2 { margin: 0 0 16px; padding: 0; font: 800 44px/1.14 var(--epcl-title-font-family); letter-spacing: 0; color: #1E1B1B; text-wrap: balance; }
+.fw-text { width: 100%; }
+.fw-text > :first-child { margin-top: 0 !important; }
+.fw-text p { margin: 0 0 14px; padding: 0; font: 400 20.5px/1.62 Georgia, "Times New Roman", serif; color: #111; text-wrap: pretty; }
+.fw-text p a { color: var(--fw-link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; background: none; }
+.fw-text p a:hover { color: #B3203F; }
+.fw-text strong { font-weight: 700; }
+@media (min-width: 1021px) {
+  .fw-look.is-short h2 { margin-bottom: 18px; font-size: clamp(46px, 4.6vw, 54px); line-height: 1.1; }
+  .fw-look.is-short .fw-text p { font-size: 23px; line-height: 1.58; }
+}
+/* Ghost's button cards: all solid green (Saul, Jan. 1), side by side where two fit */
+.fw-text .kg-button-card { display: inline-flex; vertical-align: top; width: auto; max-width: 100%; height: auto; margin: 14px 10px 0 0; }
+.fw-text .kg-button-card:last-child { margin-right: 0; }
+.fw-text .kg-button-card a, .fw-btn { display: inline-flex; align-items: center; justify-content: center; width: auto; height: auto; min-height: 48px; margin: 0; padding: 8px 26px; border: 1px solid var(--fw-green); border-radius: 999px; background: var(--fw-green) none; box-shadow: none; font: 700 16px/1.25 var(--epcl-font-family); letter-spacing: 0; text-transform: none; text-align: center; text-decoration: none; color: var(--fw-gold); opacity: 1; cursor: pointer; transition: background-color .15s, color .15s; }
+.fw-text .kg-button-card a:hover, .fw-btn:hover { background: #0F6049; color: var(--fw-gold); opacity: 1; }
+.fw-text .kg-button-card a::before, .fw-text .kg-button-card a::after, .fw-btn::before, .fw-btn::after { content: none; display: none; }
+/* "Show more looks" and "More from the archive": a shade darker than the page, with a black line around the pill (Saul, Jan. 1) */
+.fw-btn { border-color: #1E1B1B; background: #F5E5C6 none; color: #1E1B1B; }
+.fw-btn:hover { background: #EBD5AB; color: #1E1B1B; }
+/* The credit: a small white box on the photo (Saul, Jan. 1). Bottom left; credit_on_right in Supabase puts it bottom right. */
+.fw-home .fw-credit { position: absolute; left: 12px; bottom: 12px; z-index: 1; width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 4px 9px 5px; background: #fff; font: 400 12px/1.3 var(--epcl-font-family); color: #1E1B1B; text-align: left; pointer-events: none; }
+.fw-home .is-right .fw-credit { left: auto; right: 12px; }
+.fw-home .fw-credit a { color: inherit; text-decoration: none; pointer-events: auto; }
+
+.fw-more { margin: 32px 0 0; padding: 0; text-align: center; }
+.fw-more[hidden] { display: none; }
+/* One look by itself: a preview from Ghost, or its own address in the moment before the forward (partials/tbi/fw-one.hbs) */
+.fw-single { padding: 52px 0 70px; }
+
+/* ---------- §4 the parties ---------- */
+/* The site's Playfair Display has no regular italic, only a bold one, so "Frock Flock" couldn't stand out. This is the regular (latin, OFL). */
+@font-face { font-family: "Playfair Fw"; font-style: italic; font-weight: 400; font-display: swap; src: url("fw/playfair-italic.woff2") format("woff2"); }
+.fw-night { margin-top: 40px; padding: 44px 0 48px; background: #05211A; color: #FDF3DC; }
+.fw-night[hidden], .fw-night [hidden] { display: none !important; }
+.fw-head { margin: 0 0 28px; }
+.fw-head h2 { margin: 0; padding: 0; font: 800 36px/1.14 var(--epcl-title-font-family); letter-spacing: 0; color: #FBE6B4; text-wrap: balance; }
+.fw-head p { margin: 6px 0 0; padding: 0; font: italic 400 20px/1.4 "Playfair Fw", var(--epcl-title-font-family); color: #F3DCAE; }
+.fw-head p strong { font-family: var(--epcl-title-font-family); }
+.fw-night strong { font-weight: 700; color: inherit; }
+.fw-night a { color: #FFD682; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; background: none; }
+.fw-night a:hover { color: #FFF1CD; }
+/* One row. The photos grow a little as parties drop off, up to four across. */
+.fw-next { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 285px); gap: 24px 20px; }
+.fw-next article { min-width: 0; margin: 0; padding: 0; }
+.fw-shot { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; background: #0B3328; overflow: hidden; }
+.fw-shot img { display: block; width: 100% !important; height: 100% !important; max-width: none; margin: 0; object-fit: cover; object-position: 50% 40%; }
+.fw-next h3 { margin: 0; padding: 0; font: 700 19px/1.25 var(--epcl-title-font-family); letter-spacing: 0; text-wrap: balance; }
+.fw-next h3 a { color: #FFF6E6; text-decoration-color: rgba(255, 246, 230, .4); }
+.fw-next .fw-day { margin: 12px 0 2px; padding: 0; font: 700 16px/1.3 var(--epcl-title-font-family); color: #F3DCAE; }
+.fw-next .fw-place { margin: 3px 0 0; padding: 0; font: 400 15px/1.35 var(--epcl-font-family); color: #E5CDBB; }
+.fw-next .fw-worn { margin: 8px 0 0; padding: 0; font: 400 16px/1.45 Georgia, "Times New Roman", serif; color: #FDF3DC; text-wrap: pretty; }
+.fw-later { margin: 30px 0 0; padding: 0; font: 400 18px/1.62 Georgia, "Times New Roman", serif; color: #FDF3DC; text-wrap: pretty; }
+.fw-foot { margin: 14px 0 0; padding: 0; font: 400 14px/1.4 var(--epcl-font-family); color: #E5CDBB; }   /* without scripts only: fw-fix.hbs puts it on the first photo */
+/* the email box */
+.fw-mail { display: flex; align-items: center; gap: 24px 60px; margin: 36px 0 0; padding: 32px 0 0; border-top: 1px solid rgba(251, 230, 180, .3); }
+.fw-pitch { flex: 1 1 0; min-width: 0; }
+.fw-sign { flex: 0 0 520px; }
+.fw-night .fw-mail h3 { margin: 0; font: 700 28px/1.2 var(--epcl-title-font-family); color: #FBE6B4; }
+.fw-mail p { margin: 6px 0 0; padding: 0; font: 400 16px/1.5 var(--epcl-font-family); color: #FDF3DC; text-wrap: pretty; }
+.fw-form { margin: 0; }
+.fw-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.fw-row input[type="email"] { flex: 1 1 220px; min-width: 0; width: auto; height: 48px; margin: 0; padding: 0 20px; border: 0; border-radius: 999px; background: #fff; box-shadow: none; font: 400 16px/1.2 var(--epcl-font-family); color: #1E1B1B; }
+.fw-row input[type="email"]::placeholder { color: #6b6457; opacity: 1; }
+.fw-row button { flex: none; width: auto; height: 48px; margin: 0; padding: 0 26px; border: 0; border-radius: 999px; background: #FFD682 none; box-shadow: none; font: 700 16px/1.2 var(--epcl-font-family); letter-spacing: 0; text-transform: none; color: #2C0713; cursor: pointer; }
+.fw-row button::before, .fw-row button::after { content: none; display: none; }
+.fw-row button:hover { background: #FFE2A6; color: #1C1410; }
+.fw-form[hidden] { display: none; }
+.fw-row button:disabled { opacity: .6; cursor: default; }
+.fw-mail .fw-error { margin: 10px 0 0 4px; font-size: 15px; line-height: 1.4; color: #FFC9BC; }
+.fw-mail .fw-sent { margin: 0; font-weight: 700; font-size: 17px; }
+.fw-mail :is(.fw-error, .fw-sent):empty { display: none; }
+.fw-hide { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- §5 from the archive ---------- */
+.fw-older { padding: 60px 0 0; }
+.tbi-fw #archives.fw-older .tag-description { align-items: stretch; margin-top: 0; padding: 26px 40px; }
+.fw-home .fw-older .left { flex: 0 0 440px; align-items: center; }
+.fw-home .fw-older .right { flex: 1 1 0; display: flex; align-items: center; margin-left: 0; padding-left: 56px; }
+.tbi-fw .fw-older .tag-description .right p { font-size: 17.6px; text-wrap: balance; }
+@media (min-width: 1021px) { .tbi-fw #archives.fw-older .tag-description .right { margin-left: 0; padding-left: 56px; } }   /* the line fits on one row */
+.fw-older .tag-description :is(h1, h2) { margin: 0; }
+.fw-home .fw-older .tag-description .title.large { font-size: 30px; line-height: 1.3; }
+.fw-older .fw-sub { display: block; margin-top: 4px; font: 400 15px/1.45 var(--epcl-title-font-family); color: #1E1B1B; white-space: normal; text-wrap: balance; }
+.fw-older .tag-description .right a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.tbi-fw #archives.fw-older > .content { margin-top: 56px; }
+.fw-page { padding-top: 52px; }
+.fw-older .fw-more { margin-top: 40px; }
+/* Nine show until "More from the archive" (Saul, Jan. 1); ten where the cards stand two to a row. */
+.fw-cut article:nth-of-type(n+10) { display: none !important; }
+@media (min-width: 768px) and (max-width: 1200px) { .fw-cut article:nth-of-type(10) { display: block !important; } }
+
+.tbi-fw :is(.fw-home, .fw-page) :is(a, button, input):focus-visible { outline: 3px solid #C4273D; outline-offset: 3px; }
+.tbi-fw .fw-night :is(a, button, input):focus-visible { outline-color: #FFD682; }
+
+/* ---------- 1200px and down: there's no menu bar, so the pearls lie on the page's cream ---------- */
+@media (max-width: 1200px) {
+  .fw-silk { height: 252px; }
+  .fw-pearls { background-image: url("fw/pearls-cream.webp"); }
+  .tbi-fw #header { height: 228px; }
+  .tbi-fw #archives.fw-older > .content { margin-top: 44px; }
+  .fw-words { padding: 30px 44px 34px; }
+  .fw-look h2 { font-size: 40px; }
+  .fw-text p { font-size: 19.5px; }
+}
+@media (max-width: 1020px) {
+  .fw-photo { flex-basis: 42%; }
+  .fw-words { padding: 30px 32px; }
+  .fw-look h2 { font-size: 30px; }
+  .fw-text p { font-size: 19px; }
+  .fw-next { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fw-next:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fw-mail { flex-direction: column; align-items: stretch; }
+  .fw-pitch, .fw-sign { flex: none; max-width: 620px; }
+  .fw-home .fw-older .left { flex: 0 0 300px; }
+  .fw-home .fw-older .right { margin-left: 30px; padding-left: 30px; }
+}
+@media (max-width: 991px) {
+  .tbi-fw #header .fw-logo { height: 63px; }
+  .fw-logo span { width: 232px; }
+  .fw-silk { height: 212px; }
+  .tbi-fw #header { height: 190px; }
+}
+@media (max-width: 767px) {
+  .fw-silk { height: 152px; }
+  .fw-silk img { width: max(390px, 100%) !important; }
+  .fw-pearls { height: 21px; background-size: 173px 21px; }
+  .tbi-fw #header { height: 142px; }
+  .fw-top { margin: 26px 0 24px; }
+  .fw-top h1 { margin-bottom: 8px; font-size: 20px; }
+  .fw-intro { font-size: 16px; }
+  .fw-looks { gap: 20px; }
+  .fw-look { flex-direction: column; }
+  .fw-photo { flex: none; width: 100%; }
+  .fw-home .fw-credit { left: 10px; bottom: 10px; }
+  .fw-home .is-right .fw-credit { left: auto; right: 10px; }
+  .fw-words { padding: 20px 22px 24px; }
+  /* headlines the size of the site's own on a phone, 22px (Saul, Jan. 1: 30px was very big) */
+  .fw-home .fw-date { margin-bottom: 5px; font-size: 15px; }
+  .fw-look h2 { margin-bottom: 11px; font-size: 22px; line-height: 1.2; }
+  .fw-text p { margin-bottom: 12px; font-size: 17.5px; }
+  .fw-text .kg-button-card { display: block; width: 100%; margin: 12px 0 0; }
+  .fw-text :not(.kg-button-card) + .kg-button-card { margin-top: 26px; }
+  .fw-text .kg-button-card a { width: 100%; padding-left: 14px; padding-right: 14px; }
+  .fw-night { padding: 44px 0 46px; }
+  .fw-head { margin-bottom: 22px; }
+  .fw-head h2, .fw-night .fw-mail h3 { font-size: 23px; }
+  .fw-head p { font-size: 17px; }
+  .fw-next h3 { font-size: 17.5px; }
+  .fw-later { margin-top: 24px; font-size: 17px; }
+  .fw-next, .fw-next:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; }
+  .fw-next > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }   /* an odd one out goes first, and wide */
+  .fw-next > :first-child:nth-last-child(odd) .fw-shot { aspect-ratio: 5 / 6; }
+  .fw-row button { flex: 1 1 100%; }
+  .fw-older { padding-top: 40px; }
+  .tbi-fw #archives.fw-older .tag-description { display: block; padding: 20px 18px 22px; }
+  .tbi-fw #archives.fw-older .left { display: block; margin: 0; text-align: center; }
+  .tbi-fw #archives.fw-older .left .title { white-space: normal; text-align: center; }
+  .tbi-fw #archives.fw-older .right { display: block; margin: 12px 0 0; padding: 0; border: 0; text-align: center; }
+  .tbi-fw #archives.fw-older .right p { text-align: center; text-wrap: balance; }
+  .tbi-fw #archives.fw-older > .content { margin-top: 34px; }
+}
+@media (prefers-reduced-motion: reduce) { .fw-logo a, .fw-text .kg-button-card a, .fw-btn { transition: none; } }

@@ -501,6 +501,10 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   `fw-fix.hbs`, kept in `round123-frock-watch-in-supabase/` with the installer, which can take files out now. `page.hbs` is back to what it was
   before round 117, and `page-frock-flock.hbs`, `fw-look.hbs` and `fw-one.hbs` are gone from the theme. The nine old pages are saved whole in
   `ghost_post_backups` (rows 748 to 756), and their addresses forward to `/frock-watch/` by one line in the redirects file.
+  Round 125 (`edger-7-round125-frock-watch-tighter`, 8:55 p.m.) is `tbi-fw.css` alone, kept in `round125-frock-watch-tighter/`. **Start from that
+  copy.** Saul: too much white above and below the words on a computer, and headlines "very big for mobile". The photo sets how tall a look is, so it
+  went from 480px to 372px wide and the words got a little larger. A look of 300 characters or fewer is set larger still (the class `is-short`, which
+  the edge function adds). On phones the headlines are 22px, like the site's own.
 - **To go back to the plain list of stories, in this order:** point Frock Watch at `/tag/frock-watch/` in Ghost's Navigation and in the menu tools (here
   and for the games site); take its line out of the live redirects file and its entry out of the live routes file; put the round 105
   `tag-frock-watch.hbs` back in the theme. **To take the whole section off:** take Frock Watch out of Ghost's Navigation first, then delete the Frock
@@ -839,7 +843,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2027-01-01, 8:46 p.m., the live theme is `edger-7-round124-header-tablet-picture`.** Round 123 is Frock Watch's looks moving to Supabase; see "Frock Watch" above. Rounds 121, 122 and 124 are the header themes; see "Header themes" above. Rounds 119 and 120 are "TBI Homepage" in the menu of the horoscopes and of Frock Watch; see "The way back
+- **As of 2027-01-01, 8:55 p.m., the live theme is `edger-7-round125-frock-watch-tighter`.** Round 125 is Frock Watch's spacing and headline sizes; see "Frock Watch" above. Round 123 is Frock Watch's looks moving to Supabase; see "Frock Watch" above. Rounds 121, 122 and 124 are the header themes; see "Header themes" above. Rounds 119 and 120 are "TBI Homepage" in the menu of the horoscopes and of Frock Watch; see "The way back
   to the site" under Horoscopes. Rounds 117 and 118 are the Frock Watch page; see "Frock Watch" above. Rounds 113 to 116 are the list of costs and the list of
   sources on the Private Club Map; see "Map stories" below. Rounds 108 to 112 are the horoscopes
   section; see "Horoscopes, a section of its own" above. Rounds 105 to 107 are Frock Watch; see "Frock Watch" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not

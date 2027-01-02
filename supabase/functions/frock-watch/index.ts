@@ -102,7 +102,7 @@ async function publish(why: string) {
       catch (e) { if ((e as Any).status === 409 && i < 6) { await sleep(300 * i); continue; } throw e; }   // two saves at once: read again, save again
       if ((await state()).revision === s.revision || i >= 6) {   // somebody changed a row meanwhile: once more
         const first = s.looks[0]?.address; await sleep(1200);
-        const page = await fetch(PAGE + "?look=" + s.revision, { headers: { "user-agent": "Mozilla/5.0 (Frock Watch check)" }, signal: AbortSignal.timeout(20000) }).then((r) => r.ok ? r.text() : "").catch(() => "");
+        const page = await fetch(PAGE + "?rev=" + s.revision, { headers: { "user-agent": "Mozilla/5.0 (Frock Watch check)" }, signal: AbortSignal.timeout(20000) }).then((r) => r.ok ? r.text() : "").catch(() => "");
         note.on_the_page = first ? page.includes(`id="${first}"`) : page.length > 0;
         break;
       }
