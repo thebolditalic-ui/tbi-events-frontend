@@ -466,7 +466,8 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   `posted_at` in the future makes a look wait until then. To hide one: `is_on = false`. To take one off for good, fill in `removed_at`; rows are
   kept. Each column has a note on it in Supabase.
 - **The credits** are small white boxes on the photos, bottom left. Cut the photo so the bag or shoes the text talks about aren't in that
-  corner, or set `credit_on_right` and the box goes to the other side.
+  corner, or set `credit_on_right` and the box goes to the other side. The box takes up half the photo's width, on computers and phones alike, so look
+  at the photo again after moving it.
 - **To change the parties:** `frock_watch_parties`, one row each, in order of date. A party leaves the page by itself the day after its date. The
   sentences under them are in `frock_watch_page.later`, each with a date of its own.
 - **Did it work?** `select * from frock_watch_log order by id desc limit 3`. `ok` and `on_the_page` should be true; if not, `note` says what was
@@ -498,7 +499,7 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   `partials/tbi/frock-flock.hbs`. A `-` in front of a story's line leaves the jump sentence out of its note: 13 stories are about
   the clothes from start to finish and don't need it (Saul's picks). For a story that isn't listed the script looks for the first paragraph that is mostly about
   clothes. To set the spot by hand, add an HTML card with `<a id="frock-flock"></a>` above it, or a heading that says Frock Flock.
-- **Where it lives: start from `ghost/theme-rounds/round127-frock-flock/`.** It has every file of the page as it is live, the changes to the five files it shares
+- **Where it lives: start from `ghost/theme-rounds/round127-frock-flock/`, with `tbi-fw.css` from `round129-frock-flock-headlines/`.** The first has every file of the page as it is live, the changes to the five files it shares
   with the rest of the site (`shared-files.diff`), the installer (`install.js`) and `cutover.js`, which changed the tag, the routes, the redirects, the menu
   and the site header code in one go. How it got there:
   - Rounds 105 to 107 (Dec. 31): the tag page, the menu item and the note.
@@ -512,6 +513,10 @@ The debugger also takes a bare picture address, which is the quickest test of a 
     the edge function adds). On phones the headlines are 22px, like the site's own.
   - Rounds 126 (`edger-7-round126-frock-flock`) and 127 (`edger-7-round127-frock-flock-tidy`, about 9:27 p.m.): the new name and the parrots. 127 took the last old files out
     and moved two hanging birds.
+  - Round 129 (`edger-7-round129-frock-flock-headlines`, 9:53 p.m.), `tbi-fw.css` alone. Saul: "The headlines are also too big on desktop." Every look's headline is 32px on a
+    computer, like the ones on the horoscopes' cards (they were 44px, and 54px on the short looks), 26 to 30px on tablets, and still 22px on phones. "More fancy parties
+    coming up" went from 36px to 32px with them. Smaller headlines leave more white around the words, which he had just asked to have less of, so the photo is 344px wide
+    instead of 372px. A short look (`is-short`) keeps its larger words and has more room between them.
 - **A page for all of this in the admin is built but not live yet.** Saul, Jan. 1, 8:44 p.m.: "Actually I think it belongs in Content Creation next to Audit." It's waiting for his OK
   on one change in Supabase, a table that keeps how every look, party and text stood before each change. Everything for it is on the branch `frock-flock-admin` of this repo.
   To put it live: run `supabase/functions/frock-watch/admin.sql` there as a migration, deploy that function, then bring the branch into `main`.
@@ -853,7 +858,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2027-01-01, 9:27 p.m., the live theme is `edger-7-round127-frock-flock-tidy`.** Rounds 126 and 127 are Frock Watch becoming Frock Flock, and the parrots on its header; see "Frock Flock" above. Don't build on anything older, or the old name comes back. Round 125 is that page's spacing and headline sizes, and round 123 its looks moving to Supabase; see the same section. Rounds 121, 122 and 124 are the header themes; see "Header themes" above. Rounds 119 and 120 are "TBI Homepage" in the menu of the horoscopes and of Frock Flock; see "The way back
+- **As of 2027-01-01, 9:53 p.m., the live theme is `edger-7-round129-frock-flock-headlines`.** Round 129 is smaller headlines on the Frock Flock page; see "Frock Flock" above. It's built on `edger-7-round128-weekday-weekend-roundups`, the roundups chat's. Rounds 126 and 127 are Frock Watch becoming Frock Flock, and the parrots on its header; see the same section. Don't build on anything older, or the old name comes back. Round 125 is that page's spacing and headline sizes, and round 123 its looks moving to Supabase; see the same section. Rounds 121, 122 and 124 are the header themes; see "Header themes" above. Rounds 119 and 120 are "TBI Homepage" in the menu of the horoscopes and of Frock Flock; see "The way back
   to the site" under Horoscopes. Rounds 117 and 118 are the Frock Flock page; see "Frock Flock" above. Rounds 113 to 116 are the list of costs and the list of
   sources on the Private Club Map; see "Map stories" below. Rounds 108 to 112 are the horoscopes
   section; see "Horoscopes, a section of its own" above. Rounds 105 to 107 are Frock Flock's tag page and notes; see "Frock Flock" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
