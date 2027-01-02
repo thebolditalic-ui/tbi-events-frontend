@@ -72,7 +72,7 @@
 :host { all: initial; display: block; }
 /* .tbi-page stands in for the main site's <body>: its colors, type and sizes, which the footer inherits there.
    It is its own layer, so the band behind the footer (z-index -3) stays above the page's background. */
-.tbi-page { position: relative; z-index: 0; --epcl-font-family: "TBI Footer Sans", "Quattrocento Sans", Arial, sans-serif; --epcl-title-font-family: "TBI Footer Serif", "Playfair Display", "Times New Roman", serif; --epcl-main-color: var(--ny, #e5ce9e); --epcl-secondary-color: #FFD682; --epcl-titles-color: #1E1B1B; --epcl-text-color: #3B3A3A; --epcl-background-color: #FFF6E6; --epcl-boxes-background-color: #FFF0D3; --epcl-boxes-border-color: #FFEBC4; --epcl-border-color: var(--ny-gold, #707070); --epcl-soft-border-color: rgba(0,0,0,0.07); --epcl-input-bg-color: #FFF; --epcl-small-shadow: 0px 2px 5px 0px rgba(0,0,0,0.02); --epcl-medium-border-radius: 10px; --epcl-large-border-radius: 100px; --x: 2px; --y: 3px;
+.tbi-page { position: relative; z-index: 0; --epcl-font-family: "TBI Footer Sans", "Quattrocento Sans", Arial, sans-serif; --epcl-title-font-family: "TBI Footer Serif", "Playfair Display", "Times New Roman", serif; --epcl-main-color: var(--lk, var(--ny, #e5ce9e)); --epcl-secondary-color: #FFD682; --epcl-titles-color: #1E1B1B; --epcl-text-color: #3B3A3A; --epcl-background-color: #FFF6E6; --epcl-boxes-background-color: #FFF0D3; --epcl-boxes-border-color: #FFEBC4; --epcl-border-color: var(--lk-line, var(--ny-gold, #707070)); --epcl-soft-border-color: rgba(0,0,0,0.07); --epcl-input-bg-color: #FFF; --epcl-small-shadow: 0px 2px 5px 0px rgba(0,0,0,0.02); --epcl-medium-border-radius: 10px; --epcl-large-border-radius: 100px; --x: 2px; --y: 3px;
   color: var(--epcl-text-color); font-family: var(--epcl-font-family); font-size: 16px; font-weight: 400; line-height: 1.8; text-align: start;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-wrap: break-word; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* The main site sets its type a size smaller on screens up to 1200 pixels wide. */
@@ -116,7 +116,7 @@ h3 { font-size: 22px; }
 .underline-effect a:not(.epcl-button):hover { color: var(--epcl-text-color); background-size: 100% 4%; background-position: 0% 85%; }
 .border-effect a:not(.epcl-button) { padding-bottom: 5px; background-image: linear-gradient(to right,var(--epcl-text-color) 0%,var(--epcl-text-color) 100%); background-size: 100% 1px; background-repeat: no-repeat; background-position: left 75%; transition: background-size 300ms; }
 .border-effect a:not(.epcl-button):hover { background-size: 0% 1px; background-position: 100% 75%; }
-.epcl-button:not(.epcl-shortcode) { display: inline-block; color: var(--ny-cream, var(--epcl-text-color)); font-size: 16px; padding: 7px 25px; position: relative; z-index: 2; font-family: var(--epcl-title-font-family); font-weight: 600; border-radius: var(--epcl-large-border-radius); letter-spacing: 0.1px; cursor: pointer; background: var(--epcl-main-color); transition: 300ms; }
+.epcl-button:not(.epcl-shortcode) { display: inline-block; color: var(--lk-cream, var(--ny-cream, var(--epcl-text-color))); font-size: 16px; padding: 7px 25px; position: relative; z-index: 2; font-family: var(--epcl-title-font-family); font-weight: 600; border-radius: var(--epcl-large-border-radius); letter-spacing: 0.1px; cursor: pointer; background: var(--epcl-main-color); transition: 300ms; }
 .epcl-button:not(.epcl-shortcode)::after { content: ""; position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; box-sizing: border-box; border-radius: var(--epcl-large-border-radius); border: 1px solid var(--epcl-border-color); z-index: -1; pointer-events: none; transform: translate(2px, 3px); transition: 0.2s ease-out; }
 .epcl-button:not(.epcl-shortcode):hover::after { width: 23px; height: 23px; background: var(--epcl-background-color); transform: translate(var(--x),var(--y)); box-shadow: 0px 0px 5px 0px var(--epcl-background-color); }
 .epcl-button:not(.epcl-shortcode).secondary { background: var(--epcl-secondary-color); }
@@ -266,7 +266,7 @@ svg { pointer-events: none !important; }
   div:not(.post-template) #footer .widgets .mobile-footer .widget_text { grid-area: 3 / 1; justify-self: center; text-align: center; }
 }
 div:not(.post-template) #footer { position: relative; margin-top: 70px; padding: 64px 0px 56px; }
-div:not(.post-template) #footer::before { content: ""; position: absolute; inset: 0px; z-index: -3; background: var(--ny-foot, rgb(28, 20, 16)); }
+div:not(.post-template) #footer::before { content: ""; position: absolute; inset: 0px; z-index: -3; background: var(--lk-foot, var(--ny-foot, rgb(28, 20, 16))); }
 div:not(.post-template) #footer .logo img { filter: invert(1); }
 div:not(.post-template) #footer svg.arrow path { fill: rgb(255, 255, 255); }
 div:not(.post-template) #footer .widget_menu .title, div:not(.post-template) #footer .widget_menu .title span { color: rgb(255, 255, 255); }

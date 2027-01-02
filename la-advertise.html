@@ -465,6 +465,108 @@
     .site-header .logo a { -webkit-transition: all 300ms ease; transition: all 300ms ease; }
     .site-header .logo a img { -webkit-backface-visibility: hidden; backface-visibility: hidden; -webkit-transition: all 300ms ease; transition: all 300ms ease; }
   </style>
+<!-- TBI header themes (since January 2027): the picture across the top and the colors that go with it. The dates and the default are in the
+     admin, Site, Headers. Made by tools/headers/build.js in tbi-events-frontend, so don't edit it here. Notes: MAINTENANCE.md. -->
+<style>
+html.tbi-look { --lk-pic: var(--lk-d); --lk-size: 1440px; --lk-top: 0px; --lk-white: #fff; --lk-repeat: no-repeat; }
+html.tbi-look body > .body-background { display: none !important; }
+html.tbi-look body::before { content: "" !important; position: absolute !important; left: 0; right: 0; top: 0; height: 248px; z-index: -1; pointer-events: none;
+background: var(--lk-pic) 50% var(--lk-top) / var(--lk-size) auto var(--lk-repeat), linear-gradient(var(--lk-white), var(--lk-white)) 0 var(--lk-bar) / 100% 100% no-repeat !important; }
+html.tbi-look #header .logo { position: relative; z-index: 3; }
+html.tbi-look #header .logo a { position: relative; }
+html.look-logo #header .logo a img { opacity: 0 !important; }
+html.look-logo #header .logo a::after { content: ""; position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 340px; aspect-ratio: 1509 / 562; background: var(--lk-logo) 50% 50% / 100% 100% no-repeat; pointer-events: none; }
+html.look-extra #header .logo a::before { content: ""; position: absolute; left: calc(50% + 100px); top: -35px; width: 42px; height: 92px; background: var(--lk-extra) 50% 50% / 100% 100% no-repeat; pointer-events: none; }
+html.tbi-look #header .epcl-search-button { background-color: var(--lk-btn) !important; }
+html.tbi-look #header .epcl-search-button::after { border-color: var(--lk-ring) !important; }
+@media (min-width: 1201px) { html.tbi-look #header.classic nav.main-nav::before { border-top-color: transparent; background: linear-gradient(transparent 36px, #fff 36px) no-repeat !important; } }
+@media (min-width: 1441px) { html.tbi-look { --lk-pic: var(--lk-w); --lk-size: 2560px; --lk-repeat: repeat-x; } }
+@media (max-width: 1200px) {
+html.tbi-look { --lk-white: transparent; --lk-top: -20px; }
+html.tbi-look #header .menu-mobile, html.tbi-look #header .menu-mobile svg { color: var(--lk-ico) !important; }
+html.tbi-look #header .menu-mobile svg { filter: drop-shadow(0 0 2px var(--lk-glow)); }
+}
+@media (min-width: 992px) and (max-width: 1200px) { html.look-hanukkah { --lk-size: 1300px; --lk-top: -3px; } }
+@media (max-width: 991px) {
+html.tbi-look { --lk-size: 1152px; --lk-top: -4px; }
+html.look-logo #header .logo a::after { width: 212.5px; }
+html.look-extra #header .logo a::before { left: calc(50% + 62.5px); top: -22px; width: 26.25px; height: 57.5px; }
+}
+@media (max-width: 767px) { html.tbi-look { --lk-size: 1008px; } }
+@media (max-width: 480px) { html.tbi-look { --lk-pic: var(--lk-m); --lk-size: 480px; } }
+html.tbi-look { --epcl-main-color: var(--lk); --epcl-border-color: var(--lk-line); }
+html.tbi-look .epcl-button:not(.secondary):not(.epcl-login), html.tbi-look button[type="submit"]:not(.secondary), html.tbi-look div.text .kg-button-card .kg-btn:not(.secondary) { color: var(--lk-cream) !important; }
+html.tbi-look nav.mobile-main-nav .nav-login .epcl-button { background-color: var(--lk) !important; }
+html.tbi-look .tbi-toggle-link.tbi-toggle-active { color: var(--lk) !important; opacity: 1 !important; }
+html.tbi-look .post-template .main-content p.has-dropcap::first-letter { color: var(--lk); }
+html.tbi-look .post-template .main-content blockquote { border-left-color: var(--lk); }
+html.tbi-look body:not(.tbi-original-footer) #footer::before { background: var(--lk-foot); }
+html.tbi-look body:not(.tbi-original-footer) #consumer-privacy-footer-wrapper { background: var(--lk-foot) !important; }
+@media (min-width: 992px) and (max-width: 1200px) { html.tbi-look body:not(:has(#archives)) #header { padding-bottom: 66px !important; } }
+@media (min-width: 768px) and (max-width: 991px) { html.tbi-look body:not(:has(#archives)) #header { padding-bottom: 22px !important; } html.tbi-look body:is(.home-template, .page-la):not(:has(#archives)) #header { padding-bottom: 52px !important; } }
+html.tbi-look body.page-404 { --lk-white: transparent; }
+</style>
+<script>
+(function () {
+var d = document, r = d.documentElement, p = location.pathname, HOURS = 6, FRESH = 'https://scawgrjcjgcmvsimvash.supabase.co/storage/v1/object/public/site-assets/looks.json', baked = {"v":1798861203,"base":"https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/files/","def":{"sf":"parrots","la":""},"run":[[1798790400,1799049600,"ny27",3],[1801814400,1803283200,"lion",3],[1802505600,1802678400,"valentine",3],[1804924800,1805353200,"clover",3],[1811833200,1814425200,"pride",3],[1814425200,1814770800,"fourth",3],[1826524800,1827475200,"pie",3],[1828425600,1829808000,"knit",3],[1829808000,1830240000,"hanukkah",3],[1830240000,1830499200,"mirror",3],[1832400000,1833868800,"lion",3],[1834041600,1834214400,"valentine",3],[1836543600,1836975600,"clover",3],[1843455600,1846047600,"pride",3],[1846047600,1846393200,"fourth",3],[1857974400,1858924800,"pie",3],[1860048000,1861430400,"knit",3],[1860220800,1860998400,"hanukkah",3],[1861862400,1862121600,"mirror",3],[1865577600,1867046400,"lion",3],[1865750400,1865836800,"valentine",3],[1868079600,1868511600,"clover",3],[1874991600,1877583600,"pride",3],[1877583600,1877929200,"fourth",3],[1889424000,1890374400,"pie",3],[1890806400,1891584000,"hanukkah",3],[1891584000,1892966400,"knit",3],[1893398400,1893657600,"mirror",3],[1896249600,1897718400,"lion",3],[1897200000,1897372800,"valentine",3],[1899615600,1900047600,"clover",3],[1906527600,1909119600,"pride",3],[1909119600,1909465200,"fourth",3],[1921478400,1922428800,"pie",3],[1923120000,1924502400,"knit",3],[1923984000,1924329600,"hanukkah",3],[1924502400,1924761600,"hanukkah",3],[1924934400,1925193600,"mirror",3],[1926835200,1928304000,"lion",3],[1928736000,1928908800,"valentine",3],[1931151600,1931583600,"clover",3],[1938063600,1940655600,"pride",3],[1940655600,1941001200,"fourth",3],[1952928000,1953878400,"pie",3],[1954569600,1955347200,"hanukkah",3],[1955347200,1956038400,"knit",3],[1956470400,1956729600,"mirror",3]],"look":{"parrots":{"sf":["2027/01/look-parrots-sf","#1C6E3B","#10301F","#B98B3E","#E2412F","#98251A",182,"#1E1B1B","#FFF3D9",2]},"denim":{"sf":["2027/01/look-denim-sf","#1F3A6E","#0C1630","#B97A3C","#F2A65A","#A85F22",176,"#FFF3D9","#FFF3D9",1]},"ladies":{"sf":["2027/01/look-ladies-sf","#0F4350","#08262E","#B98B3E","#F7C45F","#A9792A",176,"#1E1B1B","#FFF3D9",1]},"bridge":{"sf":["2027/01/look-bridge-sf","#A83410","#38110A","#B9824A","#FFD98A","#8E3A12",178,"#FFF3D9","#FFF3D9",1]},"tide":{"sf":["2027/01/look-tide-sf","#0E5A66","#062B35","#6F9EA0","#FFE29A","#B98B3E",176,"#FFF3D9","#FFF3D9",1]},"lion":{"sf":["2027/01/look-lion-sf","#B3121D","#3A0208","#B98B3E","#FFD257","#9A6512",180,"#FFF3D9","#FFF3D9",1],"la":["2027/01/look-lion-la","#4A1F8F","#1A0636","#B98B3E","#FFD257","#9A6512",180,"#FFF3D9","#FFF3D9",1]},"valentine":{"sf":["2027/01/look-valentine-sf","#A3122B","#2C0009","#C98A94","#FFC2CC","#A83A50",180,"#FFF3D9","#FFF3D9",1],"la":["2027/01/look-valentine-la","#B0235A","#4A0420","#D08CA6","#FFC2CC","#A83A50",180,"#FFF3D9","#FFF3D9",1]},"clover":{"sf":["2027/01/look-clover-sf","#17683A","#06260F","#9AAE6E","#FFD95C","#8D6F18",168,"#FFF3D9","#FFF3D9",1],"la":["2027/01/look-clover-la","#17683A","#06260F","#9AAE6E","#FFD95C","#8D6F18",168,"#FFF3D9","#FFF3D9",1]},"pride":{"sf":["2027/01/look-pride-sf","#7A2E9E","#24042C","#B08AC4","#FFF3C4","#7A3FA0",170,"#FFF3D9","#FFF3D9",1],"la":["2027/01/look-pride-la","#7A2E9E","#24042C","#B08AC4","#FFF3C4","#7A3FA0",170,"#FFF3D9","#FFF3D9",1]},"fourth":{"sf":["2027/01/look-fourth-sf","#1C2F6B","#0A1030","#B98B3E","#FFD27A","#A8752A",177,"#FFF3D9","#FFF3D9",1],"la":["2027/01/look-fourth-la","#3A2A78","#120828","#B98B3E","#FFD27A","#A8752A",177,"#FFF3D9","#FFF3D9",1]},"pie":{"sf":["2027/01/look-pie-sf","#8E3F0E","#3A1403","#C08A4A","#FFD98A","#9A5A1E",178,"#FFF3D9","#FFF3D9",1],"la":["2027/01/look-pie-la","#5B2384","#1E0730","#C08A4A","#FFD98A","#9A5A1E",178,"#FFF3D9","#FFF3D9",1]},"knit":{"sf":["2027/01/look-knit-sf","#9E0F24","#0A3A20","#B98B3E","#FFD873","#98701C",180,"#FFF3D9","#FFF3D9",1],"la":["2027/01/look-knit-la","#0B6670","#04343A","#D98BAA","#FFE08A","#98701C",180,"#FFF3D9","#FFF3D9",1]},"hanukkah":{"sf":["2027/01/look-hanukkah-sf","#1E3FA8","#060C2C","#8FA3D0","#FFD98A","#9A6A24",170,"#FFF3D9","#FFF3D9",1],"la":["2027/01/look-hanukkah-la","#45209E","#0F0528","#A890D0","#FFD98A","#9A6A24",170,"#FFF3D9","#FFF3D9",1]},"mirror":{"sf":["2027/01/look-mirror-sf","#3B3350","#120A1C","#A59BB5","#FFD98A","#8A6A2E",172,"#FFF3D9","#FFF3D9",1],"la":["2027/01/look-mirror-la","#7A5412","#1C0F08","#B98B3E","#FFD98A","#8A6A2E",172,"#FFF3D9","#FFF3D9",1]}}},
+tag = d.getElementById('tbi-looks-data'), cover = d.getElementById('tbi-cover-preload'), live, kept, cfg, city = null, on = '', forced = '', m, o;
+function plain() { if (cover) { d.head.insertAdjacentHTML('beforeend', cover.textContent); cover = null; } }
+function read(s) { try { var x = JSON.parse(s); return x && x.look && x.def && x.run && x.base ? x : null; } catch (e) { return null; } }
+if (/^\/(horoscopes|frock-watch|tag\/frock-watch)(\/|$)/.test(p) || (window.self !== window.top && /^(events|games)\./.test(location.hostname))) return plain();
+live = tag && read(tag.textContent);
+if (!live) try { kept = read(localStorage.getItem('tbi-looks')); } catch (e) {}
+cfg = live || (kept && kept.v > baked.v ? kept : baked);
+m = /[?&]look=([a-z0-9-]+)/.exec(location.search);
+try { if (m) sessionStorage.setItem('tbi-look', m[1]); forced = sessionStorage.getItem('tbi-look') || ''; } catch (e) { forced = m ? m[1] : ''; }
+if (forced === 'off') { forced = ''; try { sessionStorage.removeItem('tbi-look'); } catch (e) {} }
+function which() {
+var now = Date.now() / 1000, bit = city === 'la' ? 2 : 1, best = null;
+if (forced) return forced;
+cfg.run.forEach(function (x) { if (now >= x[0] && now < x[1] && (x[3] & bit) && (!best || x[0] >= best[0])) best = x; });
+return best ? best[2] : cfg.def[city] || '';
+}
+function early(u) { var l = d.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = u; d.head.appendChild(l); }
+function show() {
+var key = which(), k = cfg.look[key] && cfg.look[key][city], s = r.style, u;
+if (key === on) return;
+r.className = r.className.replace(/(^|\s)(tbi-look|look-[\w-]+)(?=\s|$)/g, '');
+on = key;
+if (!k) { if (!key) plain(); return; }
+u = cfg.base + k[0];
+[['d', '-d'], ['w', '-w'], ['m', '-m'], ['logo', '-logo'], ['extra', '-top']].forEach(function (x) { s.setProperty('--lk-' + x[0], 'url("' + u + x[1] + '.webp")'); });
+[['', 1], ['-foot', 2], ['-line', 3], ['-btn', 4], ['-ring', 5], ['-ico', 7], ['-cream', 8]].forEach(function (x) { s.setProperty('--lk' + x[0], k[x[1]]); });
+s.setProperty('--lk-bar', k[6] + 'px'); s.setProperty('--lk-glow', k[7] === k[8] ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.8)');
+r.classList.add('tbi-look', 'look-' + key); if (k[9] & 1) r.classList.add('look-logo'); if (k[9] & 2) r.classList.add('look-extra');
+early(u + (matchMedia('(max-width: 480px)').matches ? '-m' : matchMedia('(min-width: 1441px)').matches ? '-w' : '-d') + '.webp'); if (k[9] & 1) early(u + '-logo.webp');
+}
+function look() {
+var b = d.body, art;
+if (city !== null) return true;
+if (/^\/la(\/|$)/.test(p) || location.hash === '#la' || r.classList.contains('tbi-la')) city = 'la';
+else if (tag && tag.hasAttribute('data-city')) city = tag.getAttribute('data-city').trim();
+else {
+art = b && d.querySelector('body > .body-background');
+if (!b || (!art && d.readyState === 'loading')) return false;
+city = art && art.classList.contains('tbi-edition-cover') ? 'la' : 'sf';
+}
+if (!city) { plain(); return true; }
+show(); setInterval(show, 20000);
+return true;
+}
+if (!look()) { o = new MutationObserver(function () { if (look()) o.disconnect(); }); o.observe(r, { childList: true, subtree: true }); d.addEventListener('DOMContentLoaded', look); }
+if (forced) {
+new MutationObserver(function () { if (r.classList.contains('ny27')) r.classList.remove('ny27', 'ny27-la'); }).observe(r, { attributes: true, attributeFilter: ['class'] });
+d.addEventListener('DOMContentLoaded', function () {
+var a = d.createElement('a'); a.href = p + '?look=off' + location.hash; a.textContent = 'Header preview. Click to stop'; a.id = 'tbi-look-off';
+a.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:2147483000;padding:10px 16px;border-radius:99px;background:#1E1B1B;color:#FFF3D9;font:600 14px/1.2 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 12px rgba(0,0,0,.3)'; d.body.appendChild(a);
+});
+}
+if (!live && !(kept && Date.now() - kept.at < HOURS * 36e5)) setTimeout(function () {
+fetch(FRESH).then(function (x) { return x.text(); }).then(function (t) { var x = read(t); if (!x) return; x.at = Date.now(); localStorage.setItem('tbi-looks', JSON.stringify(x)); if (x.v > cfg.v) { cfg = x; if (city) show(); } }).catch(function () {});
+}, 1500);
+})();
+</script>
+<!-- /TBI header themes -->
 <!-- TBI Happy 2027 (added Jan. 1, 2027). A 2027 header and colors on every page except the Horoscopes section and Frock Watch.
      It turns itself off at 12:00 a.m. Pacific on Monday, Jan. 4, 2027. From then on this block does nothing and can be deleted.
      The same block is on thebolditalic.com (Ghost, Settings, Code injection, Site header), the events site and the games site.
@@ -592,7 +694,7 @@ html.ny27 body.page-404 { --ny-bar: transparent; }
 
   <!-- Banner background (absolute, behind everything — outside wrapper so it stays fixed) -->
   <div class="body-background tbi-edition-cover">
-    <img loading="eager" fetchpriority="high" decoding="async" src="https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2026/12/LAcropped.png" alt="" class="fullwidth" width="1920" height="600">
+    <img loading="lazy" decoding="async" src="https://storage.ghost.io/c/3b/f8/3bf8c529-c75f-4ce0-92fe-8f0c4cd2f092/content/images/2026/12/LAcropped.png" alt="" class="fullwidth" width="1920" height="600">
   </div>
 
   <!-- start: #wrapper (pushes right when mobile menu opens) -->

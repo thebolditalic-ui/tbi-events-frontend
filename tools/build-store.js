@@ -30,6 +30,7 @@ const header = cut('  <!-- Social icons, used by both menus', '  <main class="tb
 const vars = cut('    :root {', '    /* =============================================\n       TBI Events');
 const laCss = city === 'la' ? (/<style>\n\s*\/\* LA edition[\s\S]*?<\/style>\n/.exec(src) || [''])[0] : '';
 if (city === 'la' && !laCss) throw new Error('la-disclosures.html has no Los Angeles header styles');
+const themes = (/<!-- TBI header themes [\s\S]*?<!-- \/TBI header themes -->\n/.exec(src) || [''])[0];   // the birds, the holidays and their colors (tools/headers/build.js puts them in the disclosures page)
 const happy = (/<!-- TBI Happy 2027 [\s\S]*?<!-- \/TBI Happy 2027 -->\n/.exec(src) || [''])[0];   // the 2027 header (Jan. 1 to 3, 2027), for as long as the disclosures page carries it
 return `<!DOCTYPE html>
 <html lang="en">
@@ -51,7 +52,7 @@ ${vars}${read('store/header.css').trimEnd()}
     #tbi-store { min-height: 70vh; }
     @media (max-width: 991px) { #tbi-store { padding-top: 18px; } }
   </style>
-${laCss}${happy}</head>
+${laCss}${themes}${happy}</head>
 <body>
 ${header}  <main><div id="tbi-store"${city === 'la' ? ' data-city="la"' : ''}></div></main>
   <noscript><p style="max-width:640px;margin:0 auto;padding:30px 20px;font:17px/1.6 Georgia,serif">This page needs JavaScript. Email <a href="mailto:saul@thebolditalic.com">saul@thebolditalic.com</a> and he’ll help you out.</p></noscript>
