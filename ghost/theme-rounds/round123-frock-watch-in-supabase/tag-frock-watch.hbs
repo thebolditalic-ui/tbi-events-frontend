@@ -1,0 +1,100 @@
+{{!< default}}
+{{!--
+    Frock Watch, the front page (2027-01-01; until then a plain list of stories, round 105). It is at /frock-watch/, which "Frock
+    Watch" in the San Francisco menu opens. Saul picked it from a mockup, and the address is his. San Francisco only, for now.
+
+    The address is made by Ghost's routes file (Settings, Labs, Routes): /frock-watch/ shows the tag Frock Watch with this file. A line
+    in Ghost's redirects file forwards /tag/frock-watch/ there, page numbers and all. To change either file, start from the one that is
+    live (see "Horoscopes" in MAINTENANCE.md, which works the same way).
+
+    NOTHING ON THIS PAGE IS TYPED INTO THE THEME. Two parts of it are Ghost's, the rest is written down in Supabase:
+
+      The title and the line under it   the tag Frock Watch in Ghost: its name and its description ("The Bold Italic" in the
+                                        description is set in italics here)
+      The looks                         Supabase, table frock_watch_looks, one row each. The newest four show (Saul: "the max should be
+                                        four"). "Show more looks" opens three more at a time. They were one Ghost page each for an
+                                        afternoon, and Saul had them taken out (Jan. 1): no separate pages for looks, ever.
+      "More fancy parties coming up"    Supabase, tables frock_watch_parties and frock_watch_page (the words around them). A party
+                                        leaves the page by itself the day after its date, and so does a sentence about it.
+      "Join the flock"                  the email box. Its words and its list are in partials/tbi/fw-signup.hbs.
+      From the archive                  every story tagged Frock Watch, newest first. Nine show until "More from the archive".
+
+    HOW THE LOOKS GET HERE. Any change in those tables calls the edge function frock-watch, which turns the rows into the page's own
+    HTML and puts it in the code injection of a hidden Ghost tag, #frock-watch-looks: the looks in its header code, the parties in its
+    footer code. This file prints both, so they are part of the page for readers and for Google, and nothing is fetched from Supabase to
+    show it. Don't edit that tag by hand: the next change in Supabase writes over it. Ghost only finds the tag while it is on a
+    published page, so it sits on About, and the function puts it back there if it ever comes off. When there are more looks than
+    the tag can hold, the oldest wait in a file in Supabase and "Show more looks" fetches them.
+
+    The emerald header with the pearls is partials/tbi/fw-part.hbs; partials/tbi/hz.hbs says which pages get it. The green part with the
+    parties is partials/tbi/fw-night.hbs, the email box partials/tbi/fw-signup.hbs, the small finishing touches
+    partials/tbi/fw-fix.hbs. The styles are in assets/tbi/tbi-fw.css. The HTML of a look and of a party is in the edge function (a copy of it
+    is in tbi-events-frontend, supabase/functions/frock-watch).
+
+    A story opened from here gets a note at its top: see partials/tbi/frock-watch.hbs.
+    The first part below is only for the day somebody takes the line out of the redirects file: then /tag/frock-watch/page/2/ and up
+    show that page's stories under the same header.
+    To undo: see "Frock Watch" in MAINTENANCE.md.
+--}}
+{{#match pagination.page ">" 1}}
+<main id="archives" class="main fw-older fw-page tbi-archive-card">
+    <div class="grid-container grid-medium"><div class="tag-description epcl-flex no-image"><div class="left epcl-flex"><h1 class="title usmall fw-normal no-margin"><span class="title large no-margin">From the archive</span><span class="fw-sub">Frock Watch, page {{pagination.page}}</span></h1></div><div class="right"><p><a href="{{@site.url}}/frock-watch/">Back to Frock Watch</a></p></div><div class="clear"></div></div></div>
+    {{#get "posts" filter="tag:frock-watch+tag:-[hash-la,los-angeles]" limit=@config.posts_per_page page=pagination.page include="tags,authors"}}
+        {{> home-blocks/grid-posts}}
+    {{/get}}
+</main>
+{{else}}
+<main id="frock-watch-home" class="main fw-home">
+<div class="fw-wrap">
+{{#tag}}<div class="fw-top"><h1><span><svg class="fw-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C13 7.4 16.6 11 23 12C16.6 13 13 16.6 12 23C11 16.6 7.4 13 1 12C7.4 11 11 7.4 12 1Z" fill="#F4B8A4" stroke="#1E1B1B" stroke-width="1.7" stroke-miterlimit="6"/></svg>{{name}} San Francisco</span></h1>{{#if description}}<p class="fw-intro">{{description}}</p>{{/if}}</div>{{/tag}}
+{{#get "tags" filter="slug:hash-frock-watch-looks" limit="1" as |kept|}}{{#foreach kept visibility="all"}}{{{codeinjection_head}}}{{/foreach}}{{/get}}
+<p class="fw-more" hidden><button type="button" class="fw-btn">Show more looks</button></p>
+<script>
+/* Four looks, then three more with each tap of the button. A link straight to an older one (.../frock-watch/#its-address) opens as many as it takes.
+   When there are more than the page can hold, the oldest wait in a file (data-older) and come in when somebody gets that far. */
+(function () {
+  var box = document.querySelector('.fw-looks'); if (!box) return;
+  var more = document.querySelector('.fw-more'), looks = [].slice.call(box.children), older = box.getAttribute('data-older'), shown, root = document.documentElement;
+  function show(n) { shown = Math.min(n, looks.length); looks.forEach(function (x, i) { x.hidden = i >= shown; }); more.hidden = shown >= looks.length && !older; }
+  function rest(then) {
+    var file = older; older = null;
+    fetch(file).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (list) { box.insertAdjacentHTML('beforeend', list.join('')); looks = [].slice.call(box.children); show(shown); then(); })
+      .catch(function () { older = file; show(shown); });
+  }
+  function next() {
+    var first = looks[shown]; if (!first) return; root.style.overflowAnchor = 'none'; /* the new looks open below, and the page stays where it is */
+    show(shown + 3); first.tabIndex = -1; first.focus({ preventScroll: true }); setTimeout(function () { root.style.overflowAnchor = ''; }, 400);
+  }
+  function go() {
+    var at = location.hash.slice(1), look = at && document.getElementById(at), i = looks.indexOf(look);
+    if (i >= shown) { show(4 + 3 * Math.ceil((i - 3) / 3)); look.scrollIntoView(); }
+    else if (at && !look && older) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else rest(go); }
+  }
+  more.firstElementChild.onclick = function () { if (older && shown + 3 > looks.length) rest(next); else next(); };
+  show(4); go(); addEventListener('hashchange', go);
+})();
+</script>
+</div>
+{{> "tbi/fw-night"}}
+{{> "tbi/fw-fix"}}
+<section id="archives" class="fw-older tbi-archive-card">
+{{#get "posts" filter="tag:frock-watch+tag:-[hash-la,los-angeles]" order="published_at desc" limit="100" include="tags,authors"}}
+<div class="fw-wrap"><div class="tag-description epcl-flex no-image"><div class="left epcl-flex"><h2 class="title usmall fw-normal no-margin"><span class="title large no-margin">From the archive</span><span class="fw-sub">Gowns, brides and fur coats in August, going back to 2023</span></h2></div><div class="right"><p>So far, {{pagination.total}} Bold Italic stories have stopped to describe what somebody wore.</p></div><div class="clear"></div></div></div>
+<div class="content center grid-container grid-large">
+<div class="articles grid-posts" data-columns="3">
+{{#foreach posts visibility="all"}}{{> loop/grid-article}}{{/foreach}}
+</div>
+<p class="fw-more" hidden><button type="button" class="fw-btn">More from the archive</button></p>
+</div>
+{{/get}}
+<script>
+(function () {
+  var box = document.getElementById('archives'), more = box.querySelector('.fw-more'); if (!more || box.querySelectorAll('article').length < 10) return;
+  box.className += ' fw-cut'; more.hidden = false;
+  more.firstElementChild.onclick = function () { box.classList.remove('fw-cut'); more.hidden = true; };
+})();
+</script>
+</section>
+</main>
+{{/match}}

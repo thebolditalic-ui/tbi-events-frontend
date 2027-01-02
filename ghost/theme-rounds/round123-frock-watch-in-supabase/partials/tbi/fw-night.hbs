@@ -1,0 +1,7 @@
+{{!-- TBI: "More fancy parties coming up" on the Frock Watch page (2027-01-01). The title, the line under it and the parties are written
+      down in Supabase (tables frock_watch_parties and frock_watch_page) and come in through the footer code of the hidden tag
+      #frock-watch-looks. How that works is in tag-frock-watch.hbs, which calls this. With no parties left, the email box stands alone. --}}
+<section class="fw-night" id="frock-flock" aria-label="More fancy parties coming up"><div class="fw-wrap">
+{{#get "tags" filter="slug:hash-frock-watch-looks" limit="1" as |kept|}}{{#foreach kept visibility="all"}}{{{codeinjection_foot}}}{{/foreach}}{{/get}}
+{{> "tbi/fw-signup"}}
+</div></section>

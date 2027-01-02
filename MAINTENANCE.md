@@ -438,17 +438,33 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   since 2023 have it; Saul went through them one by one on 2026-12-31. How they were picked, and which were left out or taken
   out, is in `claude_runbook`, row `frock_watch`.
 - **The page** is Saul's pick from a mockup (Jan. 1): the emerald header with pearls, the looks, "More fancy parties coming up", "Join the
-  flock" and "From the archive". Nothing on it is typed into the theme. `tag-frock-watch.hbs` opens with a list of where each part is
-  edited in Ghost. What Saul wants in a look, and what he doesn't, is in `claude_runbook`, row `frock_watch`. Read that first.
-- **To add a look:** make a Ghost **page**, not a post. Title: the headline. Text: a paragraph or two with the names in bold, then one or two
-  button cards. Feature image: the photo, cut 1440 x 2000, with its alt text, and the photographer's credit as the caption. Canonical
-  address: `https://www.thebolditalic.com/frock-watch/`. Tag: the hidden `#frock-look`. Preview shows it in the real design. Publish it and it
-  goes on top. Four show, and "Show more looks" opens three more at a time.
+  flock" and "From the archive". Nothing on it is typed into the theme. What Saul wants in a look, and what he doesn't, is in
+  `claude_runbook`, row `frock_watch`. Read that first.
+- **The looks and the parties are rows in Supabase, never Ghost pages.** They were nine Ghost pages for an afternoon, and Saul had them taken
+  out the same day ("Frock Watch should not have had numerous separate pages made in ghost"). Tables: `frock_watch_looks`,
+  `frock_watch_parties`, and `frock_watch_page` for the words around the parties. **Changing a row changes the page by itself, in about three
+  seconds.** No other step.
+- **To add a look:** put the photo in Ghost's files (cut 1440 x 2000), then add a row:
+  `insert into frock_watch_looks (headline, words, buttons, photo, photo_alt, credit) values (...)`. `words` is plain text: an empty line
+  between paragraphs, `**bold**` for names, `_italic_`, `[words](https://link)`. `buttons` is `[{"label": "...", "link": "https://..."}]`, and the
+  photo opens what the first one opens. It goes on top, dated today. Four show, and "Show more looks" opens three more at a time.
+  `posted_at` in the future makes a look wait until then. To hide one: `is_on = false`. To take one off for good, fill in `removed_at`; rows are
+  kept. Each column has a note on it in Supabase.
 - **The credits** are small white boxes on the photos, bottom left. Cut the photo so the bag or shoes the text talks about aren't in that
-  corner, or add the hidden tag `#credit-right` and the box goes to the other side.
-- **To change the parties:** the Ghost page with the address `frock-flock`, titled "More fancy parties coming up". It is one HTML card. Each
-  party is an `<article data-until="2027-01-20">` and leaves the page by itself the day after that date. `data-until` works on a sentence too.
-  The photo credit is one line at the end, and the page puts it on the first photo.
+  corner, or set `credit_on_right` and the box goes to the other side.
+- **To change the parties:** `frock_watch_parties`, one row each, in order of date. A party leaves the page by itself the day after its date. The
+  sentences under them are in `frock_watch_page.later`, each with a date of its own.
+- **Did it work?** `select * from frock_watch_log order by id desc limit 3`. `ok` and `on_the_page` should be true; if not, `note` says what was
+  wrong (usually a link that isn't one), and the page stays as it was. `select frock_watch_publish()` tries again by hand.
+- **How the rows get onto the page.** Any change in those tables calls the edge function `frock-watch` (copy in `supabase/functions/`). It turns
+  the rows into the page's HTML and puts it in the code injection of a hidden Ghost tag, `#frock-watch-looks`, the same trick as `#site-looks`:
+  looks in the header code, parties in the footer code. The theme prints both (`tag-frock-watch.hbs`, `partials/tbi/fw-night.hbs`), so the looks
+  are part of the page for Google too, and showing it asks nothing of Supabase or Vercel. **The tag has to stay on a published page; it's on
+  About.** If it ever comes off, the next change puts it back. The tag holds about 25 looks. Past that, the oldest go to a public file in
+  Supabase (`site-assets/frock-watch-older.json`), and "Show more looks" fetches it.
+- **The timer** `frock-watch` asks every 15 minutes whether there's something to do: a look whose time has come, a party that's over, a save that
+  failed. Almost always there isn't, and that costs nothing. The database shows the function its own key (`frock_watch_key` in Supabase's vault), not
+  the older service key.
 - **"Join the flock" saves emails in Supabase**, table `frock_watch_emails` (Saul, Jan. 1: Ghost's three newsletters are all in use). The theme calls
   the function `frock_watch_join` with Supabase's public key; that can add an address and can't read the list. To see it:
   `select email, signed_up_at from frock_watch_emails where left_at is null order by 2 desc`. **Nothing is emailed to the list by itself.** Before the
@@ -476,6 +492,10 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   Round 120 (`edger-7-round120-frock-watch-homepage-link`, 1:33 p.m.) is the way back to the site, the same as the horoscopes' (see "The way back to the
   site" below). `fw-part.hbs` and `tbi-fw.css` as they are now are in `round120-frock-watch-homepage-link/`, and `hz.hbs` and `menu-item.hbs` in
   `round119-horoscopes-homepage-link/`. Start from those copies.
+  Round 123 (`edger-7-round123-frock-watch-in-supabase`, 8:33 p.m.) is the looks coming from Supabase: new `tag-frock-watch.hbs`, `fw-night.hbs` and
+  `fw-fix.hbs`, kept in `round123-frock-watch-in-supabase/` with the installer, which can take files out now. `page.hbs` is back to what it was
+  before round 117, and `page-frock-flock.hbs`, `fw-look.hbs` and `fw-one.hbs` are gone from the theme. The nine old pages are saved whole in
+  `ghost_post_backups` (rows 748 to 756), and their addresses forward to `/frock-watch/` by one line in the redirects file.
 - **To go back to the plain list of stories, in this order:** point Frock Watch at `/tag/frock-watch/` in Ghost's Navigation and in the menu tools (here
   and for the games site); take its line out of the live redirects file and its entry out of the live routes file; put the round 105
   `tag-frock-watch.hbs` back in the theme. **To take the whole section off:** take Frock Watch out of Ghost's Navigation first, then delete the Frock
@@ -814,7 +834,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2027-01-01, 8:13 p.m., the live theme is `edger-7-round122-parrot-on-the-l`.** Rounds 121 and 122 are the header themes; see "Header themes" above. Rounds 119 and 120 are "TBI Homepage" in the menu of the horoscopes and of Frock Watch; see "The way back
+- **As of 2027-01-01, 8:33 p.m., the live theme is `edger-7-round123-frock-watch-in-supabase`.** Round 123 is Frock Watch's looks moving to Supabase; see "Frock Watch" above. Rounds 121 and 122 are the header themes; see "Header themes" above. Rounds 119 and 120 are "TBI Homepage" in the menu of the horoscopes and of Frock Watch; see "The way back
   to the site" under Horoscopes. Rounds 117 and 118 are the Frock Watch page; see "Frock Watch" above. Rounds 113 to 116 are the list of costs and the list of
   sources on the Private Club Map; see "Map stories" below. Rounds 108 to 112 are the horoscopes
   section; see "Horoscopes, a section of its own" above. Rounds 105 to 107 are Frock Watch; see "Frock Watch" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
