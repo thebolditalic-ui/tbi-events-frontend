@@ -6,7 +6,7 @@ from comp import logo,hexc
 from final import T,shadow,P
 from web import LAT,LAP
 from defs_path import LOOKS
-OUT='/home/claude/work/looks/web/'; TT={t[0]:t for t in T}; Q={'lion':(74,72,78),'denim':(74,70,76),'pride':(78,74,80),'clover':(76,72,78),'knit':(76,72,78),'mirror':(78,74,80)}
+OUT='/home/claude/work/looks/web/'; TT={t[0]:t for t in T}; TT['rooftops']=('rooftops','','roofs_line',100,None,None,False); TT['steiner']=('steiner','','roofs_paint',100,None,None,False); Q={'lion':(74,72,78),'denim':(74,70,76),'pride':(78,74,80),'clover':(76,72,78),'knit':(76,72,78),'mirror':(78,74,80)}
 def pool(im,p,S,x0,phone=False):
     if not p: return im
     cx,cy,rx,ry,c,op=p
@@ -34,6 +34,8 @@ def one(k,city):
     if sh: m=shadow(m,4,4.5,.30)
     pm=pl if k!='hanukkah' else P('#060c2c' if city=='sf' else '#0f0528',.34)
     sz.append(save(trim(fit(pool(m,pm,1.5,377,True),960)),f'{k}-{city}-m',qm))
+    tf=f'out/t/{f}{sf}.png'   # tablets, for the themes that have a picture of their own there (flag 4)
+    if os.path.exists(tf): print(k,'tablet',save(trim(fit(Image.open(tf).convert('RGBA'),2160)),f'{k}-{city}-t',qd),'KB')
     lg=None
     if l is not None: lg=fit(logo(city,*l),680); sz.append(save(lg,f'{k}-{city}-logo',74))
     else: lg=fit(Image.open(f'/home/claude/work/live/img/logo-{city}.png').convert('RGBA'),680)
@@ -44,4 +46,5 @@ if __name__=='__main__':
         for city in c:
             if ks and k not in ks and f'{k}-{city}' not in ks: continue
             one(k,city)
-    t=Image.open('out/parrots_top.png').convert('RGBA').crop((1640,40,1724,224)); t.save(OUT+'parrots-sf-top.webp',quality=88,method=6)
+    t=Image.open('out/parrots_top.png').convert('RGBA').crop((1640,40,1724,224))
+    for k in ('parrots','parrots2','rooftops','steiner'): t.save(OUT+k+'-sf-top.webp',quality=88,method=6)

@@ -3,7 +3,9 @@
 C=lambda main,foot,line,btn,ring,bar,ico='#FFF3D9',cream='#FFF3D9':dict(main=main,foot=foot,line=line,btn=btn,ring=ring,bar=bar,ico=ico,cream=cream)
 K='#1E1B1B'
 LOOKS=[
-('parrots','Wild parrots','year',{'sf':C('#1C6E3B','#10301F','#B98B3E','#E2412F','#98251A',182,K)}),
+('parrots','Parrots on a wire','year',{'sf':C('#1C6E3B','#10301F','#B98B3E','#E2412F','#98251A',182,K)}),
+('rooftops','Parrots on white Victorians','year',{'sf':C('#1C6E3B','#10301F','#B98B3E','#E2412F','#98251A',100,K)}),
+('steiner','Parrots on painted ladies','year',{'sf':C('#1C6E3B','#10301F','#B98B3E','#E2412F','#98251A',100,K)}),
 ('denim','Raw denim','year',{'sf':C('#1F3A6E','#0C1630','#B97A3C','#F2A65A','#A85F22',176)}),
 ('ladies','Painted Ladies','year',{'sf':C('#0F4350','#08262E','#B98B3E','#F7C45F','#A9792A',176,K)}),
 ('bridge','International Orange','year',{'sf':C('#A83410','#38110A','#B9824A','#FFD98A','#8E3A12',178)}),

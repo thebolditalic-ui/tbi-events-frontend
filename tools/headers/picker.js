@@ -34,11 +34,11 @@
     on = key;
     if (!k) { if (!key) plain(); return; }
     u = cfg.base + k[0];
-    [['d', '-d'], ['w', '-w'], ['m', '-m'], ['logo', '-logo'], ['extra', '-top']].forEach(function (x) { s.setProperty('--lk-' + x[0], 'url("' + u + x[1] + '.webp")'); });
+    [['d', '-d'], ['w', '-w'], ['m', '-m'], ['logo', '-logo'], ['extra', '-top'], ['t', k[9] & 4 ? '-t' : '-d']].forEach(function (x) { s.setProperty('--lk-' + x[0], 'url("' + u + x[1] + '.webp")'); });
     [['', 1], ['-foot', 2], ['-line', 3], ['-btn', 4], ['-ring', 5], ['-ico', 7], ['-cream', 8]].forEach(function (x) { s.setProperty('--lk' + x[0], k[x[1]]); });
     s.setProperty('--lk-bar', k[6] + 'px'); s.setProperty('--lk-glow', k[7] === k[8] ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.8)');
     r.classList.add('tbi-look', 'look-' + key); if (k[9] & 1) r.classList.add('look-logo'); if (k[9] & 2) r.classList.add('look-extra');
-    early(u + (matchMedia('(max-width: 480px)').matches ? '-m' : matchMedia('(min-width: 1441px)').matches ? '-w' : '-d') + '.webp'); if (k[9] & 1) early(u + '-logo.webp');
+    early(u + (matchMedia('(max-width: 480px)').matches ? '-m' : matchMedia('(min-width: 1441px)').matches ? '-w' : k[9] & 4 && matchMedia('(max-width: 1200px)').matches ? '-t' : '-d') + '.webp'); if (k[9] & 1) early(u + '-logo.webp');
   }
   /* Which city? thebolditalic.com says so at the top of the page. On the other two it's known as soon as the top of the page is there, before it's drawn. */
   function look() {

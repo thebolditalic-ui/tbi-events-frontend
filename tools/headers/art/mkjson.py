@@ -24,7 +24,7 @@ def rows():
 ts=lambda d:int(dt.datetime(d.year,d.month,d.day,tzinfo=PT).timestamp())
 def looks():
     o={}
-    for k,n,kind,c in LOOKS: o[k]={city:[f'2027/01/look-{k}-{city}',v['main'],v['foot'],v['line'],v['btn'],v['ring'],v['bar'],v['ico'],v['cream'],2 if k=='parrots' else 1] for city,v in c.items()}
+    for k,n,kind,c in LOOKS: o[k]={city:[f'2027/01/look-{"parrots2" if k=="parrots" else k}-{city}',v['main'],v['foot'],v['line'],v['btn'],v['ring'],v['bar'],v['ico'],v['cream'],{'parrots':2,'rooftops':6,'steiner':6}.get(k,1)] for city,v in c.items()}
     return o
 if __name__=='__main__':
     R=rows(); run=[[ts(D(2027,1,1)),ts(D(2027,1,4)),'ny27',3]]+[[ts(a),ts(b+T(1)),k,3] for k,a,b in R]

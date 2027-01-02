@@ -16,7 +16,7 @@ html.tbi-look #header .epcl-search-button::after { border-color: var(--lk-ring) 
 @media (min-width: 1201px) { html.tbi-look #header.classic nav.main-nav::before { border-top-color: transparent; background: linear-gradient(transparent 36px, #fff 36px) no-repeat !important; } }
 @media (min-width: 1441px) { html.tbi-look { --lk-pic: var(--lk-w); --lk-size: 2560px; --lk-repeat: repeat-x; } }
 @media (max-width: 1200px) {
-  html.tbi-look { --lk-white: transparent; --lk-top: -20px; }
+  html.tbi-look { --lk-pic: var(--lk-t, var(--lk-d)); --lk-white: transparent; --lk-top: -20px; }   /* -t: a picture of its own for tablets, where a theme has one (flag 4) */
   html.tbi-look #header .menu-mobile, html.tbi-look #header .menu-mobile svg { color: var(--lk-ico) !important; }
   html.tbi-look #header .menu-mobile svg { filter: drop-shadow(0 0 2px var(--lk-glow)); }
 }
