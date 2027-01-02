@@ -345,12 +345,16 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   are San Francisco's default** from Monday, Jan. 4, 2027, when Happy 2027 ends, and nine holidays take over on their dates in both cities. He
   passed on Halloween. Raw denim, Painted Ladies, International Orange, Ocean Beach and the old city illustration are the other choices for the
   default. Los Angeles keeps the header it had ("the LA side looks good to me") and only changes for holidays.
+- **The birds come three ways** (since the evening of Jan. 1), all choices for the default: on a wire (`parrots`, the default), on white Victorians
+  (`rooftops`) and on painted ladies (`steiner`). Saul likes the wire as the default but not its thick black line on computers, "in a layout that uses
+  lines", so he asked for rooftops, white "like the menu beneath" or painted. The white houses are see-through where they're white: on
+  computers the white menu shows through, on phones the cream page. He also wanted more birds on phones; each has eight there, plus the one on the logo.
 - **Saul changes it in the admin:** Site, Headers (`/headers`, `headers.html`). The default, each header's first and last day, which city, on or off,
   and a link to see any of them on the real site. Dates are filled in through 2031. If two overlap, the one that starts later wins.
 - **His rules for new ones:** no words in the picture (2027 was the exception), and the bottom edge is the point: fringe, pearls, clouds, a wire with
   birds on it. Loose ends hang over the white menu bar. An illustrated border is a last resort.
 - **To see one early:** `?look=lion` on any page of any of the three sites shows that theme in that tab until you close it or press the button at the
-  bottom left. The names: parrots, denim, ladies, bridge, tide, lion, valentine, clover, pride, fourth, pie, knit, hanukkah, mirror; city is the old picture.
+  bottom left. The names: parrots, rooftops, steiner, denim, ladies, bridge, tide, lion, valentine, clover, pride, fourth, pie, knit, hanukkah, mirror; city is the old picture.
 - **Who doesn't get one:** the Horoscopes section and Frock Watch keep their own headers (Saul). Games and listings shown inside a story have none.
 - **How it works.** Saving calls the edge function `site-looks` (copy in `supabase/functions/`), which writes the tables `site_look_runs` and
   `site_look_defaults` and publishes one small file of dates and colors in two places:
@@ -362,14 +366,15 @@ The debugger also takes a bare picture address, which is the quickest test of a 
   The page works out the rest from the reader's clock, so nothing has to run when a holiday starts or ends, and a page left open changes too.
   Every save is kept in `site_look_saves` with how things stood before it.
 - **Where the code is:** `tools/headers/` has the source (`looks.css`, `picker.js`), `build.js` puts it into the pages of both repos and makes the theme's
-  partial, `check.py` looks at the live sites on any date. In the theme it's rounds 121 and 122: `looks.hbs` (new), one line in `hz-none.hbs` and a part "city" in
+  partial, `check.py` looks at the live sites on any date. In the theme it's rounds 121, 122 and 124: `looks.hbs` (new), one line in `hz-none.hbs` and a part "city" in
   `editions.hbs`. In the pages it's the block from `<!-- TBI header themes` to `<!-- /TBI header themes -->`; `build-la.js` and `build-store.js` carry it along.
   A new public page on the events or games site needs `node tools/headers/build.js` (or with `../tbi-games`).
 - **To change the code:** edit the source, run `build.js` for both repos, and make a theme round with `build.js --theme FILE`. To change only dates or the
   default, use the admin.
 - **To add a theme:** the pictures go to Ghost's files as `<stem>-d.webp` (2160 wide, seen at 1440), `-w.webp` (3200, seen at 2560, for big screens), `-m.webp` (960, seen at 480,
   phones), `-logo.webp` (680, the logo in its colors) and `look-th-….webp` (800 by 146, for the admin). Add a row to `site_looks` (copy one that's there), then
-  Save in the admin. Kind `year` makes it a choice for the default, `holiday` only for dates. Pictures are kept for a year by browsers, so a changed picture needs a new name (for the admin's small one, put it in the row as `th`).
+  Save in the admin. `flags` in the row adds up: 1, the logo has colors of its own; 2, a bird sits on the logo (`-top.webp`); 4, tablets (481 to 1200 wide) get a
+  picture of their own (`-t.webp`, 2160, seen at 1440), for when something tall would stand behind the menu and search buttons, which move with the screen's width. Kind `year` makes it a choice for the default, `holiday` only for dates. Pictures are kept for a year by browsers, so a changed picture needs a new name (for the admin's small one, put it in the row as `th`).
 - **The parrot on the logo** sits on top of the "l" in Italic (Saul, Jan. 1: in the gap beside it, it looked "perched in empty space"). It's a picture of its
   own, placed in `looks.css` (`look-extra`): the bird stands behind the letters and its claws are drawn a second time in front. If the logo ever changes, move it.
 - **How the pictures were made:** `tools/headers/art/`.
@@ -834,7 +839,7 @@ The ad store keeps its own copy, so change both: `COLORS` in `store/app.js` and 
 
 ## The Ghost theme that is live (since 2026-12-17)
 
-- **As of 2027-01-01, 8:33 p.m., the live theme is `edger-7-round123-frock-watch-in-supabase`.** Round 123 is Frock Watch's looks moving to Supabase; see "Frock Watch" above. Rounds 121 and 122 are the header themes; see "Header themes" above. Rounds 119 and 120 are "TBI Homepage" in the menu of the horoscopes and of Frock Watch; see "The way back
+- **As of 2027-01-01, 8:46 p.m., the live theme is `edger-7-round124-header-tablet-picture`.** Round 123 is Frock Watch's looks moving to Supabase; see "Frock Watch" above. Rounds 121, 122 and 124 are the header themes; see "Header themes" above. Rounds 119 and 120 are "TBI Homepage" in the menu of the horoscopes and of Frock Watch; see "The way back
   to the site" under Horoscopes. Rounds 117 and 118 are the Frock Watch page; see "Frock Watch" above. Rounds 113 to 116 are the list of costs and the list of
   sources on the Private Club Map; see "Map stories" below. Rounds 108 to 112 are the horoscopes
   section; see "Horoscopes, a section of its own" above. Rounds 105 to 107 are Frock Watch; see "Frock Watch" above. Rounds 101 to 104 are the lighter photos (`claude_runbook`, row `light_photos`). Rounds 84 to 100 are not
